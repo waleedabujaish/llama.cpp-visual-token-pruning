@@ -1,0 +1,330 @@
+diff --git a/common/arg.cpp b/common/arg.cpp
+index 7bc770ab4..9b88a40e7 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -2386,6 +2386,27 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+             params.image_max_tokens = value;
+         }
+     ).set_examples(mmproj_examples).set_env("LLAMA_ARG_IMAGE_MAX_TOKENS"));
++    add_opt(common_arg(
++        {"--visual-keep"}, "N",
++        "fraction of visual tokens to keep after pruning, in (0.0, 1.0] (default: 1.0, disabled)",
++        [](common_params & params, const std::string & value) {
++            float keep = std::stof(value);
++            if (keep <= 0.0f || keep > 1.0f) {
++                throw std::invalid_argument(string_format("error: --visual-keep must be in (0.0, 1.0], got %s", value.c_str()));
++            }
++            params.visual_keep = keep;
++        }
++    ).set_examples(mmproj_examples).set_env("LLAMA_ARG_VISUAL_KEEP"));
++    add_opt(common_arg(
++        {"--visual-prune-method"}, "METHOD",
++        "visual token pruning method to use when --visual-keep < 1.0 (default: none; valid: cls)",
++        [](common_params & params, const std::string & value) {
++            if (value != "none" && value != "cls") {
++                throw std::invalid_argument(string_format("error: --visual-prune-method must be one of: none, cls; got %s", value.c_str()));
++            }
++            params.visual_prune_method = value;
++        }
++    ).set_examples(mmproj_examples).set_env("LLAMA_ARG_VISUAL_PRUNE_METHOD"));
+     add_opt(common_arg(
+         {"--mtmd-batch-max-tokens"}, "N",
+         string_format("maximum number of image tokens per batch when encoding images (default: %d)", params.mtmd_batch_max_tokens),
+diff --git a/common/common.h b/common/common.h
+index bffc1767a..a1ac74bdc 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -598,6 +598,8 @@ struct common_params {
+     std::vector<std::string> image; // path to image file(s) ; TODO: change the name to "media"
+     int image_min_tokens = -1;
+     int image_max_tokens = -1;
++    float visual_keep = 1.0f;                 // fraction of visual tokens to keep after pruning, (0.0, 1.0] (default: 1.0, disabled)
++    std::string visual_prune_method = "none"; // visual token pruning method: "none" or "cls"
+     int mtmd_batch_max_tokens = 1024;
+ 
+     // finetune
+diff --git a/tools/mtmd/clip-model.h b/tools/mtmd/clip-model.h
+index 6d4336c40..3b6b5871e 100644
+--- a/tools/mtmd/clip-model.h
++++ b/tools/mtmd/clip-model.h
+@@ -134,6 +134,10 @@ struct clip_hparams {
+     int32_t custom_image_min_tokens = -1;
+     int32_t custom_image_max_tokens = -1;
+ 
++    // visual token pruning (CLS-attention based)
++    float visual_keep = 1.0f;
++    std::string visual_prune_method = "none";
++
+     void set_limit_image_tokens(int n_tokens_min, int n_tokens_max) {
+         const int patch_area = patch_size * patch_size * n_merge * n_merge;
+         image_min_pixels = (custom_image_min_tokens > 0 ? custom_image_min_tokens : n_tokens_min) * patch_area;
+diff --git a/tools/mtmd/clip.cpp b/tools/mtmd/clip.cpp
+index b88665064..68635dc75 100644
+--- a/tools/mtmd/clip.cpp
++++ b/tools/mtmd/clip.cpp
+@@ -209,6 +209,10 @@ struct clip_ctx {
+         if (ctx_params.image_max_tokens > 0) {
+             model.hparams.custom_image_max_tokens = ctx_params.image_max_tokens;
+         }
++        model.hparams.visual_keep = ctx_params.visual_keep;
++        if (ctx_params.visual_prune_method != nullptr) {
++            model.hparams.visual_prune_method = ctx_params.visual_prune_method;
++        }
+ 
+         backend_ptrs.push_back(backend_cpu);
+         backend_buft.push_back(ggml_backend_get_default_buffer_type(backend_cpu));
+@@ -3304,6 +3308,16 @@ int clip_n_output_tokens(const clip_ctx * ctx, const clip_image_f32 * img) {
+ 
+     switch (proj) {
+         case PROJECTOR_TYPE_MLP:
++            {
++                // visual token pruning: matches the K computed by clip_graph_llava::build()
++                // (llava.cpp) under the identical condition; must stay in agreement or the
++                // n_tokens_out sanity check below aborts.
++                if (params.visual_keep < 1.0f &&
++                    params.visual_prune_method == "cls" &&
++                    ctx->model.class_embedding != nullptr) {
++                    n_patches = std::max(1, (int) std::round(n_patches * params.visual_keep));
++                }
++            } break;
+         case PROJECTOR_TYPE_MLP_NORM:
+         case PROJECTOR_TYPE_JANUS_PRO:
+         case PROJECTOR_TYPE_PHI4:
+@@ -4098,15 +4112,27 @@ bool clip_image_batch_encode(clip_ctx * ctx, int n_threads, const clip_image_f32
+                 }
+                 set_input_i32("positions", positions);
+ 
+-                // The patches vector is used to get rows to index into the embeds with;
+-                // we should skip dim 0 only if we have CLS to avoid going out of bounds
+-                // when retrieving the rows.
+-                int patch_offset = model.class_embedding ? 1 : 0;
+-                std::vector<int32_t> patches(num_patches);
+-                for (int i = 0; i < num_patches; i++) {
+-                    patches[i] = i + patch_offset;
++                // Visual token pruning: same condition as clip_graph_llava::build()
++                // (llava.cpp). When active, the graph has no "patches" input tensor
++                // at all (it computes its gather indices in-graph instead), so filling
++                // it here would abort in get_inp_tensor's GGML_ABORT.
++                const bool prune_visual_tokens =
++                    hparams.visual_keep < 1.0f &&
++                    hparams.visual_prune_method == "cls" &&
++                    model.class_embedding != nullptr &&
++                    model.proj_type == PROJECTOR_TYPE_MLP;
++
++                if (!prune_visual_tokens) {
++                    // The patches vector is used to get rows to index into the embeds with;
++                    // we should skip dim 0 only if we have CLS to avoid going out of bounds
++                    // when retrieving the rows.
++                    int patch_offset = model.class_embedding ? 1 : 0;
++                    std::vector<int32_t> patches(num_patches);
++                    for (int i = 0; i < num_patches; i++) {
++                        patches[i] = i + patch_offset;
++                    }
++                    set_input_i32("patches", patches);
+                 }
+-                set_input_i32("patches", patches);
+             } break;
+         case PROJECTOR_TYPE_GEMMA4V:
+         case PROJECTOR_TYPE_GEMMA4UV:
+diff --git a/tools/mtmd/clip.h b/tools/mtmd/clip.h
+index 967093a81..f763b71c4 100644
+--- a/tools/mtmd/clip.h
++++ b/tools/mtmd/clip.h
+@@ -50,6 +50,8 @@ struct clip_context_params {
+     enum clip_flash_attn_type flash_attn_type;
+     int image_min_tokens;
+     int image_max_tokens;
++    float visual_keep;
++    const char * visual_prune_method;
+     bool warmup;
+     ggml_backend_sched_eval_callback cb_eval;
+     void * cb_eval_user_data;
+diff --git a/tools/mtmd/debug/mtmd-debug.cpp b/tools/mtmd/debug/mtmd-debug.cpp
+index b88a16f0f..98479513e 100644
+--- a/tools/mtmd/debug/mtmd-debug.cpp
++++ b/tools/mtmd/debug/mtmd-debug.cpp
+@@ -90,6 +90,8 @@ int main(int argc, char ** argv) {
+         mparams.warmup           = params.warmup;
+         mparams.image_min_tokens = params.image_min_tokens;
+         mparams.image_max_tokens = params.image_max_tokens;
++        mparams.visual_keep         = params.visual_keep;
++        mparams.visual_prune_method = params.visual_prune_method.c_str();
+         {
+             // always enable debug callback
+             mparams.cb_eval_user_data = &cb_data;
+diff --git a/tools/mtmd/models/llava.cpp b/tools/mtmd/models/llava.cpp
+index cb78a6b7e..b1c54ff4e 100644
+--- a/tools/mtmd/models/llava.cpp
++++ b/tools/mtmd/models/llava.cpp
+@@ -23,6 +23,15 @@ ggml_cgraph * clip_graph_llava::build() {
+         max_feature_layer = deepest_feature_layer < 0 ? il_last : deepest_feature_layer;
+     }
+ 
++    // visual token pruning (FasterVLM-style CLS-attention scoring), CLIP-family only.
++    // visual_prune_method gates on top of visual_keep so future non-"cls" methods
++    // don't silently activate this branch once they're added.
++    const bool prune_visual_tokens =
++        hparams.visual_keep < 1.0f &&
++        hparams.visual_prune_method == "cls" &&
++        model.class_embedding != nullptr &&
++        proj_type == PROJECTOR_TYPE_MLP;
++
+     ggml_tensor * inp = build_inp();
+ 
+     // concat class_embeddings and patch_embeddings
+@@ -46,6 +55,11 @@ ggml_cgraph * clip_graph_llava::build() {
+ 
+     std::vector<ggml_tensor *> embedding_stack;
+ 
++    // [n_patches] mean CLS-attention score per patch, set at the scoring layer
++    // below when prune_visual_tokens is active; consumed by the top-K gather
++    // that replaces the "patches" input further down.
++    ggml_tensor * cls_scores = nullptr;
++
+     // loop over layers
+     for (int il = 0; il < max_feature_layer; il++) {
+         auto & layer = model.layers[il];
+@@ -89,6 +103,35 @@ ggml_cgraph * clip_graph_llava::build() {
+             cur = build_attn(layer.o_w, layer.o_b,
+                 Qcur, Kcur, Vcur, nullptr, kq_scale, il);
+             cb(cur, "attn_out", il);
++
++            // CLS-attention scoring branch: independent of the main attention
++            // above, reuses the same Qcur/Kcur. Only built at the scoring layer
++            // (the last built layer) and only when pruning is active.
++            if (prune_visual_tokens && il == max_feature_layer - 1) {
++                // CLS query only: row 0 of Qcur [d_head, n_head, n_pos]
++                ggml_tensor * q_cls = ggml_view_3d(ctx0, Qcur, d_head, n_head, 1, Qcur->nb[1], Qcur->nb[2], 0);
++                q_cls = ggml_permute(ctx0, q_cls, 0, 2, 1, 3); // -> [d_head, 1, n_head]
++                ggml_tensor * k_perm = ggml_permute(ctx0, Kcur, 0, 2, 1, 3); // -> [d_head, n_pos, n_head]
++
++                // raw scores, all heads, one query -> [n_pos, 1, n_head]
++                ggml_tensor * scores = ggml_mul_mat(ctx0, k_perm, q_cls);
++                // softmax over all n_pos keys (CLS included), matching FasterVLM's
++                // attentions[-2][:, :, 0, :] before its [1:] slice below
++                scores = ggml_soft_max_ext(ctx0, scores, nullptr, kq_scale, 0.0f);
++
++                // drop the CLS-self entry (key position 0) post-softmax; pre-softmax
++                // exclusion would rescale each head's remaining probs by a different
++                // per-head constant and silently change the cross-head-averaged ranking
++                ggml_tensor * scores_patches = ggml_view_3d(ctx0, scores, n_patches, 1, n_head,
++                    scores->nb[1], scores->nb[2], scores->nb[0]); // -> [n_patches, 1, n_head]
++
++                // mean over heads: bring n_head to axis 0 (ggml_mean/ggml_sum_rows
++                // require unit stride on the reduced axis, hence the ggml_cont)
++                ggml_tensor * scores_by_head = ggml_cont(ctx0, ggml_permute(ctx0, scores_patches, 1, 2, 0, 3));
++                cls_scores = ggml_mean(ctx0, scores_by_head); // -> [1, n_patches]
++                cls_scores = ggml_reshape_1d(ctx0, cls_scores, n_patches);
++                cb(cls_scores, "cls_scores", il);
++            }
+         }
+ 
+         // re-add the layer input, e.g., residual
+@@ -145,13 +188,37 @@ ggml_cgraph * clip_graph_llava::build() {
+     if (hparams.has_llava_projector) {
+         embeddings = ggml_reshape_2d(ctx0, embeddings, embeddings->ne[0], embeddings->ne[1]);
+ 
+-        ggml_tensor * patches = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, n_patches);
+-        ggml_set_name(patches, "patches");
+-        ggml_set_input(patches);
+-
+-        // shape [1, 576, 1024]
+-        // ne is whcn, ne = [1024, 576, 1, 1]
+-        embeddings = ggml_get_rows(ctx0, embeddings, patches);
++        if (prune_visual_tokens) {
++            // Visual token pruning: top-K patches by mean CLS-attention score,
++            // replacing the "patches" input gather below. clip_n_output_tokens
++            // (clip.cpp) computes the matching K, and clip_image_batch_encode
++            // (clip.cpp) skips the "patches" input fill under the same condition
++            // as prune_visual_tokens above -- all three must stay in agreement.
++            GGML_ASSERT(cls_scores != nullptr);
++            const int K = std::max(1, (int) std::round(n_patches * hparams.visual_keep));
++
++            // top-K patch-space indices (0..n_patches-1), descending by score
++            ggml_tensor * kept_desc = ggml_argsort_top_k(ctx0, cls_scores, K);
++
++            // restore spatial (ascending patch-index) order within the kept set
++            ggml_tensor * kept_desc_f32 = ggml_cast(ctx0, kept_desc, GGML_TYPE_F32);
++            ggml_tensor * perm = ggml_argsort(ctx0, kept_desc_f32, GGML_SORT_ORDER_ASC);
++
++            // row-offset view skipping the CLS row (row 0); patch i lives at row i+1
++            ggml_tensor * patch_rows = ggml_view_2d(ctx0, embeddings, n_embd, n_patches,
++                embeddings->nb[1], embeddings->nb[1]);
++
++            ggml_tensor * picked = ggml_get_rows(ctx0, patch_rows, kept_desc); // [n_embd, K], score order
++            embeddings = ggml_get_rows(ctx0, picked, perm); // [n_embd, K], ascending spatial order
++        } else {
++            ggml_tensor * patches = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, n_patches);
++            ggml_set_name(patches, "patches");
++            ggml_set_input(patches);
++
++            // shape [1, 576, 1024]
++            // ne is whcn, ne = [1024, 576, 1, 1]
++            embeddings = ggml_get_rows(ctx0, embeddings, patches);
++        }
+ 
+         // print_tensor_info(embeddings, "embeddings");
+ 
+diff --git a/tools/mtmd/mtmd-cli.cpp b/tools/mtmd/mtmd-cli.cpp
+index 08288c868..db5701ef0 100644
+--- a/tools/mtmd/mtmd-cli.cpp
++++ b/tools/mtmd/mtmd-cli.cpp
+@@ -154,6 +154,8 @@ struct mtmd_cli_context {
+         mparams.warmup           = params.warmup;
+         mparams.image_min_tokens = params.image_min_tokens;
+         mparams.image_max_tokens = params.image_max_tokens;
++        mparams.visual_keep         = params.visual_keep;
++        mparams.visual_prune_method = params.visual_prune_method.c_str();
+         if (std::getenv("MTMD_DEBUG_GRAPH") != nullptr) {
+             mparams.cb_eval_user_data = &cb_data;
+             mparams.cb_eval = common_debug_cb_eval;
+diff --git a/tools/mtmd/mtmd.cpp b/tools/mtmd/mtmd.cpp
+index e10ccf186..05b5a1b72 100644
+--- a/tools/mtmd/mtmd.cpp
++++ b/tools/mtmd/mtmd.cpp
+@@ -248,6 +248,8 @@ mtmd_context_params mtmd_context_params_default() {
+         /* warmup            */ true,
+         /* image_min_tokens  */ -1,
+         /* image_max_tokens  */ -1,
++        /* visual_keep          */ 1.0f,
++        /* visual_prune_method  */ "none",
+         /* cb_eval           */ nullptr,
+         /* cb_eval_user_data */ nullptr,
+         /* batch_max_tokens  */ 1024,
+@@ -343,6 +345,8 @@ struct mtmd_context {
+             /* flash_attn_type   */ mtmd_get_clip_flash_attn_type(ctx_params.flash_attn_type),
+             /* image_min_tokens  */ ctx_params.image_min_tokens,
+             /* image_max_tokens  */ ctx_params.image_max_tokens,
++            /* visual_keep          */ ctx_params.visual_keep,
++            /* visual_prune_method  */ ctx_params.visual_prune_method,
+             /* warmup            */ ctx_params.warmup,
+             /* cb_eval           */ ctx_params.cb_eval,
+             /* cb_eval_user_data */ ctx_params.cb_eval_user_data,
+diff --git a/tools/mtmd/mtmd.h b/tools/mtmd/mtmd.h
+index 3b8c1200b..d387cbeb9 100644
+--- a/tools/mtmd/mtmd.h
++++ b/tools/mtmd/mtmd.h
+@@ -99,6 +99,10 @@ struct mtmd_context_params {
+     int image_min_tokens; // minimum number of tokens for image input (default: read from metadata)
+     int image_max_tokens; // maximum number of tokens for image input (default: read from metadata)
+ 
++    // visual token pruning (CLS-attention based, CLIP-family vision encoders only)
++    float visual_keep; // fraction of visual tokens to keep after pruning, (0.0, 1.0] (default: 1.0, disabled)
++    const char * visual_prune_method; // pruning method: "none" (default) or "cls"
++
+     // callback function passed over to mtmd proper
+     ggml_backend_sched_eval_callback cb_eval;
+     void * cb_eval_user_data;
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 715477e2e..445f2890f 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1044,6 +1044,8 @@ private:
+             mparams.warmup           = params_base.warmup;
+             mparams.image_min_tokens = params_base.image_min_tokens;
+             mparams.image_max_tokens = params_base.image_max_tokens;
++            mparams.visual_keep         = params_base.visual_keep;
++            mparams.visual_prune_method = params_base.visual_prune_method.c_str();
+             mparams.batch_max_tokens = params_base.mtmd_batch_max_tokens;
+             mparams.media_marker     = get_media_marker();
+             // progress callback
