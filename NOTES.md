@@ -3533,3 +3533,34 @@ encoder-alone times: first encode of a fresh process 76.6–81.8 ms, later encod
 - Old vs new build, fresh Metal, keep 1.0 and 0.05, no sync: TTFT within 3%.
 Analysis: new sections in `scripts/followup_analysis.py`, new timestamped output; nothing earlier
 is overwritten.
+
+### Amendment 17: a random-selection baseline (E1), with and without OCR tokens (design written 2026-11-26 23:50, before any run)
+
+Question: at the same token budget, does [CLS]-attention selection give higher accuracy than
+selecting patches at random, in this implementation? The paper had no such baseline.
+
+Runs (`scripts/sessions/random_baseline_session.sh`, tags `p19_*`), M5 Metal, new build f5ec5cad1,
+llama-server, same harness, data, prompts and request order as the [CLS] runs:
+- TextVQA, first 1000 validation samples, with OCR tokens, keeps 0.05, 0.25, 0.1, seeds 1, 2, 3;
+- POPE, 3,043 unique pairs, keeps 0.05, 0.25, 0.1, seeds 1, 2, 3;
+- TextVQA without OCR tokens, keeps 0.05, 0.25, 0.1, seed 1 only.
+Seeds fixed now; no other seed will be run or reported in their place. The unpruned arms and the
+[CLS] arms are the existing runs (`p7_textvqa1000_m5metal`, `p7_pope_m5metal`,
+`p12_textvqa1000_noocr_m5metal`); gate B of Amendment 15 checks that the new build reproduces them.
+The runs start after the P17 timing session ends. Estimated 7.5 h.
+
+Analysis (new section in `followup_analysis.py`): per seed and seed mean; paired difference
+[CLS] − random (seed mean) per sample, 95% intervals from the bootstrap over images (641 TextVQA
+images, 500 POPE images), 10,000 resamples, as for Tables 5 and 6.
+
+Expectations, written before any run (FasterVLM's own Table 5: random 48.45 against [CLS] 55.28 on
+TextVQA, and POPE 74.77 against 75.85, both at 90% reduction, 58 tokens):
+- R1. TextVQA with OCR tokens: [CLS] beats random (seed mean) at keep 0.1 and 0.05 by at least
+  2 points, with the image-clustered interval excluding zero at both. At keep 0.25: [CLS] − random
+  ≥ 0, no claim about the interval.
+- R2. POPE: [CLS] − random in accuracy and F1 is small (within ±2 points) at every keep; no sign is
+  predicted.
+- R3. TextVQA without OCR tokens: the [CLS] − random gap at keep 0.1 and 0.05 is larger than with
+  OCR tokens (the OCR tokens give the language model the scene text without the image).
+- R4. The three seeds differ from each other by less than 1.5 points on TextVQA at each keep.
+Whatever the outcome, the result goes into the paper's accuracy section.
