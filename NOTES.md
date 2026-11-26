@@ -3713,3 +3713,18 @@ for prefill, power source, timed runs, and where the paper uses it. Output
 `results/20261127-012342_provenance_table.{csv,md}`. The file `results/20261127-012314_provenance_table.*`
 is a first version with wrong session labels for July M4, wrong power fields for warm rows and no
 positions for warm rows; it is kept and superseded.
+
+### Licensing of third-party material (written 2026-11-27 02:20)
+
+A license check against the official sources (COCO terms of use and the per-photo `license` field
+of the COCO 2017 annotations; Open Images; textvqa.org; the POPE repository; the model cards and
+licenses) found that the seven COCO photographs carry per-photo Creative Commons licenses (CC BY
+2.0, CC BY-SA 2.0, and two non-commercial ones), that two have no recoverable author, and that the
+Flickr pages of one COCO and one TextVQA photograph now say "all rights reserved". The repository
+labelled them MIT. Added `THIRD_PARTY_NOTICES.md` (per-file attribution and license, TextVQA
+annotations CC BY 4.0, POPE MIT, llama.cpp MIT, models used but not distributed) and
+`scripts/fetch_third_party_images.py` (downloads the COCO photographs from the official server and
+checks the pinned SHA-256; checked: identical bytes). The anonymous supplement now ships only the
+timing photograph (CC BY-SA 2.0) and its derived files; the others are listed in its
+`EXCLUDED_FILES.txt`. Whether to remove the non-creditable photographs from the public repository,
+including its history, is left to the author.

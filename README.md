@@ -678,3 +678,7 @@ button) or cite the Zenodo DOI above.
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
+The MIT License covers the original code and documentation only. Third-party
+photographs, dataset annotations and the llama.cpp lines in `patches/` keep their own
+licenses (some non-commercial or ShareAlike): see
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). No model weights are distributed.
