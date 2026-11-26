@@ -48,7 +48,8 @@ def load(path=None):
     cold["m5_cpu"] = (cold.get("m5_cpu_Q4_K_M_p11") or cold.get("m5_cpu_Q4_K_M_rep3")
                       or cold.get("m5_cpu_Q4_K_M_rep2") or cold.get("m5_cpu_Q4_K_M"))
     # Metal: prefill from the encoder time measured alone when that exists (NOTES.md amendment 14)
-    for k in ("m5_metal_Q4_K_M_p11_encalone", "m5_metal_Q4_K_M_p11"):
+    # logged encoder time: validated for fresh processes by the encoder-sync test (NOTES.md, Amendment 16)
+    for k in ("m5_metal_Q4_K_M_p11",):
         if cold.get(k):
             cold["m5_metal_Q4_K_M"] = cold[k]
             break
