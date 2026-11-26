@@ -3691,3 +3691,15 @@ Builds:
   encoder 1.6% shorter in stock (rule 2–8%, not met). One cell per build; the texts differ (the two
   fixes change the visual features).
 - Old build vs new build, Metal: TTFT within 0.3% at keep 1.0 and 0.05, same text (met).
+
+### Amendment 18, deviation for E7 (written 2026-11-27 01:55, before any E7 run)
+
+The pruning patch does not apply to upstream master (9fa7a33cb, 2026-11-26): upstream removed
+`tools/mtmd/clip.cpp`, `clip.h` and `clip-model.h` and moved their code into new mtmd files
+(PR #31865, commit 7d7f02875). Porting would be a reimplementation needing its own gates, beyond the
+two-hour limit set above, so E7 with pruning is not done. The two correctness fixes cherry-pick
+cleanly (worktree `../llama.cpp-master`, branch `vtp-on-master-20261127`: 08ee57390, 0315c5148).
+Reduced E7, run inside P18: that build (no pruning code) at keep 1.0 only, fresh processes on the CPU
+and on Metal (5 runs + warm-up), and llama-bench single calls of 9, 128, 129, 257 tokens on Metal
+and of 5, 12, 94 tokens on the CPU. Predictions M1 and M2 of Amendment 18 are tested on these cells
+unchanged (M1: first decode call above 400 ms in the CPU cell; M2: 128→129 step above 50 ms).
