@@ -3478,3 +3478,58 @@ Gates (`scripts/sessions/gate_newbuild.sh`, tags `p17gate_*`; not timing runs). 
   for every image and the same predictions; seed 2 gives a different kept-index hash for every image.
 If A or B fails, the new build is not used for any comparison with existing data until the cause is
 found; if C fails, the random baseline is not run.
+
+### Amendment 16: timing session P17 — encoder-timer validation (E2), a second prompt length (E5), stock vs patched (design written 2026-11-26 23:40, before any run)
+
+One session on the M5 (`scripts/validation_session.py`, seed 20261127, tags `p17_*`), on AC power,
+600 s idle first, `vm_stat` sampled each second, nothing else started on the machine (no builds,
+no accuracy runs, no subagents), all 48 invocations in one random order. Same frozen flags,
+model files and image as before; cooldown 30 s. New build f5ec5cad1 unless stated.
+
+Cells:
+- E2, fresh Metal: six keeps with VTP_SYNC_BEFORE_ENCODE=1 (`p17_metal_sync_*`) and six without
+  (`p17_metal_nosync_*`).
+- E2, warm server with streamed responses (client-side TTFT): Metal, six keeps with the sync and six
+  without; CPU, keeps 1.0, 0.25, 0.05 without (the CPU decode is synchronous).
+- E5, the 99-text-token prompt (text in `validation_session.py`; 17 tokens before it, 82 more, all in
+  the text chunk after the image, which grows from 12 to 94 tokens): fresh CPU, six keeps; fresh
+  Metal with the sync, six keeps. Same-session CPU reference with the 17-token prompt at keeps 1.0,
+  0.25, 0.05. llama-bench single decode calls of 5, 12, 17, 94, 99 tokens on both backends.
+- Stock upstream e8f19cc0a, no patches, fresh, keep 1.0 (no pruning flags exist there), CPU and Metal.
+- Old build 82f2ccb5c, fresh Metal, keep 1.0 and 0.05.
+
+Predictions (written before any P17 run; sync-off Metal values compared with the Amendment 14/14b
+encoder-alone times: first encode of a fresh process 76.6–81.8 ms, later encodes 65.6–69.2 ms):
+- E2-1. Fresh Metal with the sync: logged encoder time within 10 ms of the first-encode-alone time
+  of the same keep in every cell (so 66–92 ms); without the sync, 110–160 ms as before.
+- E2-2. TTFT with and without the sync: cell means within 3% at every keep (the sync moves waiting,
+  it adds no work).
+- E2-3. Prefill with the sync (TTFT − logged encoder) and the corrected prefill without it (TTFT −
+  first-encode-alone time): within 20 ms at every keep. The fixed share of the sync-on fit lies
+  between the two uncorrected fits of the fourth session (14.3% and 21.8%) and within 3 points of
+  17.4%. If E2-1 and E2-3 hold, the Metal correction is supported by a measurement inside the
+  pipeline; if not, the paper reports the sync-on values and says the correction was wrong.
+- E2-4. Warm Metal with the sync: encoder window within 10 ms of the later-encode-alone time
+  (56–79 ms).
+- E2-5. Client TTFT minus server prompt_ms: its cell mean varies by less than 10 ms across the six
+  keeps on each Metal arm and across the three CPU keeps, so the server's prompt time contains all
+  of the keep-dependent time. No prediction of its size.
+- E2-6. The client-TTFT speedup at 5% keep is within 5% of the server prompt_ms speedup.
+- E5-1 (the out-of-sample test). At equal K, prefill with the 99-token prompt minus prefill with the
+  17-token prompt:
+  - CPU: both the line of the fourth session (11.30 ms per token × 82 = 927 ms) and llama-bench
+    single calls (12 tokens 139 ms; 94 tokens ≈ 1,070 ms by extrapolation) predict +930 ms; prediction
+    780–1,080 ms at every keep (CPU reference cells of this session at 1.0, 0.25, 0.05; other keeps
+    against the fourth session).
+  - Metal (sync on, against the sync-on 17-token cells of this session): the line predicts
+    1.77 × 82 = +145 ms; the staircase (llama-bench single calls: 12 tokens 162 ms, 96 tokens 181 ms,
+    same block of 128) predicts about +19 ms. Rule: a mean difference below 60 ms supports the
+    staircase and rejects the line for this change; above 100 ms supports the line; in between,
+    neither.
+- E5-2. Prefill speedup at 5% keep with the 99-token prompt: CPU 3.5–4.3× (point 3.9×); Metal
+  3.4–4.0× if E5-1 supports the staircase (line: about 3.0×).
+- Stock vs patched, keep 1.0: prefill within 3% (prefill does not depend on the two fixes); encoder
+  time 2–8% shorter in the stock build (it runs one encoder layer fewer); no prediction for the text.
+- Old vs new build, fresh Metal, keep 1.0 and 0.05, no sync: TTFT within 3%.
+Analysis: new sections in `scripts/followup_analysis.py`, new timestamped output; nothing earlier
+is overwritten.

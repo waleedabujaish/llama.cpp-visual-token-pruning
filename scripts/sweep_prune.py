@@ -50,6 +50,8 @@ def main():
                          "this is the only supported way to change the thread count -- "
                          "bench_baseline.py rejects -t/-tb passed through --extra-arg")
     ap.add_argument("--ratios", default="1.0,0.75,0.5,0.25,0.1,0.05")
+    ap.add_argument("--prompt", default=None, help="forwarded to bench_baseline.py --prompt if set "
+                    "(default: bench_baseline.py's frozen 17-token prompt)")
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--warmup", type=int, default=1)
     ap.add_argument("--cooldown-s", type=float, default=30.0)
@@ -99,6 +101,8 @@ def main():
             cmd += ["--mmproj", args.mmproj]
         if args.threads is not None:
             cmd += ["--threads", str(args.threads)]
+        if args.prompt is not None:
+            cmd += ["--prompt", args.prompt]
         print(f"[sweep] {tag}: {' '.join(cmd)}", flush=True)
         if args.dry_run:
             continue
