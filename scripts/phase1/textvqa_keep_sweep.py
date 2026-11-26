@@ -229,6 +229,8 @@ def main():
     ap.add_argument("--mmproj", default=str(REPO_ROOT / "models/llava-v1.5-7b-mmproj-model-f16.gguf"))
     ap.add_argument("--ratios", default="1.0,0.75,0.5,0.25,0.1,0.05")
     ap.add_argument("--visual-prune-method", default="cls")
+    ap.add_argument("--random-seed", type=int, default=None,
+                    help="seed for --visual-prune-method random (exported as VTP_RANDOM_SEED to the server/CLI; required for that method, recorded in the summary)")
     ap.add_argument("--threads", type=int, default=8,
                     help="passed to the CLI and the server as -t and -tb (default 8, the value "
                          "every archived run used)")
@@ -246,6 +248,10 @@ def main():
     ap.add_argument("--port", type=int, default=8811)
     ap.add_argument("--server-startup-timeout-s", type=float, default=180.0)
     args = ap.parse_args()
+    if args.visual_prune_method == "random":
+        if args.random_seed is None:
+            raise SystemExit("--visual-prune-method random needs --random-seed")
+        os.environ["VTP_RANDOM_SEED"] = str(args.random_seed)  # inherited by the server/CLI subprocesses
     # --extra-arg is appended after this script's own -t/-tb and llama.cpp takes the last
     # occurrence, so a thread flag passed that way would not match the summary's "config".
     if any(a in ("-t", "--threads", "-tb", "--threads-batch") for a in args.extra_arg):
@@ -404,6 +410,7 @@ def main():
         summary = {
             "tag": tag, "tag_prefix": args.tag_prefix, "timestamp": ts,
             "visual_keep": r, "visual_prune_method": args.visual_prune_method,
+            "random_seed": args.random_seed,
             "platform_tag": args.platform_tag,
             "mode": mode_str,
             "ocr_tokens_in_prompt": not args.no_ocr,

@@ -395,6 +395,8 @@ def main():
             "warmup_discarded": args.warmup, "timed_runs": args.runs,
             "cooldown_s_between_runs": args.cooldown_s,
             "extra_args": args.extra_arg,
+            "env_VTP_SYNC_BEFORE_ENCODE": os.environ.get("VTP_SYNC_BEFORE_ENCODE"),
+            "env_VTP_RANDOM_SEED": os.environ.get("VTP_RANDOM_SEED"),
         },
         "platform_tag": args.platform_tag,
         "environment": {

@@ -85,6 +85,43 @@ def post_json(url, payload, timeout):
         return json.loads(resp.read().decode())
 
 
+def post_stream(url, payload, timeout):
+    """Streaming request (server-sent events). Returns (response-like dict, client timing dict):
+    client_first_event_ms = request sent -> first 'data:' event; client_ttft_ms = request sent ->
+    first event carrying generated text; the server's timings come from the event that has them."""
+    t_req = time.time()
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    first_event = first_content = None
+    text, timings = [], {}
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        for raw in resp:
+            line = raw.decode("utf-8", errors="replace").strip()
+            if not line.startswith("data:"):
+                continue
+            now = time.time()
+            if first_event is None:
+                first_event = now
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            ev = json.loads(data)
+            if "timings" in ev:
+                timings = ev["timings"]
+            for ch in ev.get("choices", []):
+                piece = (ch.get("delta") or {}).get("content")
+                if piece:
+                    if first_content is None:
+                        first_content = now
+                    text.append(piece)
+    t_end = time.time()
+    resp_like = {"timings": timings, "choices": [{"message": {"content": "".join(text)}}]}
+    client = {"client_first_event_ms": (first_event - t_req) * 1000 if first_event else None,
+              "client_ttft_ms": (first_content - t_req) * 1000 if first_content else None,
+              "client_total_ms": (t_end - t_req) * 1000}
+    return resp_like, client
+
+
 def healthy(url):
     try:
         with urllib.request.urlopen(url, timeout=3) as resp:
@@ -113,6 +150,9 @@ def main():
     ap.add_argument("--build-desc", required=True)
     ap.add_argument("--extra-arg", action="append", default=[],
                     help="extra llama-server flag, repeatable (e.g. --extra-arg=-ngl --extra-arg=99)")
+    ap.add_argument("--stream", action="store_true",
+                    help="stream the response and record client-side times to the first event and the "
+                         "first generated text (client TTFT); default off (frozen protocol: non-streaming)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8821)
     args = ap.parse_args()
@@ -158,7 +198,7 @@ def main():
                 {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
                 {"type": "text", "text": args.prompt},
             ]}],
-            "temperature": 0, "seed": 42, "max_tokens": args.n_predict, "stream": False,
+            "temperature": 0, "seed": 42, "max_tokens": args.n_predict, "stream": bool(args.stream),
             "cache_prompt": False,
         }
 
@@ -167,7 +207,11 @@ def main():
             is_warmup = i < args.warmup
             log_pos = log_path.stat().st_size
             t_req = time.time()
-            resp = post_json(f"http://{args.host}:{args.port}/v1/chat/completions", payload, timeout=600)
+            client = {}
+            if args.stream:
+                resp, client = post_stream(f"http://{args.host}:{args.port}/v1/chat/completions", payload, timeout=600)
+            else:
+                resp = post_json(f"http://{args.host}:{args.port}/v1/chat/completions", payload, timeout=600)
             wall_ms = (time.time() - t_req) * 1000
             log_f.flush()
             with open(log_path, "r", errors="replace") as lf:
@@ -189,6 +233,7 @@ def main():
                 "image_decode_ms": sum(imgdec) if imgdec else None,
                 "prefill_ms": t["prompt_ms"] - enc_ms,
                 "wall_ms_client": wall_ms,
+                **client,
             }
             label = "warmup" if is_warmup else f"run{i - args.warmup + 1}"
             print(f"[warm] {label}: prompt={rec['prompt_ms']:.0f}ms ({rec['prompt_n']} tok, "
@@ -209,8 +254,9 @@ def main():
         log_f.close()
 
     agg = {}
-    for k in ("prompt_ms", "encode_ms", "prefill_ms", "image_decode_ms", "decode_tok_per_s", "predicted_ms"):
-        vals = [r[k] for r in runs if r[k] is not None]
+    for k in ("prompt_ms", "encode_ms", "prefill_ms", "image_decode_ms", "decode_tok_per_s", "predicted_ms",
+              "client_ttft_ms", "client_first_event_ms", "client_total_ms"):
+        vals = [r[k] for r in runs if r.get(k) is not None]
         if vals:
             agg[k] = mean_std(vals)
 
@@ -222,7 +268,8 @@ def main():
             "visual_keep": args.visual_keep, "visual_prune_method": args.visual_prune_method,
             "k_image_tokens": max(1, round(576 * args.visual_keep)),
             "n_predict": args.n_predict, "threads": 8, "batch": 2048, "ubatch": 1024,
-            "n_parallel": 1, "temp": 0.0, "seed": 42, "cache_prompt": False,
+            "n_parallel": 1, "temp": 0.0, "seed": 42, "cache_prompt": False, "stream": bool(args.stream),
+            "env_VTP_SYNC_BEFORE_ENCODE": os.environ.get("VTP_SYNC_BEFORE_ENCODE"),
             "chat_template": "scripts/phase1/vicuna_v1_llava.jinja via --jinja, user message only",
             "server_verbosity": 4,
             "warmup_discarded": args.warmup, "timed_runs": args.runs,

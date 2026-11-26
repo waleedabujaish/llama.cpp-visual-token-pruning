@@ -3437,3 +3437,44 @@ computed table (the referee's own check: 3.47 GiB nominal, 3.0 to 3.2
 at a shift of 0.2 s, 1.4 to 1.5 at 0.5 s, with the fit best at the
 nominal alignment); halving the abstract; the row/session/encoder-time
 table.
+
+### Amendment 15: a second fork build, and the gates it must pass (design written 2026-11-26 23:05, before any run)
+
+Purpose: the experiments of Amendments 16 and 17 need two things the build that made the existing
+data (fork commit 82f2ccb5c; `build-prune`, `build-prune-metal`) does not have. That build stays
+untouched and is used again below as the reference.
+
+Fork branch `vtp-baselines-sync` (local only, on top of 82f2ccb5c), two changes, both off by default:
+1. `--visual-prune-method random`: a random-selection baseline. For each image, K = max(1,
+   round(576 r)) distinct patches are drawn by a partial Fisher-Yates shuffle driven by splitmix64,
+   seeded with the value of the environment variable `VTP_RANDOM_SEED` (default 0) xor an FNV-1a
+   hash of the preprocessed pixels. The draw therefore depends on the seed and the image, not on
+   request order or server slot. The kept patches pass in ascending (spatial) order through the
+   projector, as for [CLS] selection. No scoring branch is built. Each draw is logged with K, the
+   seed, the image hash and a hash of the kept indices.
+2. `VTP_SYNC_BEFORE_ENCODE` (environment variable): when set, the command-line tool calls
+   `llama_synchronize` before its encoder timer starts, and llama-server calls it before the log
+   line that opens the encoder window. On GPU backends this waits for queued work of the preceding
+   text decode (Section 3.4 of the paper), so the encoder time no longer contains it.
+With method none/cls and the variable unset, the code paths are those of 82f2ccb5c.
+
+Builds: `build-vtp2-cpu` and `build-vtp2-metal` (same CMake options as `build-prune` and
+`build-prune-metal`, checked in CMakeCache.txt). Stock upstream (pinned commit e8f19cc0a, no
+patches) in a separate worktree `../llama.cpp-stock`, `build-stock-cpu` and `build-stock-metal`:
+llama-mtmd-cli and llama-bench only (llama-server does not build there: its web-UI asset download
+fails for that build number, and the UI is not needed). Scripts: `textvqa_keep_sweep.py` and
+`pope_keep_sweep.py` gain `--random-seed` (exported as VTP_RANDOM_SEED, recorded in the summary);
+`bench_server_warm.py` gains `--stream` (client-side times to the first event and the first
+generated text); `bench_baseline.py` records both environment variables. Defaults unchanged.
+
+Gates (`scripts/sessions/gate_newbuild.sh`, tags `p17gate_*`; not timing runs). Expected:
+- A. Command-line tool, one process per cell, Q4_K_M: the old and the new build give the same
+  generated text at keep 1.0 and at keep 0.1 ([CLS]), on the CPU and on Metal; with
+  VTP_SYNC_BEFORE_ENCODE=1 on Metal the text is the same again.
+- B. llama-server, new Metal build, first 50 TextVQA samples (with OCR tokens) at keep 1.0 and 0.1
+  ([CLS]): the predictions equal those of the November runs (`p7_textvqa1000_m5metal`) for all 50
+  samples at both keep ratios.
+- C. Random selection, first 20 samples at keep 0.1: seed 1 twice gives the same kept-index hash
+  for every image and the same predictions; seed 2 gives a different kept-index hash for every image.
+If A or B fails, the new build is not used for any comparison with existing data until the cause is
+found; if C fails, the random baseline is not run.
