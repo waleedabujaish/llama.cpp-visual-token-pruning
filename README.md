@@ -51,70 +51,32 @@ GPUs it is not (see below).
 | x86 Xeon, 4-vCPU CI runner (July) | 11,061 ms | 480 ms | 4.3% | 8.9× | 4.00× | 16.5% → 62.5% |
 | Tesla P100, CUDA (July) \* | 998 ms | 388 ms | 38.8% (to 46.8%) | 2.3× (to 2.0×) | 1.98× | ≤ 12.4% → ≤ 25.0% |
 | Apple M5 CPU (November, fourth session) | 7,369 ms | 626 ms | 8.5% | 6.1× | 3.85× | 11.9% → 44.0% |
-| Apple M5 GPU, Metal (November, fourth session) | 1,318 ms | 229 ms | 17.4% | 3.7× | 3.20× | 5.8% → 17.8% |
-| same sweep, encoder time as logged \* | 1,276 ms | 182 ms | 14.3% | 4.2× | 3.20× | 8.9% → 31.1% |
+| Apple M5 GPU, Metal (November, fourth session) | 1,276 ms | 182 ms | 14.3% | 4.2× | 3.20× | 8.9% → 31.1% |
+| same, with the encoder-sync switch (P17, 2026-11-26) | 1,283 ms | 185 ms | 14.4% | 4.2× | 3.31× | — |
 
-\* **Encoder timer on GPU backends (found by review, 2026-11-16).** Prefill
-is TTFT minus encoder time, and the encoder time comes from the tools'
-log. On Metal and CUDA the 5-token text chunk before the image is
-decoded asynchronously, so the logged encoder time contains the rest of
-that work and prefill comes out too short by a constant. Measured alone
-on Metal (`scripts/bench_encoder_alone.py`; NOTES.md, Amendments 14 and
-14b; both predictions met) the first encode of a fresh process takes
-76.6–81.8 ms and later encodes 65.6–69.2 ms, against 118–149 ms logged;
-on the M5 CPU build alone and logged times agree within 4%. The Metal
-row uses the encoder time measured alone (the first encode for fresh
-processes, later encodes for the warm server); the row below it keeps
-the logged time. The correction assumes that the encoder takes as long
-inside the pipeline as alone, and it was measured in later sessions
-than the sweeps it corrects. The assumption could not be tested. Three
-single `llama-bench` calls add up to 22 ms more than the corrected
-prefill of the warm server and 52 ms more than that of a fresh process
-(about 4 points of fixed share), but that sum cannot be the true
-prefill: it would leave the encoder 24–26 ms inside the pipeline, a
-third of what it takes alone. The comparison settles nothing, and the
-error of the corrected 17.4% is not pinned down better than by the two
-uncorrected fits, 14.3% and 21.8%. The
-first-encode measurement was taken in a daytime run whose CPU control
-was slower than the night logs, so the 11–13 ms it adds have no valid
-control of their own; with the later-encode time instead the share is
-18.1% rather than 17.4%. Without any correction two fits remain:
-14.3% [7.9, 20.6] with the encoder time as logged and 21.8%
-[16.0, 27.6] for the fit to TTFT. In each cell the true prefill lies
-between the two fitted quantities; the two fitted shares bracket the
-true one only if the encoder time and the excess of the logged time are
-the same at every keep ratio, which is an assumption (the slow runs
-below show the excess is not constant from run to run). Two cells of this
-Metal sweep contain slow runs (3 of 5 runs at keep 0.75 and 2 of 5 at
-keep 0.05, about 50 ms each, inside the logged encoder window); with a
-constant encoder time that noise stays in prefill, so the corrected
-keep-0.05 cell (359 ms) lies above the keep-0.1 cell (350 ms). The
-keep-0.05 cell re-measured four hours later gives 341 ms, and a prefill
-speedup of 3.9× instead of 3.7×. The two cells were consecutive
-invocations (the 9th and 10th of the random order, and the first two on
-the Metal build after eight on the CPU build), which points to a
-transient. Without the five slow runs the fit is 222 + 1.77·N ms, the
-share 16.8% [10.7, 23.0] and the speedup 3.9×; the paper's tables keep
-all runs. The P100 could not be measured again.
-In each of its cells the true prefill lies between the reported prefill
-and TTFT, and the P100 is reported by the same two fits: fixed share
-38.8% [31.9, 45.7] and 46.8% [40.8, 52.7], prefill speedup at keep 0.05
-2.3× and 2.0×. These bracket the true values under the same assumption;
-they are not strict bounds, and each end carries its own fit interval.
-The same holds for the P100's prefill speedups and realized fractions
-computed with the logged time: they are upper bounds only under that
-assumption.
-Without the assumption (the true prefill of each cell anywhere between
-the two fitted quantities) the fitted share can lie between 31.1% and
-56.8% on the P100 (speedup 1.7× to 2.6×) and between 10.8% and 26.3%
-on Metal. The early return behind all this is visible in the raw logs:
-the 5-token text call before the encoder returns after 1.0–1.4 ms on
-Metal and 5.9–6.6 ms on the P100 (a synchronized 5-token call takes
-69 ms on Metal). TTFT, the CPU rows and the `llama-bench` cells are not affected.
+\* **Encoder timer on GPU backends.** Prefill is TTFT minus the encoder
+time the tools log. On Metal and CUDA a decode call returns before its
+work is done, so the logged encoder window could contain leftover work of
+the text chunk decoded just before it. Session P17 (NOTES.md, Amendment
+16) tested this with a switch, `VTP_SYNC_BEFORE_ENCODE=1`, that calls
+`llama_synchronize` before the encoder timer starts. In fresh processes
+the switch left the logged encoder time almost unchanged (119–131 ms with
+it, 119–126 ms without) and TTFT within 1.2%: the logged time is valid,
+and the encoder simply takes about 120 ms inside a fresh pipeline against
+77–82 ms alone. An earlier correction that used the time measured alone
+(fixed share 17.4%) was therefore wrong and is withdrawn. In the warm
+server the switch shrank the window from 131–138 ms to 70–76 ms, close to
+the encoder alone (66–69 ms), so there the correction holds (warm fixed
+share 19.0% with the switch, 18.5% corrected, 14.5% with the logged
+window). The P100 could not be measured again (Kaggle retired the card);
+it is reported with the logged time and, as a bound, a fit to TTFT
+(46.8% [40.8, 52.7]); with the true prefill anywhere between the two the
+share lies between 31.1% and 56.8% (speedup 1.7× to 2.6×), above every
+CPU share either way.
 
 95% intervals of the fixed share from the six-point fits: M4 −3.3 to
 2.2%, x86 2.7 to 5.9%, P100 31.9 to 45.7%, M5 CPU 6.4 to 10.6%, M5
-Metal 11.3 to 23.4%. They describe the scatter around the line only, not
+Metal 7.9 to 20.6%. They describe the scatter around the line only, not
 the difference between sessions.
 
 What the table says:
@@ -134,10 +96,8 @@ What the table says:
   put the excess down to a noisy baseline cell, which the numbers do
   not support. The M4 and the
   P100 are far apart. The three in between come out in the order x86,
-  M5 CPU, M5 GPU and their fit intervals no longer overlap after the
-  encoder correction, but those intervals leave out the spread between
-  sessions (M5 CPU 7.5 to 10.3% over four sweeps), the misfit of a line
-  on Metal and the uncertainty of the correction. What repeats in every
+  M5 CPU, M5 GPU with overlapping intervals, which leave out the spread
+  between sessions (M5 CPU 7.5 to 10.3% over four sweeps). What repeats in every
   M5 sweep with Q4_K_M weights is that the GPU's share is above the
   CPU's (with Q8_0 and Q2_K the CPU's share is about 20%). All sweeps except
   the fourth M5 session ran their cells in fixed order from keep 1.0
@@ -160,7 +120,7 @@ also measured in a warm `llama-server` (prompt caching off) and with
 | M5 build | Fresh process | Warm server | `llama-bench` |
 |---|---:|---:|---:|
 | CPU, Q4_K_M | 626 + 11.30·N ms (8.5%) | 60 + 11.14·N ms (0.9%) | −77 + 11.93·N ms (−1.1%) |
-| GPU (Metal), Q4_K_M | 229 + 1.77·N ms (17.4%) | 250 + 1.81·N ms (18.2%) | 56 + 1.70·N ms (5.1%) |
+| GPU (Metal), Q4_K_M | 182 + 1.76·N ms (14.3%) | 250 + 1.81·N ms (18.2%) | 56 + 1.70·N ms (5.1%) |
 | CPU, Q8_0 | 1,370 + 9.31·N ms (19.6%) | not run | −134 + 10.20·N ms (−2.3%) |
 | CPU, Q2_K | 1,129 + 7.69·N ms (19.6%) | not run | 1,190 + 8.06·N ms (20.1%) |
 
@@ -179,11 +139,12 @@ Earlier values, kept in `results/` and in the analysis file: CPU Q4_K_M
 fresh process 813 + 12.07·N ms (10.3%), 610 + 11.29·N ms (8.3%) and
 570 + 11.78·N ms (7.5%) in sessions one to three; warm 31 + 11.43·N ms
 (0.5%); `llama-bench` 21 + 11.91·N ms (0.3%). Metal, first session,
-encoder measured alone: 228 + 1.86·N ms (16.5%) fresh, 254 + 1.80·N ms
-(18.5%) warm, 54 + 1.72·N ms (4.8%) in `llama-bench`. With the encoder
-time as logged the Metal fits are 182 + 1.76·N ms (14.3%) fresh and
-186 + 1.81·N ms (14.2%) warm in the fourth session, and 178 + 1.83·N ms
-(13.5%) and 189 + 1.80·N ms (14.5%) in the first. First Q8_0 and Q2_K sweeps: 1,630 + 9.41·N ms (23.3%)
+logged encoder time: 178 + 1.83·N ms (13.5%) fresh; warm with the
+encoder measured alone 254 + 1.80·N ms (18.5%); 54 + 1.72·N ms (4.8%) in
+`llama-bench`. The withdrawn fresh-process correction (encoder measured
+alone) gave 228 + 1.86·N ms (16.5%) in the first session and
+229 + 1.77·N ms (17.4%) in the fourth; the warm window as logged gave
+186 + 1.81·N ms (14.2%) and 189 + 1.80·N ms (14.5%). First Q8_0 and Q2_K sweeps: 1,630 + 9.41·N ms (23.3%)
 and 961 + 9.25·N ms (14.7%).
 
 - The M5 CPU's fixed cost is paid in the first decode call of a new
@@ -258,11 +219,11 @@ and 961 + 9.25·N ms (14.7%).
   tokens take 322 ms. Further steps of 152, 216 and 257 ms follow at
   257, 385 and 513 tokens; inside a block of 128 tokens the time rises
   by 30 to 43 ms. The pipeline shows the same steps in the image batch:
-  prefill (TTFT minus the encoder measured alone) is 285 ms at 8 visual
-  tokens, 339 ms at 9, 341 ms at 29, 374 ms at 127 and 500 ms at 130
+  prefill (TTFT minus the logged encoder time) is 243 ms at 8 visual
+  tokens, 297 ms at 9, 301 ms at 29, 333 ms at 127 and 457 ms at 130
   (only these two steps were bracketed in the pipeline). On this backend
-  pruning from keep 0.22 to keep 0.05 saves 33 ms of fresh-process
-  prefill, and crossing one step saves 126 ms. Most of the fitted
+  pruning from keep 0.22 to keep 0.05 saves 32 ms of fresh-process
+  prefill, and crossing one step saves 124 ms. Most of the fitted
   intercept is the two text chunks: as separate calls, 5 and 12 tokens
   take 69 and 162 ms, so the Metal fixed share is largely a property of
   a prompt that is decoded in three calls. The three predictions
@@ -278,17 +239,16 @@ and 961 + 9.25·N ms (14.7%).
   build at every pruned ratio) was **not met**: at keep 0.75 Metal
   realizes more than the CPU on TTFT and on prefill in every pairing of
   sweeps, and on TTFT also at keep 0.5. Counting ratios at which Metal
-  is below gives 3 of 5 on TTFT (the quantity the prediction was written
-  for before the timer correction; 1 to 3 of 5 in the earlier sweeps)
-  and 4 of 5 on prefill (3 of 5 with the encoder time as logged, and in
-  the earlier sweeps). These counts compare point values: on TTFT the
+  is below gives 3 of 5 on TTFT (1 to 3 of 5 in the earlier sweeps) and
+  3 of 5 on prefill with the logged encoder time, which the sync test
+  validated for fresh processes. These counts compare point values: on TTFT the
   gaps at keep 0.25 and 0.1 are 1.2 and 2.3 points, while the CPU
   build's fraction varies by 4.0 and 2.1 points across its four sweeps
   (the Metal build's two sweeps differ by 0.4 and 0.7), and in the
   pairing of the two first-session sweeps both gaps have the opposite
   sign, so the counts are not firm. In the warm server, for
   which no rule was stated, the count is 4 of 5. On prefill at keep
-  ≤ 0.25 Metal realizes 79–85% of the proportional saving against
+  ≤ 0.25 Metal realizes 83–87% of the proportional saving against
   90–92% for the CPU in fresh processes, and 79–83% against 99% warm.
 - The expectation of a break-even point (H2 in `PLAN.md`: below some
   keep ratio the pruning overhead exceeds the saving) is **not
