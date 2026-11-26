@@ -16,6 +16,7 @@ Apply in this order, each on top of the previous:
 | 1 | `fix-a-cls-order.patch` | upstream `e8f19cc0ad70a243c8012bf17b4be601abfc8ea2` | `ab81d8fc1e6309568e489504abbe8c4068c3b62e` | [CLS] token ordering fix (upstream PR [#25844](https://github.com/ggml-org/llama.cpp/pull/25844)) |
 | 2 | `fix-b-layer-count.patch` | `ab81d8fc1e6309568e489504abbe8c4068c3b62e` | `5b90586353cadd295e46c23118c1329cfdc86d3c` | vision layer count fix (upstream PR [#25845](https://github.com/ggml-org/llama.cpp/pull/25845)) |
 | 3 | `visual-token-pruning.patch` | `5b90586353cadd295e46c23118c1329cfdc86d3c` | `82f2ccb5cc4c12f610726c71a6f941c64e11daac` | the `--visual-keep` / `--visual-prune-method` feature itself |
+| 4 | `vtp-baselines-sync.patch` | `82f2ccb5cc4c12f610726c71a6f941c64e11daac` | tree of fork commit `f5ec5cad1` (branch `vtp-baselines-sync`) | the random-selection baseline (`--visual-prune-method random`, seed from `VTP_RANDOM_SEED`) and the `VTP_SYNC_BEFORE_ENCODE` timing switch (NOTES.md, Amendment 15); used only for the November 26–27 runs (tags `p17_*` and later) |
 
 The patches are plain `git diff` output between those commits; applying
 all three to a clean checkout of `e8f19cc0` reproduces the feature tree

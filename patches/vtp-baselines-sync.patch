@@ -1,0 +1,181 @@
+From f5ec5cad199749549f7a0ad797d0c1992a8c752b Mon Sep 17 00:00:00 2001
+From: Waleed Abujaish <108074074+waleedabujaish@users.noreply.github.com>
+Date: Thu, 26 Nov 2026 22:27:26 +0300
+Subject: [PATCH] visual keep: random-selection baseline and
+ VTP_SYNC_BEFORE_ENCODE timing switch
+
+--visual-prune-method random draws K patches per image with a seeded
+PRNG (VTP_RANDOM_SEED xor FNV-1a of the preprocessed pixels), kept in
+spatial order, no scoring branch. VTP_SYNC_BEFORE_ENCODE=1 calls
+llama_synchronize before the encoder timer (CLI) and before the
+server's encoder log line. Both off by default.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011YPuHy3ARLU7jNGoNtiior
+---
+ common/arg.cpp                  |  7 ++--
+ tools/mtmd/clip.cpp             | 57 +++++++++++++++++++++++++++++++--
+ tools/mtmd/models/llava.cpp     | 12 ++++++-
+ tools/mtmd/mtmd-helper.cpp      |  5 +++
+ tools/server/server-context.cpp |  5 +++
+ 5 files changed, 80 insertions(+), 6 deletions(-)
+
+diff --git a/common/arg.cpp b/common/arg.cpp
+index 9b88a40e7..b5be9f414 100644
+--- a/common/arg.cpp
++++ b/common/arg.cpp
+@@ -2399,10 +2399,11 @@ common_params_context common_params_parser_init(common_params & params, llama_ex
+     ).set_examples(mmproj_examples).set_env("LLAMA_ARG_VISUAL_KEEP"));
+     add_opt(common_arg(
+         {"--visual-prune-method"}, "METHOD",
+-        "visual token pruning method to use when --visual-keep < 1.0 (default: none; valid: cls)",
++        "visual token pruning method to use when --visual-keep < 1.0 (default: none; valid: cls, random; "
++        "random draws K patches per image from a seeded PRNG, seed from env VTP_RANDOM_SEED, default 0)",
+         [](common_params & params, const std::string & value) {
+-            if (value != "none" && value != "cls") {
+-                throw std::invalid_argument(string_format("error: --visual-prune-method must be one of: none, cls; got %s", value.c_str()));
++            if (value != "none" && value != "cls" && value != "random") {
++                throw std::invalid_argument(string_format("error: --visual-prune-method must be one of: none, cls, random; got %s", value.c_str()));
+             }
+             params.visual_prune_method = value;
+         }
+diff --git a/tools/mtmd/clip.cpp b/tools/mtmd/clip.cpp
+index 68635dc75..592ad2c9c 100644
+--- a/tools/mtmd/clip.cpp
++++ b/tools/mtmd/clip.cpp
+@@ -3313,7 +3313,7 @@ int clip_n_output_tokens(const clip_ctx * ctx, const clip_image_f32 * img) {
+                 // (llava.cpp) under the identical condition; must stay in agreement or the
+                 // n_tokens_out sanity check below aborts.
+                 if (params.visual_keep < 1.0f &&
+-                    params.visual_prune_method == "cls" &&
++                    (params.visual_prune_method == "cls" || params.visual_prune_method == "random") &&
+                     ctx->model.class_embedding != nullptr) {
+                     n_patches = std::max(1, (int) std::round(n_patches * params.visual_keep));
+                 }
+@@ -4122,7 +4122,60 @@ bool clip_image_batch_encode(clip_ctx * ctx, int n_threads, const clip_image_f32
+                     model.class_embedding != nullptr &&
+                     model.proj_type == PROJECTOR_TYPE_MLP;
+ 
+-                if (!prune_visual_tokens) {
++                const bool prune_random =
++                    hparams.visual_keep < 1.0f &&
++                    hparams.visual_prune_method == "random" &&
++                    model.class_embedding != nullptr &&
++                    model.proj_type == PROJECTOR_TYPE_MLP;
++
++                if (prune_random) {
++                    // Random-selection baseline: K distinct patches drawn per image from a PRNG seeded
++                    // with VTP_RANDOM_SEED xor a hash of the preprocessed image, so the choice does not
++                    // depend on request order or server slot; kept in ascending (spatial) order.
++                    const int K = std::max(1, (int) std::round(num_patches * hparams.visual_keep));
++                    const char * seed_env = getenv("VTP_RANDOM_SEED");
++                    const uint64_t seed = seed_env ? strtoull(seed_env, nullptr, 10) : 0;
++                    uint64_t h = 1469598103934665603ULL; // FNV-1a 64 over the preprocessed pixels
++                    if (!imgs.entries.empty() && !imgs.entries[0].is_placeholder()) {
++                        const auto & px = imgs.entries[0].get_ro_buf();
++                        const auto * bytes = reinterpret_cast<const unsigned char *>(px.data());
++                        for (size_t i = 0; i < px.size() * sizeof(float); i++) {
++                            h ^= bytes[i];
++                            h *= 1099511628211ULL;
++                        }
++                    }
++                    // splitmix64 state, then a partial Fisher-Yates shuffle (portable, no std distributions)
++                    uint64_t state = seed ^ h;
++                    auto next = [&state]() {
++                        uint64_t z = (state += 0x9E3779B97F4A7C15ULL);
++                        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
++                        z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
++                        return z ^ (z >> 31);
++                    };
++                    std::vector<int32_t> idx(num_patches);
++                    for (int i = 0; i < num_patches; i++) {
++                        idx[i] = i;
++                    }
++                    for (int i = 0; i < K; i++) {
++                        const int j = i + (int) (next() % (uint64_t) (num_patches - i));
++                        std::swap(idx[i], idx[j]);
++                    }
++                    std::vector<int32_t> patches(idx.begin(), idx.begin() + K);
++                    std::sort(patches.begin(), patches.end());
++                    const int patch_offset = 1; // skip the CLS row
++                    for (auto & p : patches) {
++                        p += patch_offset;
++                    }
++                    uint64_t sel = 1469598103934665603ULL; // FNV-1a 64 over the kept indices
++                    for (const auto p : patches) {
++                        sel ^= (uint64_t) p;
++                        sel *= 1099511628211ULL;
++                    }
++                    LOG_INF("%s: random visual token selection: K=%d of %d, seed=%llu, image hash=%016llx, kept-index hash=%016llx\n",
++                            __func__, K, num_patches, (unsigned long long) seed, (unsigned long long) h,
++                            (unsigned long long) sel);
++                    set_input_i32("patches", patches);
++                } else if (!prune_visual_tokens) {
+                     // The patches vector is used to get rows to index into the embeds with;
+                     // we should skip dim 0 only if we have CLS to avoid going out of bounds
+                     // when retrieving the rows.
+diff --git a/tools/mtmd/models/llava.cpp b/tools/mtmd/models/llava.cpp
+index b1c54ff4e..ea8913cea 100644
+--- a/tools/mtmd/models/llava.cpp
++++ b/tools/mtmd/models/llava.cpp
+@@ -32,6 +32,15 @@ ggml_cgraph * clip_graph_llava::build() {
+         model.class_embedding != nullptr &&
+         proj_type == PROJECTOR_TYPE_MLP;
+ 
++    // random-selection baseline: no scoring branch; the host fills the "patches" input with
++    // K seeded random patch indices (clip_image_batch_encode), so the gather below takes K rows.
++    // Same condition as in clip.cpp (clip_n_output_tokens, clip_image_batch_encode).
++    const bool prune_random =
++        hparams.visual_keep < 1.0f &&
++        hparams.visual_prune_method == "random" &&
++        model.class_embedding != nullptr &&
++        proj_type == PROJECTOR_TYPE_MLP;
++
+     ggml_tensor * inp = build_inp();
+ 
+     // concat class_embeddings and patch_embeddings
+@@ -211,7 +220,8 @@ ggml_cgraph * clip_graph_llava::build() {
+             ggml_tensor * picked = ggml_get_rows(ctx0, patch_rows, kept_desc); // [n_embd, K], score order
+             embeddings = ggml_get_rows(ctx0, picked, perm); // [n_embd, K], ascending spatial order
+         } else {
+-            ggml_tensor * patches = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, n_patches);
++            const int n_rows = prune_random ? std::max(1, (int) std::round(n_patches * hparams.visual_keep)) : n_patches;
++            ggml_tensor * patches = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, n_rows);
+             ggml_set_name(patches, "patches");
+             ggml_set_input(patches);
+ 
+diff --git a/tools/mtmd/mtmd-helper.cpp b/tools/mtmd/mtmd-helper.cpp
+index 3c73db443..98f714d98 100644
+--- a/tools/mtmd/mtmd-helper.cpp
++++ b/tools/mtmd/mtmd-helper.cpp
+@@ -380,6 +380,11 @@ int32_t mtmd_helper_eval_chunk_single(mtmd_context * ctx,
+ 
+     } else if (chunk_type == MTMD_INPUT_CHUNK_TYPE_IMAGE || chunk_type == MTMD_INPUT_CHUNK_TYPE_AUDIO) {
+         const char * name = chunk_type == MTMD_INPUT_CHUNK_TYPE_IMAGE ? "image" : "audio";
++        if (getenv("VTP_SYNC_BEFORE_ENCODE") != nullptr) {
++            // timing validation: wait for queued work of earlier decode calls (GPU backends return
++            // before it finishes) so that the encoder timer below covers the encoder only
++            llama_synchronize(lctx);
++        }
+         int64_t t0 = ggml_time_ms();
+ 
+         LOG_INF("encoding %s slice...\n", name);
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 445f2890f..bdd24a751 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -765,6 +765,11 @@ struct server_slot {
+             // if res != 0, batch is full or chunk is not compatible -> this loop breaks
+         }
+ 
++        if (getenv("VTP_SYNC_BEFORE_ENCODE") != nullptr) {
++            // timing validation: finish queued decode work before the encoder window opens
++            llama_synchronize(ctx_tgt);
++        }
++
+         // TODO @ngxson : move this log line to debug when it become more stable
+         SLT_TRC(*this, "encoding mtmd batch from idx = %zu, n_chunks = %d\n", idx, n_added);
+ 
+-- 
+2.54.0 (Apple Git-157)
+
