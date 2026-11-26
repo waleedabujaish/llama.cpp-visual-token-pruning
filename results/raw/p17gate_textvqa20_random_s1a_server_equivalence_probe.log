@@ -1,0 +1,21 @@
+# argv: ../llama.cpp/build-vtp2-metal/bin/llama-server -m /Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-Q4_K_M.gguf --mmproj /Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf -t 8 -tb 8 -b 2048 -ub 1024 --jinja --chat-template {%- for message in messages -%}{%- if message['role'] == 'system' -%}{{ message['content'] }}{%- elif message['role'] == 'user' -%} USER: {{ message['content'] }}{%- elif message['role'] == 'assistant' -%} ASSISTANT: {{ message['content'] }}</s>{%- endif -%}{%- endfor -%}{%- if add_generation_prompt -%} ASSISTANT:{%- endif -%} --visual-keep 1.0 --visual-prune-method random --host 127.0.0.1 --port 8811 -ngl 99
+0.00.032.701 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.033.039 W srv  llama_server: -----------------
+0.00.033.040 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.033.041 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.033.041 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.033.041 W srv  llama_server: -----------------
+0.00.034.904 I srv    load_model: loading model '/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-Q4_K_M.gguf'
+0.00.407.563 W load_tensors: ffn up/down are swapped
+0.00.546.894 I srv    load_model: loaded multimodal model, '/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf'
+0.00.625.558 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 4096, kv_unified = 'true'
+0.00.626.638 I srv  llama_server: model loaded
+0.00.626.642 I srv  llama_server: listening on http://127.0.0.1:8811
+0.02.055.310 I slot get_availabl: id  3 | task -1 | selected slot by LRU, t_last = -1
+0.02.055.417 I slot launch_slot_: id  3 | task 0 | processing task, is_child = 0
+0.04.088.931 I slot print_timing: id  3 | task 0 | prompt eval time =    1932.27 ms /   662 tokens (    2.92 ms per token,   342.60 tokens per second)
+0.04.088.933 I slot print_timing: id  3 | task 0 |        eval time =     101.20 ms /     3 tokens (   33.73 ms per token,    29.65 tokens per second)
+0.04.088.934 I slot print_timing: id  3 | task 0 |       total time =    2033.47 ms /   665 tokens
+0.04.088.934 I slot print_timing: id  3 | task 0 |    graphs reused =          2
+0.04.088.954 I slot      release: id  3 | task 0 | stop processing: n_tokens = 664, truncated = 0
+0.04.089.513 I srv    operator(): operator(): cleaning up before exit...

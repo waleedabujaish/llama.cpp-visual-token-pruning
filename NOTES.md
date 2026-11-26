@@ -3564,3 +3564,18 @@ TextVQA, and POPE 74.77 against 75.85, both at 90% reduction, 58 tokens):
   OCR tokens (the OCR tokens give the language model the scene text without the image).
 - R4. The three seeds differ from each other by less than 1.5 points on TextVQA at each keep.
 Whatever the outcome, the result goes into the paper's accuracy section.
+
+### Result of Amendment 15: the gates (written 2026-11-26 22:45)
+
+All three gates passed; the new build is used for Amendments 16 and 17.
+- A. Same generated text, old build against new build, at keep 1.0 and 0.1 ([CLS]) on the CPU and
+  on Metal, and the same text with VTP_SYNC_BEFORE_ENCODE=1 on Metal (`p17gate_cli_*`). The CPU
+  and Metal texts differ from each other at keep 1.0 (as before; backend numerics).
+- B. llama-server, new Metal build: 50 of 50 TextVQA predictions identical to `p7_textvqa1000_m5metal`
+  at keep 1.0 and 50 of 50 at keep 0.1.
+- C. Random selection: in llama-server, seed 1 twice gave 20 of 20 identical predictions and seed 2
+  changed 7 of 20. The server prints no clip log lines at its verbosity, so the kept-index hashes
+  were checked with the command-line tool instead (3 TextVQA images, keep 0.1,
+  `results/raw/*_p17gate_cli_random_hashes/`): K = 58 each time; seed 1 twice gave the same
+  kept-index hash for every image, seed 2 a different one; the three images got different draws.
+  This deviates from the written design (hashes from the server log), which could not be done.
