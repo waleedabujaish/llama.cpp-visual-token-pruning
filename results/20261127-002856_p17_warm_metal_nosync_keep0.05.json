@@ -1,0 +1,311 @@
+{
+  "tag": "p17_warm_metal_nosync_keep0.05",
+  "timestamp": "20261127-002856",
+  "kind": "warm-process latency cell (llama-server, cache_prompt=false, same request repeated)",
+  "command": [
+    "../llama.cpp/build-vtp2-metal/bin/llama-server",
+    "-m",
+    "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-Q4_K_M.gguf",
+    "--mmproj",
+    "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf",
+    "-t",
+    "8",
+    "-tb",
+    "8",
+    "-b",
+    "2048",
+    "-ub",
+    "1024",
+    "-np",
+    "1",
+    "--jinja",
+    "--chat-template",
+    "{%- for message in messages -%}{%- if message['role'] == 'system' -%}{{ message['content'] }}{%- elif message['role'] == 'user' -%} USER: {{ message['content'] }}{%- elif message['role'] == 'assistant' -%} ASSISTANT: {{ message['content'] }}</s>{%- endif -%}{%- endfor -%}{%- if add_generation_prompt -%} ASSISTANT:{%- endif -%}",
+    "-lv",
+    "4",
+    "--visual-keep",
+    "0.05",
+    "--visual-prune-method",
+    "cls",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8821",
+    "-ngl",
+    "99"
+  ],
+  "prompt": "Describe the image in detail.",
+  "config": {
+    "visual_keep": 0.05,
+    "visual_prune_method": "cls",
+    "k_image_tokens": 29,
+    "n_predict": 32,
+    "threads": 8,
+    "batch": 2048,
+    "ubatch": 1024,
+    "n_parallel": 1,
+    "temp": 0.0,
+    "seed": 42,
+    "cache_prompt": false,
+    "stream": true,
+    "env_VTP_SYNC_BEFORE_ENCODE": null,
+    "chat_template": "scripts/phase1/vicuna_v1_llava.jinja via --jinja, user message only",
+    "server_verbosity": 4,
+    "warmup_discarded": 1,
+    "timed_runs": 5,
+    "cooldown_s_between_requests": 30.0,
+    "extra_args": [
+      "-ngl",
+      "99"
+    ]
+  },
+  "definitions": {
+    "prompt_ms": "server timings.prompt_ms: start of prompt processing to first generated token = vision encoder + LLM prefill (warm TTFT_vlm)",
+    "encode_ms": "from server-log timestamps of this request: 'decoding image batch 1/n' minus 'encoding mtmd batch' (the server prints no encoder timing line)",
+    "prefill_ms": "prompt_ms - encode_ms (warm counterpart of the cold-process TTFT_llm)",
+    "image_decode_ms": "sum of 'image decoded (batch i/n) in N ms' lines; on asynchronous GPU backends this can under-report (work is finished in a later call)"
+  },
+  "platform_tag": "apple-m5-air-metal",
+  "environment": {
+    "llama_cpp_build": {
+      "bin_path": "/Users/user2/Desktop/visual_pruning/llama.cpp/build-vtp2-metal/bin/llama-server",
+      "bin_version_string": "version: 10060 (f5ec5cad1)",
+      "bin_commit_short": "f5ec5cad1",
+      "bin_commit": "f5ec5cad199749549f7a0ad797d0c1992a8c752b",
+      "repo_head_commit": "f5ec5cad199749549f7a0ad797d0c1992a8c752b",
+      "repo_head_branch": "vtp-baselines-sync",
+      "repo_head_matches_binary": true,
+      "source_of_truth": "bin_commit, parsed from the binary's own --version output. repo_head_commit is the llama.cpp checkout's HEAD at record time and may legitimately differ if the tree moved on after this binary was built; it is recorded so any mismatch is visible, not hidden.",
+      "bin_accepts_visual_keep": true,
+      "bin_accepts_visual_keep_note": "True/False: `<bin> --help` lists / does not list --visual-keep; null: --help could not be run. A binary built by applying patches/ with `git apply` reports the upstream base commit in --version (no commit is created), so bin_commit alone cannot tell it from plain upstream; this field can."
+    },
+    "build": "cmake -DCMAKE_BUILD_TYPE=Release -DGGML_METAL=ON (Metal, -ngl 99), fork f5ec5cad1 (Apple M5 MacBook Air)",
+    "cpu": "Apple M5",
+    "n_cores": "10",
+    "p_cores": "4",
+    "e_cores": "6",
+    "mem_bytes": "17179869184",
+    "os": "Darwin 25.6.0 (arm64)",
+    "load_avg_1_5_15_at_start": [
+      1.77392578125,
+      2.46142578125,
+      2.966796875
+    ],
+    "load_avg_1_5_15_at_end": [
+      2.36865234375,
+      2.39404296875,
+      2.83984375
+    ],
+    "power": {
+      "source": "AC Power",
+      "battery_percent": 100,
+      "low_power_mode": false
+    }
+  },
+  "files": {
+    "model": {
+      "path": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-Q4_K_M.gguf",
+      "sha256": "2687b20ac8b7a23f6c70296d5b1e7f908fef2ce4769ecdebd1bb9503528a75bf"
+    },
+    "mmproj": {
+      "path": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf",
+      "sha256": "50da4e5b0a011615f77686f9b02613571e65d23083c225e107c08c3b1775d9b1"
+    },
+    "image": {
+      "path": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/assets/coco_val2017_000000039769.jpg",
+      "sha256": "dea9e7ef97386345f7cff32f9055da4982da5471c48d575146c796ab4563b04e"
+    }
+  },
+  "runs": [
+    {
+      "prompt_ms": 440.274,
+      "prompt_n": 45,
+      "cache_n": 0,
+      "predicted_ms": 1083.459,
+      "predicted_n": 32,
+      "decode_tok_per_s": 29.53503547434651,
+      "encode_ms": 133.23199999999997,
+      "image_decode_ms": 2,
+      "prefill_ms": 307.04200000000003,
+      "wall_ms_client": 1572.6683139801025,
+      "client_first_event_ms": 491.2750720977783,
+      "client_ttft_ms": 491.3311004638672,
+      "client_total_ms": 1572.4759101867676
+    },
+    {
+      "prompt_ms": 444.056,
+      "prompt_n": 45,
+      "cache_n": 0,
+      "predicted_ms": 1093.807,
+      "predicted_n": 32,
+      "decode_tok_per_s": 29.255618221496114,
+      "encode_ms": 132.10599999999977,
+      "image_decode_ms": 4,
+      "prefill_ms": 311.9500000000002,
+      "wall_ms_client": 1596.9977378845215,
+      "client_first_event_ms": 503.08823585510254,
+      "client_ttft_ms": 503.1759738922119,
+      "client_total_ms": 1596.656084060669
+    },
+    {
+      "prompt_ms": 441.445,
+      "prompt_n": 45,
+      "cache_n": 0,
+      "predicted_ms": 1086.738,
+      "predicted_n": 32,
+      "decode_tok_per_s": 29.44591980771814,
+      "encode_ms": 129.1119999999937,
+      "image_decode_ms": 3,
+      "prefill_ms": 312.3330000000063,
+      "wall_ms_client": 1582.4592113494873,
+      "client_first_event_ms": 495.4979419708252,
+      "client_ttft_ms": 495.5308437347412,
+      "client_total_ms": 1582.3190212249756
+    },
+    {
+      "prompt_ms": 459.021,
+      "prompt_n": 45,
+      "cache_n": 0,
+      "predicted_ms": 1081.961,
+      "predicted_n": 32,
+      "decode_tok_per_s": 29.575927413280144,
+      "encode_ms": 136.18299999999,
+      "image_decode_ms": 4,
+      "prefill_ms": 322.83800000001,
+      "wall_ms_client": 1594.8107242584229,
+      "client_first_event_ms": 514.0299797058105,
+      "client_ttft_ms": 514.0671730041504,
+      "client_total_ms": 1594.4550037384033
+    },
+    {
+      "prompt_ms": 440.579,
+      "prompt_n": 45,
+      "cache_n": 0,
+      "predicted_ms": 1077.183,
+      "predicted_n": 32,
+      "decode_tok_per_s": 29.707115689720318,
+      "encode_ms": 134.1939999999886,
+      "image_decode_ms": 5,
+      "prefill_ms": 306.3850000000114,
+      "wall_ms_client": 1548.4700202941895,
+      "client_first_event_ms": 471.33612632751465,
+      "client_ttft_ms": 471.4388847351074,
+      "client_total_ms": 1548.3169555664062
+    }
+  ],
+  "aggregate": {
+    "prompt_ms": {
+      "mean": 445.075,
+      "std": 7.9367782191516545,
+      "n": 5,
+      "values": [
+        440.274,
+        444.056,
+        441.445,
+        459.021,
+        440.579
+      ]
+    },
+    "encode_ms": {
+      "mean": 132.96539999999442,
+      "std": 2.6230108272725627,
+      "n": 5,
+      "values": [
+        133.23199999999997,
+        132.10599999999977,
+        129.1119999999937,
+        136.18299999999,
+        134.1939999999886
+      ]
+    },
+    "prefill_ms": {
+      "mean": 312.10960000000557,
+      "std": 6.588352624140705,
+      "n": 5,
+      "values": [
+        307.04200000000003,
+        311.9500000000002,
+        312.3330000000063,
+        322.83800000001,
+        306.3850000000114
+      ]
+    },
+    "image_decode_ms": {
+      "mean": 3.6,
+      "std": 1.140175425099138,
+      "n": 5,
+      "values": [
+        2,
+        4,
+        3,
+        4,
+        5
+      ]
+    },
+    "decode_tok_per_s": {
+      "mean": 29.503923321312246,
+      "std": 0.16767492663617867,
+      "n": 5,
+      "values": [
+        29.53503547434651,
+        29.255618221496114,
+        29.44591980771814,
+        29.575927413280144,
+        29.707115689720318
+      ]
+    },
+    "predicted_ms": {
+      "mean": 1084.6296,
+      "std": 6.176843919025323,
+      "n": 5,
+      "values": [
+        1083.459,
+        1093.807,
+        1086.738,
+        1081.961,
+        1077.183
+      ]
+    },
+    "client_ttft_ms": {
+      "mean": 495.1087951660156,
+      "std": 15.80516707376178,
+      "n": 5,
+      "values": [
+        491.3311004638672,
+        503.1759738922119,
+        495.5308437347412,
+        514.0671730041504,
+        471.4388847351074
+      ]
+    },
+    "client_first_event_ms": {
+      "mean": 495.04547119140625,
+      "std": 15.824437588548703,
+      "n": 5,
+      "values": [
+        491.2750720977783,
+        503.08823585510254,
+        495.4979419708252,
+        514.0299797058105,
+        471.33612632751465
+      ]
+    },
+    "client_total_ms": {
+      "mean": 1578.8445949554443,
+      "std": 19.656440145464742,
+      "n": 5,
+      "values": [
+        1572.4759101867676,
+        1596.656084060669,
+        1582.3190212249756,
+        1594.4550037384033,
+        1548.3169555664062
+      ]
+    }
+  },
+  "determinism": {
+    "identical_output_across_timed_runs": true,
+    "generated_text_first_run": " The image features a couch with two remote controls placed on it. One remote control is located on the left side of the couch, while the other is"
+  },
+  "raw_logs_dir": "results/raw/20261127-002856_p17_warm_metal_nosync_keep0.05"
+}

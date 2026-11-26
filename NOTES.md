@@ -3650,3 +3650,44 @@ CPU should then be fast: below 200 ms in every cell, and the CPU fixed share bel
 prefill is affine (largest residual below 3% of unpruned prefill). B3. Metal: the fixed share is
 between 8% and 30% (the three decode calls and the staircase are properties of the backend and
 prompt, not of the model). B4. TextVQA loss at 5% keep within 3 points of LLaVA-1.5's 5.60.
+
+### Result of Amendment 16 (P17), written 2026-11-27 01:40
+
+Session `results/20261126-223636_p17_session.json`: 48 of 48 invocations, exit 0, AC power
+throughout, 22:46–01:15. Analysis `results/20261127-011526_finalization_analysis.json`
+(`scripts/finalization_analysis.py`). Verdicts by the rules written in Amendment 16:
+
+E2, encoder timer on Metal:
+- E2-1 not met. Fresh processes with the sync: logged encoder 119–131 ms, 42–49 ms above the
+  first-encode-alone time; without the sync 119–126 ms (E2-1b met). The sync changes the logged
+  encoder time of a fresh process by −5 to +6 ms, so that time did NOT contain queued work of the
+  text decode. The encoder simply takes about 120 ms inside a fresh pipeline, against 77–82 ms
+  alone; we have not found why.
+- E2-2 met. TTFT with and without the sync within 1.2% at every keep.
+- E2-3 not met. Prefill with the sync is 41–49 ms below the "corrected" prefill (TTFT minus the
+  first-encode-alone time). The fixed share with the sync is 14.4% [8.4, 20.3]; without it, with the
+  logged time, 14.5%; with the Amendment 14b correction 17.4%. The correction of fresh-process Metal
+  prefill was therefore wrong by about 3 points of fixed share; the logged-time fit (14.3% in the
+  fourth session) was the better one. The paper's Metal fresh-process row must change.
+- E2-4 met. Warm server with the sync: encoder window 70–76 ms, 4–7 ms above the later-encode-alone
+  time; without the sync 131–138 ms. In the warm server the logged window does contain about 60 ms
+  of queued decode work, and the correction is right there: warm fixed share 19.0% with the sync,
+  18.5% corrected, 14.5% logged.
+- E2-5 met on the CPU (client TTFT minus server prompt time 30–38 ms, range 7 ms); not met on Metal
+  (40–56 ms, range 13 ms with the sync and 13 ms without, with no trend in keep). E2-6 met on the
+  CPU (−0.8%), not met on Metal (−5.3% and −6.7%): a constant client overhead of about 45 ms lowers
+  the ratio at 5% keep, where TTFT is about 450 ms. The prediction ignored that arithmetic.
+E5, the 99-text-token prompt (the text chunk after the image grows from 12 to 94 tokens):
+- E5-1 Metal: met, decisively. Prefill rises by 20–28 ms at every keep (mean 21.9 ms), as the
+  staircase predicted (≈19 ms), not by 145 ms as the line predicted. With this prompt the Metal fit
+  gives an intercept of 57 ms (fixed share 4.4% [−3.0, 11.7]) instead of 185 ms (14.4%).
+- E5-1 CPU: not met by 15 ms at keep 1.0: +1,095, +993 and +872 ms at keeps 1.0, 0.25, 0.05 (rule
+  780–1,080; prediction 930). The added cost falls with fewer image tokens, as attention over a
+  longer context would make it; the line assumes a constant cost per token.
+- E5-2: CPU 3.85× (met); Metal 4.04× against a band of 3.4–4.0× (not met by 0.04).
+Builds:
+- Stock upstream vs patched, keep 1.0: CPU prefill 3.3% lower in the patched build (rule ±3%, not
+  met), encoder 6.0% shorter in stock (met: one encoder layer fewer); Metal prefill +0.75% (met),
+  encoder 1.6% shorter in stock (rule 2–8%, not met). One cell per build; the texts differ (the two
+  fixes change the visual features).
+- Old build vs new build, Metal: TTFT within 0.3% at keep 1.0 and 0.05, same text (met).
