@@ -3728,3 +3728,17 @@ checks the pinned SHA-256; checked: identical bytes). The anonymous supplement n
 timing photograph (CC BY-SA 2.0) and its derived files; the others are listed in its
 `EXCLUDED_FILES.txt`. Whether to remove the non-creditable photographs from the public repository,
 including its history, is left to the author.
+
+### Amendment 18, details fixed before P18 (written 2026-11-27 02:05, before any P18 or E6 run)
+
+- BakLLaVA files downloaded from `mys/ggml_bakllava-1` (2026-11-27): `ggml-model-q4_k.gguf`
+  (4,368,438,848 bytes, SHA-256 5be58c339d8762e72d482a3e071a58d2df07df4a7aaabf8869415ae2b0f088d6) and
+  `mmproj-model-f16.gguf` (624,434,336 bytes, SHA-256
+  2e467eba710002839e0966d5e329942bb836eabd4e787bc713b07eff1d8ea13b). The repository states no
+  license; the original model card says Apache-2.0 with training data that is not commercially
+  permissive (THIRD_PARTY_NOTICES.md). Not redistributed.
+- The current-master build (fixes only) prints the log lines the harness parses; a single probe run
+  (not a measurement, made while the E1 accuracy run occupied the GPU) took far longer than normal.
+- P18 schedule: `validation_session.py --replication --prefix p18 --seed 20261129 --with-e6 --with-e7`,
+  40 invocations (24 E2 replication, 12 BakLLaVA fresh cells, 4 current-master cells). E6 accuracy:
+  `scripts/sessions/bakllava_accuracy_session.sh` (tags `p22_*`), after P18, only if the gate passed.

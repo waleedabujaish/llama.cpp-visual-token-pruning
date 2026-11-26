@@ -130,6 +130,31 @@ def build_schedule(args):
         for k in ("1.0", "0.05"):
             add("old build (82f2ccb5c), fresh", "oldmetal", f"{P}_oldbuild_metal_keep{g(k)}",
                 fresh("oldmetal", k, f"{P}_oldbuild_metal"), keep=k)
+    if args.replication and args.with_e6:
+        bm, bp = str(REPO_ROOT / "models/bakllava/ggml-model-q4_k.gguf"), str(REPO_ROOT / "models/bakllava/mmproj-model-f16.gguf")
+        for k in KEEPS:
+            for b, name, env in (("cpu", "m5cpu", {}), ("metal", "metal_sync", SYNC)):
+                cmd = fresh(b, k, f"{P}_bakllava_{name}")
+                cmd[cmd.index("--model") + 1] = bm
+                cmd += ["--mmproj", bp]
+                add(f"E6 BakLLaVA fresh{', sync on' if env else ''}", b, f"{P}_bakllava_{name}_keep{g(k)}", cmd, env, keep=k)
+    if args.replication and args.with_e7:
+        LM = args.master_repo
+        for b, bdir, gpu_ in (("cpu", "build-master-cpu", []), ("metal", "build-master-metal", ["--extra-arg=-ngl", "--extra-arg=99"])):
+            tag = f"{P}_master_{'m5cpu' if b == 'cpu' else 'metal'}_keep1"
+            add("E7 current master (fixes only), keep 1.0", b, tag,
+                [PY, "scripts/bench_baseline.py", "--bin", f"{LM}/{bdir}/bin/llama-mtmd-cli", "--llama-repo", LM,
+                 "--model", model, "--cooldown-s", str(args.cooldown_s), "--warmup", "1", "--runs", "5", "--tag", tag,
+                 "--platform-tag", ptag[b], "--build-desc",
+                 f"upstream master 9fa7a33cb + the two fixes (no pruning code), {b}{note}", *gpu_])
+            ns = [9, 128, 129, 257] if b == "metal" else [5, 12, 94]
+            rng.shuffle(ns)
+            btag = f"{P}_master_bench_{'m5cpu' if b == 'cpu' else 'm5metal'}"
+            add("E7 current master llama-bench", b, btag,
+                [PY, "scripts/bench_prefill_scaling.py", "--bench-bin", f"{LM}/{bdir}/bin/llama-bench", "--llama-repo", LM,
+                 "--model", model, "--n-prompt", ",".join(map(str, ns)), "--n-batch", "2048",
+                 "--n-gpu-layers", "99" if b == "metal" else "0", "--tag", btag, "--platform-tag", ptag[b],
+                 "--build-desc", f"upstream master 9fa7a33cb + the two fixes, {b}{note}"], n_prompt=ns)
     rng.shuffle(a)
     for i, c in enumerate(a):
         c["index"] = i
@@ -150,6 +175,9 @@ def main():
     ap.add_argument("--prefix", default="p17")
     ap.add_argument("--replication", action="store_true",
                     help="P18: only the E2 Metal cells (fresh and warm, sync on and off)")
+    ap.add_argument("--with-e6", action="store_true", help="P18: add the BakLLaVA cells (Amendment 18)")
+    ap.add_argument("--with-e7", action="store_true", help="P18: add the current-master cells (Amendment 18 deviation)")
+    ap.add_argument("--master-repo", default="../llama.cpp-master")
     ap.add_argument("--seed", type=int, default=20261127)
     ap.add_argument("--cooldown-s", type=float, default=30.0)
     ap.add_argument("--idle-s", type=float, default=600.0)
