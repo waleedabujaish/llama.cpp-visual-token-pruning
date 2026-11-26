@@ -3615,3 +3615,38 @@ cooldown 0 s) with the six keep ratios in a seeded random order; results are upl
 workflow artifact, nothing is committed by the job. Plan: two runs on different days, seeds 1 and
 2. Prediction: if the runner CPU is the same model as in July (Xeon Platinum 8573C), the fixed share
 of each run lies within 3 points of 4.3%; with another CPU model, values are reported only.
+
+### Amendment 18: timing session P18 — replication of E2, current llama.cpp (E7), a second model (E6) (design written 2026-11-27 00:40, before any run)
+
+Runs after the E1 accuracy runs, in one random order (seed 20261129), same conditions as P17
+(AC, 600 s idle, vm_stat, nothing else running). Tags `p18_*`.
+
+E2 replication: the 24 Metal cells of P17 again (fresh and warm, sync on and off, six keeps), new
+build f5ec5cad1. Predictions: E2-1 to E2-5 as in Amendment 16; in addition the sync-on fixed share
+of P18 lies within 3 points of that of P17.
+
+E7, current llama.cpp: patches 1–4 rebased onto upstream master as of 2026-11-27 (separate
+worktree; if the rebase needs more than about two hours, E7 is recorded as not done). CPU and Metal
+builds, llama-mtmd-cli and llama-bench only. Fresh cells at keeps 1.0, 0.25, 0.05 on both backends
+(Metal with the sync), and llama-bench single calls of 9, 128, 129, 257 tokens on Metal.
+Predictions (persistence, not direction of speed): M1. The M5 CPU first decode call is above
+400 ms in every master CPU cell (repacking and the KV-cache allocation still default). M2. On Metal
+the llama-bench step from 128 to 129 tokens is above 50 ms. No prediction for the change in speed
+against the pinned commit.
+
+E6, a second compatible model: BakLLaVA-1 (Mistral-7B language model, CLIP ViT-L/14-336 encoder
+with [CLS], MLP projector; GGUF `mys/ggml_bakllava-1`, files `ggml-model-q4_k.gguf` and
+`mmproj-model-f16.gguf`, hashes recorded at download). Feasibility gate, before any timing: the
+files load in the new build; the log shows K kept tokens when pruning is on; keep 1.0 with the
+pruning flags and without them gives the same text; the text for the timing image is a plausible
+description; Metal runs without swap growth above 1 GB. If any fails, E6 is recorded as not
+feasible. Cells: fresh, six keeps, CPU and Metal (Metal with the sync); then accuracy (after P18):
+TextVQA, first 1000 samples with OCR tokens, [CLS] at keeps 1.0, 0.25, 0.1, 0.05, same harness and
+chat template as for LLaVA-1.5 (vicuna; a mismatch with the model's training format would lower
+accuracy at every keep alike).
+Predictions: B1. Mistral-7B uses grouped-query attention, so its KV cache at the default context is
+512 MiB instead of 2,048 MiB; by the memory account of Section 4.4 the first decode call on the M5
+CPU should then be fast: below 200 ms in every cell, and the CPU fixed share below 4%. B2. CPU
+prefill is affine (largest residual below 3% of unpruned prefill). B3. Metal: the fixed share is
+between 8% and 30% (the three decode calls and the staircase are properties of the backend and
+prompt, not of the model). B4. TextVQA loss at 5% keep within 3 points of LLaVA-1.5's 5.60.
