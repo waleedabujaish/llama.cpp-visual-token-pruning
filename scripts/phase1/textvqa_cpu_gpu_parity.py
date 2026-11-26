@@ -41,7 +41,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 import sys
 sys.path.insert(0, str(Path(__file__).parent))
-from textvqa_sim import vqa_normalize  # noqa: E402
+from vqa_scoring import vqa_normalize  # noqa: E402
 
 
 def load_preds(path: Path) -> dict:

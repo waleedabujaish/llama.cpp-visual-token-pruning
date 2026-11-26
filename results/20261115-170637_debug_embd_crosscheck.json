@@ -1,0 +1,173 @@
+{
+ "tag": "debug_embd_crosscheck",
+ "timestamp": "20261115-170637",
+ "purpose": "archive the cross-check between the ctypes dump and the CLI's MTMD_DEBUG_EMBEDDINGS print (July 2026 check was not saved)",
+ "binary": {
+  "bin_dir": "../llama.cpp-both/build-both/bin",
+  "version": "version: 10058 (5b9058635)",
+  "pruned_abi": false
+ },
+ "files": {
+  "image": {
+   "path": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/assets/phase1/cat_336.png",
+   "sha256": "e42c7ea7c89d69541a7ab27ebdcf75272790529be5e59c759150a17021e561c0"
+  },
+  "model_sha256": "2687b20ac8b7a23f6c70296d5b1e7f908fef2ce4769ecdebd1bb9503528a75bf",
+  "mmproj_sha256": "50da4e5b0a011615f77686f9b02613571e65d23083c225e107c08c3b1775d9b1",
+  "ctypes_dump_sha256": "4740b09034ab40563cb12f9ec75dc2e2580801f574dd6f99e476aeb47d5b3a16"
+ },
+ "cli_command": [
+  "../llama.cpp-both/build-both/bin/llama-mtmd-cli",
+  "-m",
+  "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-Q4_K_M.gguf",
+  "--mmproj",
+  "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf",
+  "--image",
+  "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/assets/phase1/cat_336.png",
+  "-p",
+  "Describe the image.",
+  "-n",
+  "1",
+  "--temp",
+  "0",
+  "--seed",
+  "42",
+  "-t",
+  "8",
+  "-tb",
+  "8",
+  "-b",
+  "2048",
+  "-ub",
+  "1024",
+  "--chat-template",
+  "vicuna",
+  "-v"
+ ],
+ "dump_command": [
+  "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/.venv/bin/python",
+  "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/scripts/phase1/dump_llamacpp_embd.py",
+  "--image",
+  "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/assets/phase1/cat_336.png",
+  "--out",
+  "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/results/raw/20261115-170637_debug_embd_crosscheck/ctypes_dump.npy",
+  "--lib-dir",
+  "../llama.cpp-both/build-both/bin",
+  "--model",
+  "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-Q4_K_M.gguf",
+  "--mmproj",
+  "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf"
+ ],
+ "cli": {
+  "shape_n_embd_n_tokens": [
+   4096,
+   576
+  ],
+  "token0_first16": [
+   0.197632,
+   0.289711,
+   -0.929184,
+   -0.954773,
+   -1.2854,
+   0.130783,
+   0.251633,
+   0.062592,
+   -0.354404,
+   -0.278133,
+   0.114281,
+   0.53299,
+   0.06546,
+   -0.448273,
+   -0.700348,
+   -0.797913
+  ],
+  "token0_last16": [
+   0.146824,
+   0.033234,
+   0.463715,
+   0.362381,
+   -0.133163,
+   -0.900726,
+   0.029205,
+   -0.736053,
+   0.879913,
+   0.09938,
+   0.894257,
+   -0.147186,
+   -0.782852,
+   -0.493088,
+   0.754379,
+   -0.711597
+  ],
+  "stats_float32": {
+   "mean": -0.001421,
+   "std": 0.978629,
+   "min": -30.473824,
+   "max": 34.795849,
+   "sum": -3352.212158
+  }
+ },
+ "ctypes_dump": {
+  "shape_n_tokens_n_embd": [
+   576,
+   4096
+  ],
+  "token0_first16": [
+   0.197632,
+   0.289711,
+   -0.929184,
+   -0.954773,
+   -1.2854,
+   0.130783,
+   0.251633,
+   0.062592,
+   -0.354404,
+   -0.278133,
+   0.114281,
+   0.53299,
+   0.06546,
+   -0.448273,
+   -0.700348,
+   -0.797913
+  ],
+  "token0_last16": [
+   0.146824,
+   0.033234,
+   0.463715,
+   0.362381,
+   -0.133163,
+   -0.900726,
+   0.029205,
+   -0.736053,
+   0.879913,
+   0.09938,
+   0.894257,
+   -0.147186,
+   -0.782852,
+   -0.493088,
+   0.754379,
+   -0.711597
+  ],
+  "stats_float64": {
+   "mean": -0.0014208504617019774,
+   "std": 0.9794547261429731,
+   "min": -30.47382354736328,
+   "max": 34.79584884643555,
+   "sum": -3352.2068108916283
+  }
+ },
+ "comparison": {
+  "shape_matches": true,
+  "token0_32_values_equal_at_6_decimals": true,
+  "token0_max_abs_diff": 0.0,
+  "stats_abs_diff": {
+   "mean": 1.4953829802254529e-07,
+   "std": 0.0008257261429731599,
+   "min": 4.5263671921702553e-07,
+   "max": 1.535644500449962e-07,
+   "sum": 0.005347108371552167
+  }
+ },
+ "verdict": "PASS",
+ "raw_dir": "results/raw/20261115-170637_debug_embd_crosscheck"
+}

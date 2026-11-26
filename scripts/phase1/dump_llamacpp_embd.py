@@ -16,7 +16,7 @@ assertions would fail.
 
 Usage:
   python dump_llamacpp_embd.py --image cat_336.png --out out.npy \
-      [--fa auto|off|on] [--vocab-only]
+      [--fa auto|off|on] [--threads N] [--vocab-only]
 """
 
 import argparse
@@ -173,6 +173,9 @@ def main():
     ap.add_argument("--model", default=str(REPO_ROOT / "models/llava-v1.5-7b-Q4_K_M.gguf"))
     ap.add_argument("--mmproj", default=str(REPO_ROOT / "models/llava-v1.5-7b-mmproj-model-f16.gguf"))
     ap.add_argument("--fa", choices=["auto", "off", "on"], default="auto")
+    ap.add_argument("--threads", type=int, default=8,
+                    help="mtmd_context_params.n_threads for the vision encoder (default 8, the "
+                         "value every archived dump used)")
     ap.add_argument("--vocab-only", action="store_true",
                     help="metadata-only text model load (llama_model_n_embd_inp returns 0 there, "
                          "so the full mmap load is the default)")
@@ -244,7 +247,7 @@ def main():
                          "hparams (llama-model.cpp:1073), use the full model load")
     print(f"[dump] text model loaded (vocab_only={lp.vocab_only}), n_embd_inp={n_embd}")
 
-    mp.n_threads = 8
+    mp.n_threads = args.threads
     mp.flash_attn_type = FA[args.fa]
     visual_prune_method_bytes = None  # keep alive: mp.visual_prune_method is a raw c_char_p
     if args.pruned_abi:
@@ -301,6 +304,7 @@ def main():
         "visual_keep": args.visual_keep if args.pruned_abi else None,
         "visual_prune_method": args.visual_prune_method if args.pruned_abi else None,
         "n_gpu_layers": args.n_gpu_layers,
+        "n_threads": args.threads,
     }
     print("[dump] stats:", json.dumps(stats))
     (out.with_suffix(".stats.json")).write_text(json.dumps(stats, indent=2))
@@ -309,3 +313,10 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # The llama/mtmd contexts above are never freed (this is a one-shot dump). On a Metal
+    # build that makes libggml-metal's static destructor abort at interpreter exit
+    # (ggml_metal_device_free -> ggml_abort, SIGABRT) AFTER the .npy and stats files are
+    # already written. Leave without running C++ static destructors; everything is flushed.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)

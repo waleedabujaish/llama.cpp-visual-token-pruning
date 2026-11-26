@@ -3,6 +3,19 @@
 Running record of measurement decisions. Source material for the write-up's
 methodology section.
 
+> **Files this log mentions that are not in the repository** (note added
+> 2026-11-15). `vtp-cpu-plan-v2.md` was the author's private working plan
+> during the July 2026 runs. It was never committed here. Its public
+> successor is `PLAN.md`, first committed on 2026-07-20, which is after
+> every July measurement. So where this log says a prediction was
+> "pre-registered" in that plan, the wording of the prediction can be read
+> in `PLAN.md` and in this log, but no public, timestamped record shows it
+> was written before the runs. `analysis/g2-hook-design-fixed-graph.md`
+> (the design note for the scoring branch) is likewise unpublished; the
+> implementation itself is `patches/visual-token-pruning.patch`, described
+> in `analysis/pruning-implementation.md`. Mentions below are marked
+> "[private, see top]".
+
 ## Model artifacts (pinned 2026-07-17)
 
 | File | Source | SHA256 |
@@ -410,7 +423,8 @@ verification section above and reconfirmed here:
 
 Implementation: fork branch `visual-token-pruning` @ `82f2ccb5c`
 (`local-test-both` + `--visual-keep`/`--visual-prune-method`). Design doc:
-`analysis/g2-hook-design-fixed-graph.md`.
+`analysis/g2-hook-design-fixed-graph.md` [private, see top]; public
+description of the code as built: `analysis/pruning-implementation.md`.
 
 ### Task 0: build contamination and rebuild
 
@@ -711,11 +725,11 @@ directly from the committed JSON before writing this):
   tokens fed into that cache doesn't shrink its allocation. The ~2% peak
   footprint drop that does happen is presumably compute-buffer/activation
   memory scaling with the smaller prefill batch, not KV. This directly
-  contradicts `vtp-cpu-plan-v2.md`'s prediction that KV/prefix memory
+  contradicts `vtp-cpu-plan-v2.md` [private, see top]'s prediction that KV/prefix memory
   would scale ~linearly with kept tokens as "a clean, unsurprising win" -
   per the plan's own falsifiability rule, reported as refuted, not
   glossed over. (Note: I could not locate that exact prediction in the
-  current `vtp-cpu-plan-v2.md` - see that file's own update for the
+  current `vtp-cpu-plan-v2.md` [private, see top] - see that file's own update for the
   discrepancy.) The prediction's origin could not be pinned down
   (2026-07-20 audit): it is not in the current plan text, the plan files
   were never git-tracked, and `git log -S` finds no committed version
@@ -1001,7 +1015,7 @@ config-cell reasoning), same 6 ratios, `-ngl 999`.
 **H1, answered.** Fraction of theoretical ceiling on GPU is 43.5-67.7%,
 substantially below M4's 87.8-99.9% and x86's 77.8-81.7% at the same
 ratios. This is exactly the pre-registered H1 prediction
-(`vtp-cpu-plan-v2.md` §1: "dispatch overhead should make pruning capture
+(`vtp-cpu-plan-v2.md` [private, see top] §1: "dispatch overhead should make pruning capture
 less of its theoretical benefit" on GPU) - confirmed, not just plausible.
 Mechanism: absolute prefill time on this GPU is already very fast
 (1139ms unpruned vs CPU's several seconds), so fixed per-call overhead
@@ -1084,7 +1098,7 @@ at n=200" pattern already seen twice elsewhere in this project (fixed-
 vs-unfixed: -1.40pp CI [-4.65,+1.70]; llama.cpp-vs-HF: -2.15pp CI
 [-7.0,+2.75]) - reported as such, not overclaimed. This is the first
 systematic (not single-image) accuracy-vs-keep-ratio measurement on the
-C++ path, closing the PENDING item `vtp-cpu-plan-v2.md` §3/§4 flagged
+C++ path, closing the PENDING item `vtp-cpu-plan-v2.md` [private, see top] §3/§4 flagged
 after the M4 sweep's single-image hallucination finding raised its
 priority.
 
@@ -1350,7 +1364,7 @@ Full data: `results/*_p4_pope_kaggle_gpu_keep*_summary.json`,
 
 ## Corrections from the pre-submission audit (2026-07-20)
 
-A full cross-check of every claim in this file and `vtp-cpu-plan-v2.md`
+A full cross-check of every claim in this file and `vtp-cpu-plan-v2.md` [private, see top]
 against the committed `results/` artifacts was run ahead of the write-up.
 No measured value changed. Corrections were applied in place above (the
 originals are in git history); the material ones:
@@ -1385,3 +1399,2041 @@ originals are in git history); the material ones:
   ±25.0; 0.9995 -> 0.9996; "second-nearest distance" -> ambiguity margin;
   x86 load numbers restated from the recorded fields; sub-0.05 load
   envelope 1.9-2.4 -> 1.9-2.8.
+
+## Follow-up experiments, design fixed before running (2026-11-15)
+
+Written on 2026-11-15 before any of the runs below started. No file
+tagged `p5_*`, `p6_*` or `p7_*` existed in `results/` when this section
+was written. This section was not committed separately before the runs,
+so the ordering "design first, runs second" is the author's statement,
+not something the git history proves.
+
+### Why
+
+The July study left three gaps a reader will ask about: the
+quantization hypothesis (H3) was never tested; the accuracy samples are
+small (TextVQA n=200; POPE 300 questions over only 17 images); and the
+"GPU" side of H1 is one 2016 Tesla P100 on CUDA.
+
+### Platform (new, not the M4 Pro of the July runs)
+
+MacBook Air, Apple M5 (`Mac17,4`): 4 performance + 6 efficiency cores,
+16 GB, macOS 26.6, fanless. Numbers from this machine are never pooled
+with the M4 Pro numbers; every comparison below is within this machine.
+Platform tags: `apple-m5-air-cpu` (CPU build, `-DGGML_METAL=OFF`, Apple
+Accelerate) and `apple-m5-air-metal` (`-DGGML_METAL=ON`, `-ngl 99`).
+Same llama.cpp lineage as July: fork commit `82f2ccb5c` (pruning) and
+`5b9058635` (fixed, unpruned) for the bitwise gate.
+
+Known weaknesses of this platform, accepted up front:
+- Fanless, so sustained load can throttle. The frozen 30 s cooldown is
+  kept; per-run values are archived so drift inside a cell is visible.
+- The frozen flag set says `-t 8 -tb 8`. On the M4 Pro that meant
+  "performance cores only". This machine has 4 performance cores, so
+  `-t 8` spans 4 performance + 4 efficiency cores. The flags are kept
+  literally identical (as they were on the 4-vCPU x86 runner) rather
+  than re-tuned per machine.
+- Power source (AC or battery) and low-power mode are recorded in every
+  latency JSON (`environment.power`, added to `bench_baseline.py` today).
+
+### Experiments and decision rules
+
+**E1 - bitwise gate on this machine.** `gate1_bitwise_archive.py` on the
+CPU builds and on the Metal builds (tags `gate1_bitwise_m5_cpu`,
+`gate1_bitwise_m5_metal`). If the Metal encode is not bitwise
+deterministic, Gate 1 on Metal is reported as "not applicable
+(non-deterministic backend)" with the measured max abs difference, not
+as a pass.
+
+**E2 - H3, latency under quantization (CPU).** Keep sweep
+{1.0, 0.75, 0.5, 0.25, 0.1, 0.05}, 1 warmup + 5 timed runs, 30 s
+cooldown, frozen flags, for three language-model quantizations of the
+same second-state repack: Q2_K, Q4_K_M (the July configuration), Q8_0.
+The mmproj stays F16 (the only one distributed). Tags
+`p5_h3_m5cpu_<quant>_keep<r>`.
+Decision rule: H3 (latency part) "holds" if, at every pruned ratio, the
+ceiling fraction of Q2_K and of Q8_0 is within 10 percentage points of
+Q4_K_M's on this machine. Otherwise it is reported as "does not hold",
+with the ratios where it fails.
+
+**E3 - H3, accuracy under quantization.** TextVQA, the pinned 200
+samples, keep {1.0, 0.25, 0.1, 0.05}, for Q2_K, Q4_K_M, Q8_0. Tags
+`p5_h3_textvqa_<backend>_<quant>_keep<r>`. For each quantization q and
+ratio r: delta_q(r) = acc_q(r) - acc_q(1.0), paired on the same samples;
+interaction I_q(r) = delta_q(r) - delta_Q4KM(r); paired bootstrap, 10000
+resamples, seed 42, 95% CI.
+Decision rule: "no detectable interaction" if every CI for I_q(r)
+contains 0. This is a statement about n=200 only: an interaction
+smaller than several percentage points cannot be detected at this
+sample size, and the write-up must say so.
+
+**E4 - H1 on a second GPU backend (Metal), same machine as its CPU
+comparison.** The same six-ratio latency sweep on `apple-m5-air-metal`
+(Q4_K_M), tags `p6_metal_keep<r>`; the CPU side is E2's Q4_K_M sweep.
+H1 predicts the Metal ceiling fraction is below the CPU ceiling fraction
+at every pruned ratio. Reported whichever way it comes out. If Metal
+realizes as much as the CPU does, the paper's CPU-vs-GPU claim must be
+narrowed to the P100/CUDA backend.
+
+**E5 - larger TextVQA sample.** First 1000 validation samples in
+streaming order (`assets/phase1/textvqa1000_manifest.jsonl`; its first
+200 rows are verified identical to the 200-sample pin), Q4_K_M, keep
+{1.0, 0.25, 0.1, 0.05}, paired bootstrap against keep=1.0 as before.
+Tags `p7_textvqa1000_<backend>_keep<r>`. No decision rule: this is an
+estimate with a tighter interval. If the interval at any ratio excludes
+zero, the paper's "no statistically detectable degradation" sentence is
+replaced by the measured loss.
+
+**E6 - POPE on more images.** New pin
+`assets/phase1/pope900_imgbalanced_manifest.jsonl`: per category, the
+first "yes" and first "no" question of each image in streaming order,
+300 questions per category (150 images per category, exactly balanced
+yes/no). Q4_K_M, keep {1.0, 0.25, 0.1, 0.05}. Tags
+`p7_pope900_<backend>_keep<r>`. The July POPE-300 result (17 images) is
+kept as is; the new run checks whether its precision-up/recall-down
+pattern survives on a more diverse image set.
+
+**Backend for the accuracy runs (E3, E5, E6).** Metal, because the CPU
+of this machine would need many hours per cell. This is acceptable only
+if E1 passes on Metal or, failing bitwise determinism, the July
+CPU-vs-GPU parity finding (aggregate agreement, per-sample divergence of
+a few percent) is restated as a caveat on these runs. If the Metal
+build misbehaves, the accuracy runs fall back to the CPU build with a
+reduced scope, recorded here.
+
+**Order.** Accuracy runs may overlap other work on the machine
+(deterministic, not timed). Latency sweeps (E2, E4) run only while
+nothing else heavy is running; the load average is in every JSON.
+
+**What is not being run.** A second CLS-based model, a modern CUDA GPU,
+a dedicated x86 machine, mmproj quantization. They stay limitations
+unless added in a later dated section.
+
+**E7 - warm-process latency (added 2026-11-15, before any E7 run, after
+reading the July server logs).** While preparing E2/E4 I recomputed the
+July ceiling fractions from `image_decode_ms` and from the archived
+accuracy-run server logs (`scripts/warm_server_timing_analysis.py`,
+`results/20261115-11503*_warm_server_timing_*.json`). Finding: with
+T(r) = F + c*N(r) the ceiling fraction equals 1 - F/T(1.0), and in the
+cold-process sweep F is dominated by the first decode call of a fresh
+process. In the warm server logs the CPU-vs-GPU gap is still there but
+smaller. So the cold-process metric mixes two things: start-up cost
+paid once per process, and overhead paid on every request.
+E7 separates them on this machine: `scripts/bench_server_warm.py`
+starts one llama-server per ratio, sends 1 discarded warm-up request
+and 5 timed requests with `cache_prompt: false`, 30 s apart, same image
+and prompt as the cold sweep, six ratios, on the CPU build and on the
+Metal build (Q4_K_M). Tags `p6_warm_m5cpu_keep<r>`,
+`p6_warm_m5metal_keep<r>`. Reported: warm prefill (prompt_ms minus the
+encoder time logged for the same request), its speedup and ceiling
+fraction, next to the cold numbers from E2/E4. No decision rule; the
+paper reports both regimes and says which claims hold in which.
+
+**Amendments to the follow-up design, 2026-11-15 12:50 (after the first
+M5 CPU sweep and during the Metal sweep; before E7, before Q8_0/Q2_K).**
+
+1. *Timer definition corrected.* An independent review of the July
+   material found, and the source confirms
+   (`src/llama-context.cpp`: `t_compute_start_us` is set by the first
+   `decode()` and cleared only in `synchronize()`), that llama.cpp's
+   "prompt eval time" in `llama-mtmd-cli` runs from the first text-chunk
+   decode to the first logits fetch. The vision encoder runs inside that
+   window. So the quantity this log and the July analysis files call
+   `TTFT_llm` is encoder + LLM prefill, and `TTFT_vlm := encode_ms +
+   prompt_eval_ms` counts the encoder twice. No measured value changes.
+   From here on: **TTFT** = `prompt_eval_ms` (encoder + prefill, model
+   load excluded); **LLM prefill** = `prompt_eval_ms - encode_ms`, per
+   run. The July analysis files (`p2_sweep*_analysis.json`) are left as
+   they are; `scripts/followup_analysis.py` recomputes both quantities
+   from the per-cell JSONs for all platforms, July and November.
+   Decision rule E2 (H3 latency, 10 pp) is evaluated on both
+   definitions.
+2. *Repeat of the M5 CPU Q4_K_M sweep.* The first one
+   (`p5_h3_m5cpu_Q4_K_M`) ran while three review agents were working on
+   the same machine (1-minute load 1.8-5.9 at cell start; within-cell
+   std 1.5-7%). A repeat under quieter conditions is queued after the
+   other latency work: tags `p5_h3_m5cpu_Q4_K_M_rep2_keep<r>`. Both are
+   kept and reported.
+3. *E8 - prefill versus prompt length with llama-bench.* The latency
+   effect of pruning does not depend on which tokens are kept, only on
+   how many. `scripts/bench_prefill_scaling.py` runs `llama-bench -p
+   593,449,305,161,75,46 -n 0 -r 5` (the six prompt lengths of the keep
+   sweep; warm, one process, text tokens, no encoder) on the CPU and
+   Metal builds. Tags `p8_scaling_m5cpu`, `p8_scaling_m5metal`. Reported
+   as a check on the keep-sweep prefill numbers, with its differences
+   (text tokens, no image path) stated.
+4. *Thread-count sensitivity.* The frozen `-t 8` oversubscribes this
+   machine's 4 performance cores (as it did the 4-vCPU x86 runner in
+   July, which the July write-up did not state). Three extra CPU cells
+   at `-t 4`, keep {1.0, 0.25, 0.05}: tags `p5_m5cpu_t4_keep<r>`.
+5. *POPE-900 manifest.* The same review points out that POPE repeats
+   its positive questions across the three categories. The pinned
+   `pope900_imgbalanced_manifest.jsonl` will be checked for duplicate
+   (image, question) pairs before E6 runs; if duplicates are material
+   the manifest is replaced by one of unique pairs, and both the check
+   and the replacement are recorded here.
+
+**E6 replaced before running (2026-11-15 12:58).** Check from amendment
+5: `pope900_imgbalanced_manifest.jsonl` had 900 rows but only 528
+unique (image, question) pairs (150 unique positives, each repeated in
+all three categories). It was deleted without being run. Replacement:
+`assets/phase1/pope3043_unique_manifest.jsonl`, made by
+`pope_pin_manifest.py --unique-per-image`: all 500 images of the POPE
+test split; per image its distinct positive questions (1,543 in total)
+and one negative from each category (1,500); every (image, question)
+pair appears once; rows grouped by image. Tags
+`p7_pope_<backend>_keep<r>`, ratios in the order 1.0, 0.05, 0.25, 0.1
+(0.1 is dropped if time runs out, and that would be recorded here).
+Analysis: overall accuracy / precision / recall / yes-rate with a
+bootstrap over images; false-positive rate per negative category.
+The July POPE-300 result has 174 unique pairs on 17 images; it is kept
+and re-analysed with the same image-level bootstrap.
+
+**Amendment 6, 2026-11-15 13:30 (after the Q8_0 sweep, during the Q2_K
+sweep).** The Q8_0 fresh-process sweep on the M5 CPU has a large and
+noisy fixed cost (one cell with std above 1 s; the 7.2 GB file on a
+16 GB machine). To see whether quantization changes prefill scaling
+itself, or only the start-up cost of a fresh process, `llama-bench`
+(E8) is also run for Q8_0 and Q2_K on the CPU build: tags
+`p8_scaling_m5cpu_Q8_0`, `p8_scaling_m5cpu_Q2_K`. The pre-set 10 pp
+rule (E2) is still evaluated on the fresh-process sweeps and reported
+as it comes out.
+
+**E7 first attempt failed, 2026-11-15 13:47.** `bench_server_warm.py`
+expected an "encoded in N ms" log line that only the command-line tool
+prints; the server prints none, so the first cell stopped with no result
+(by design: the script refuses to record a cell without an encoder
+time). Fixed by taking the encoder time of each request from the
+timestamps of the server's own log lines ("encoding mtmd batch" to
+"decoding image batch 1/n"). The failed attempt's raw directory, which
+held only a server log, was removed; the queue was restarted from E7.
+
+**Amendment 7, 2026-11-15 15:36 (after the timing queue finished; this
+check is post hoc and exploratory).** The warm `llama-bench` scaling
+runs (E8) came out linear through the origin for Q4_K_M (21 + 11.91 N
+ms) and Q8_0 (-134 + 10.20 N ms), but Q2_K has a large intercept
+(1190 + 8.06 N ms, R2 = 0.9994, small run-to-run spread). A fixed cost
+of that size inside a warm process was not expected. One candidate
+explanation is the BLAS path of the CPU build (Accelerate): ggml routes
+a matrix product to BLAS only when the batch has at least 32 tokens and
+converts quantized weights to float on each call, which would be a cost
+independent of the token count. If that is the mechanism, prefill time
+should jump between 31 and 32 prompt tokens. Check: `llama-bench` on
+the CPU build at n_prompt = 8, 16, 24, 31, 32, 33, 40, 46, three
+repetitions, no cooldown, for Q2_K and for Q4_K_M; tags
+`p9_blas_threshold_m5cpu_Q2_K`, `p9_blas_threshold_m5cpu_Q4_K_M`.
+Caveat fixed in advance: the accuracy runs (Metal) are using the
+machine at the same time, so absolute times are not comparable with E8;
+only a step of several hundred milliseconds at 32 tokens would count as
+evidence. Whatever comes out is reported; if there is no step, the
+Q2_K intercept is reported as unexplained.
+
+**Amendment 7, outcome of the first attempt, and rerun (2026-11-15
+16:43).** The first attempt is not usable. It ran from 15:36 on battery
+while the Metal accuracy run held about 11 GB and the system had about
+15 GB of swap in use; the laptop then slept from 15:58 to 16:38. The
+Q2_K file (`20261115-153614_p9_blas_threshold_m5cpu_Q2_K.json`) shows
+3 to 14 s per prompt with standard deviations up to 3.6 s, against
+1.5 s at 46 tokens in the quiet E8 run, so the noise is larger than the
+step being looked for; by the caveat fixed in advance it is evidence of
+nothing. It is kept in `results/` as a record and is not used. The
+Q4_K_M part was stopped before it finished and wrote no result file.
+Rerun: the accuracy chain was stopped (it resumes from its per-sample
+file), the machine is on AC power with 70% memory free. Same prompt
+lengths, now five repetitions with a 5 s delay, for Q2_K, Q4_K_M and
+Q8_0; tags `p9b_blas_threshold_m5cpu_<quant>`. Same reading rule: a
+step of several hundred milliseconds between 31 and 32 tokens counts
+as evidence for the BLAS explanation; otherwise the Q2_K intercept is
+reported as unexplained.
+
+**Power source of the timing runs (noticed 2026-11-15 16:41).** The
+laptop was unplugged at about 14:24. Every JSON records the power
+source: E2, E4, the first E7 cells and everything before 14:24 ran on
+AC power; the last two warm Metal cells (keep 0.1, 0.05), all E8
+`llama-bench` runs, the repeat sweep `p5_h3_m5cpu_Q4_K_M_rep2` and the
+`-t 4` cells ran on battery with Low Power Mode off. The repeat sweep
+(battery) was faster than the first sweep (AC) at every ratio, so there
+is no sign of battery throttling, but the condition is stated wherever
+these numbers are used.
+
+**Amendment 7, result of the rerun (2026-11-15 16:47).** Quiet machine,
+AC power. Q2_K: 250, 497, 761, 998 ms at 8, 16, 24, 31 tokens (31
+ms/token, linear), then 1358 ms at 32 and 1567, 1541, 1552 ms at 33,
+40, 46 tokens. Q4_K_M: 101, 186, 264, 373, 348, 373, 448, 540 ms at
+the same lengths, no step. Q8_0: 103, 156, 222, 341, 290, 380, 363,
+436 ms, no step (two cells with a large spread). So there is a step at
+32 tokens for Q2_K only. Source check (fork 82f2ccb5c,
+`ggml/src/ggml-blas/ggml-blas.cpp`): the BLAS backend accepts a matrix
+product only when the batch has at least 32 tokens (`min_batch = 32`)
+and converts a non-float weight matrix to float on every call; the CPU
+build has `GGML_BLAS=ON`, vendor Apple. Open point: by the source the
+same routing applies to Q4_K_M and Q8_0, which show no step.
+
+**Amendment 8, 2026-11-15 16:55 (exploratory, design before the run).**
+To test the BLAS explanation directly: a second CPU build of the same
+fork commit with `-DGGML_BLAS=OFF` (everything else as the CPU build),
+`llama-bench` at n_prompt = 31, 32, 33, 46, 161, 593, three
+repetitions, 5 s delay, for Q2_K, Q4_K_M and Q8_0; tags
+`p9c_noblas_m5cpu_<quant>`. Predictions if the explanation is right:
+without BLAS the Q2_K step at 32 tokens disappears and Q2_K stays near
+31 ms/token at every length (about 18 s at 593 tokens). For Q4_K_M and
+Q8_0 no prediction is made; whether their curves change shows whether
+the BLAS path was carrying them. Reported as it comes out.
+
+**Amendment 8, result (2026-11-15 16:56).** Build without the BLAS
+backend, AC power. Q2_K: 957, 1012, 1052, 1501, 5638, 22492 ms at 31,
+32, 33, 46, 161, 593 tokens: no step at 32 tokens, 31 to 38 ms/token
+throughout, as predicted (the 593-token time is higher than the 18 s
+guessed, because the per-token cost rises with length). With BLAS the
+same model takes 5933 ms at 593 tokens (E8), so BLAS is 3.8 times
+faster there and brings a fixed cost of about 1.2 s with it. Q4_K_M
+without BLAS: 415, 361, 389, 590, 2229, 8036 ms; with BLAS (E8): 539
+at 46, 1879 at 161, 6871 at 593. Q8_0 without BLAS: 349, 325, 348,
+485, 1976, 7723 ms (spread of 827 ms at 593); with BLAS: 415, 1432,
+5947. So the BLAS path also carries Q4_K_M and Q8_0 at long prompts
+(15 to 30% faster), without a visible fixed cost. What is established:
+the Q2_K fixed cost belongs to the BLAS path and starts at the
+32-token threshold. What is not established: why the per-call
+conversion is cheap enough to be invisible for Q4_K_M and Q8_0; the
+conversion was not profiled. Three repetitions, one machine.
+
+**Overlap with the reproducibility test (reported by the tester,
+2026-11-15).** Two light single-core steps of the reproducibility test
+ran inside cells of the first Q4_K_M sweep: a `pip install` at
+12:19:22-12:19:28 (`p5_h3_m5cpu_Q4_K_M_keep0.75`) and a SHA-256 of the
+4 GB model at 12:23:08-12:23:17 (`..._keep0.5`). The repeat sweep
+(`_rep2`) had no such overlap and is the one the paper uses for the M5
+CPU; the first sweep is reported next to it. The tester's reference
+computation (15:40-16:38) overlapped only the discarded first attempt
+of Amendment 7.
+
+**Debug-print cross-check of the embedding dump, archived (2026-11-15
+17:07).** The July check that the ctypes dump reads the same tensor the
+CLI computes was done in-session and not saved. It is now repeated by
+`scripts/phase1/debug_embd_crosscheck.py` on the fixed CPU build
+(`../llama.cpp-both/build-both`). Result:
+`results/20261115-170637_debug_embd_crosscheck.json`, PASS: shape
+matches, all 32 printed values of token 0 equal the dump at the 6
+decimals the CLI prints; whole-tensor mean, min, max agree to 1e-6 and
+the sum to 0.005 (the CLI accumulates in float32; its std differs by
+0.0008 and is not part of the criterion). An earlier file from the same
+minute, `results/20261115-170441_debug_embd_crosscheck.json`, says FAIL.
+That verdict is a parsing error in the first version of the script (it
+read the log timestamps printed between the values as values); the raw
+log of that run shows the same 32 values. The file is kept and is
+superseded by the 17:06 run.
+
+**Housekeeping after the reproducibility test (2026-11-15 17:25).**
+- *Scripts changed between E5 and E3/E6.* The fixes from the
+  reproducibility test were applied to the working tree while E5 was
+  running. `textvqa_keep_sweep.py` and `pope_keep_sweep.py` gained a
+  `--threads` argument (default 8, the value all runs use), a fallback
+  to CLI mode when the server binary is missing, and two extra keys in
+  the provenance block (`bin_accepts_visual_keep` and its note). The E5
+  process had already loaded the old files; E3 and E6 start new
+  processes with the edited ones. The command lines and request
+  payloads for the E3/E5/E6 arguments were compared old against new
+  with recorders and are identical. Pre-edit copies of the two scripts
+  were kept outside the repository during the session.
+- *Dataset revisions.* The materialization on 2026-11-15 did not pin a
+  dataset revision. The local Hugging Face cache shows what was
+  resolved then: `lmms-lab/textvqa` at
+  `9c0699cd19768ac5ab97568f6b3cbac4c0062884` (11:33) and
+  `lmms-lab/POPE` at `4db1276663dfa5eb8ad16a52d24c31a09e470896`
+  (11:39). The materialize scripts now accept `--revision`.
+- *Stale text in a provenance stamp.* `bench_baseline.py` writes a
+  fixed `provenance.config_frozen` string ("-t 8 -tb 8 ... P-cores
+  only") into every result. It is wrong for the three `p5_m5cpu_t4`
+  cells (they ran with `-t 4`; `config.threads` and `command` in the
+  same files are right) and its "P-cores only" remark describes the M4
+  Pro, not the M5, which has four performance cores. The files are left
+  as written. From now on the script adds a `config_frozen_note` when
+  the thread count is not 8.
+- *`metric` label.* The accuracy summaries say
+  `textvqa_sim.vqa_accuracy`; the function now lives in
+  `vqa_scoring.py` and is the same code.
+
+**Amendment 9, 2026-11-15 17:40 (design before the runs; after the second
+claims audit).** The audit of the rewritten manuscript found three
+things about the quantization timing that the runs so far cannot
+settle.
+
+1. *The Q8_0 and Q2_K fresh-process sweeps (12:56-13:44) overlapped
+   other work on the machine, including my own.* File times show a
+   LaTeX build at 13:02:13, figure generation at 13:03:08 and 13:03:21
+   and an analysis run at 13:05:09; the two slow runs of the Q8_0
+   keep 0.75 cell (the one with a standard deviation of 1005 ms) ended
+   at 13:02:35 and 13:03:31. The Q2_K keep 1.0 cell has one slow run
+   (7252 ms against 6239-6524). The first Q4_K_M sweep ran while three
+   review agents were working (1-minute load 1.8-5.9; 15-minute load
+   35.6 at its start), which is the real reason it was repeated; the
+   two short overlaps reported by the reproducibility tester are only
+   part of it. Likewise a LaTeX build ran during the first two warm CPU
+   cells (13:50-13:58), before I stopped all local work at 13:56.
+2. *The 10-point rule (E2) was evaluated on those sweeps.* Its joint
+   outcome is "does not hold". The manuscript's per-format reading
+   ("Q2_K meets it at all five ratios") depends on the one slow run in
+   the Q2_K keep 1.0 cell.
+3. *The BLAS threshold is per decode batch, not per prompt.* ggml tests
+   the token count of the batch being decoded. `llama-mtmd-cli` decodes
+   the image tokens as their own batch and the text in separate
+   batches, so in the keep-ratio sweeps the image batch takes the BLAS
+   path when K >= 32 (keep 0.1 and above) and the non-BLAS path when
+   K = 29 (keep 0.05); the 17 text tokens never reach 32. In
+   `llama-bench` the whole prompt is one batch. Existing evidence: in
+   the Q2_K sweep the 29-token image batch costs 30.8 ms/token, the
+   non-BLAS rate, and the 58-token batch 21.6 ms/token. The manuscript
+   sentences that speak of "prompts of 32 tokens or more" and of "keep
+   ratios below about 2.5%" are wrong and are being corrected.
+
+Reruns, on AC power, with nothing else running on the machine (no
+agents, no builds, no analysis; the accuracy chain is held until they
+finish): the six-ratio fresh-process sweep, same flags as E2, for
+Q4_K_M, Q8_0 and Q2_K in this order; tags `p5_h3_m5cpu_Q4_K_M_rep3`,
+`p5_h3_m5cpu_Q8_0_rep2`, `p5_h3_m5cpu_Q2_K_rep2`. The 10-point rule is
+evaluated on this quiet-session triple, jointly as E2 states it, on the
+prefill fraction and on the TTFT fraction (the quantity "ceiling
+fraction" meant when E2 was written); the outcome on the earlier sweeps
+is reported next to it and nothing is dropped.
+
+To test point 3 directly: two Q2_K cells, keep 0.1 and keep 0.05, with
+the `llama-mtmd-cli` of the build without the BLAS backend; tags
+`p9d_noblas_m5cpu_Q2_K_keep<r>`. Prediction if the per-batch reading is
+right: the keep 0.05 cell takes the same prefill time on both builds
+(its batches are below 32 tokens on either), and the keep 0.1 cell is
+slower without BLAS (near 31 ms for each of its 75 tokens).
+
+**Correction to the times in entry headings.** The times in the
+headings of Amendments 7 and 8 and of the entries after them were typed
+by hand and are approximate. Amendment 8's heading says 16:55; the
+build without BLAS was configured at 16:49:14 and its first run
+started at 16:50:32, and the entry was written in the same command that
+then started the build, so the design did precede the run but the
+stated time is about six minutes late. The timestamps in the result
+file names are authoritative. From this entry on the time comes from
+the system clock.
+
+### Result of Amendment 9: quiet-session sweeps and the p9d cells (written 2026-11-15 19:39)
+
+The quiet window ran 18:19:45 to 19:31:22 on AC power, with no agent,
+build or analysis running (chain log: `scratch/logs/quiet_then_accuracy.out`,
+not archived; the times are also in the result file names). Prefill
+fits over the six ratios, fresh processes:
+
+| sweep | prefill fit (ms) | R2 | fixed share |
+|---|---|---|---|
+| `p5_h3_m5cpu_Q4_K_M_rep3` | 570 + 11.78 N | 0.9999 | 7.5% |
+| `p5_h3_m5cpu_Q8_0_rep2` | 1370 + 9.31 N | 0.9989 | 19.6% |
+| `p5_h3_m5cpu_Q2_K_rep2` | 1129 + 7.69 N | 0.9979 | 19.6% |
+
+The 10-point rule of E2, evaluated jointly on this triple, does not
+hold. Gaps to Q4_K_M in the realized fraction, in points, at keep
+0.75 / 0.5 / 0.25 / 0.1 / 0.05:
+
+- prefill, Q8_0: -3.4, -10.7, -11.6, -11.8, -12.6 (outside at 4 of 5)
+- prefill, Q2_K: -7.0, -8.2, -12.8, -12.9, -11.5 (outside at 3 of 5)
+- TTFT, Q8_0: -5.4, -11.5, -12.0, -11.9, -12.9 (outside at 4 of 5)
+- TTFT, Q2_K: -10.9, -9.7, -13.4, -13.2, -12.7 (outside at 4 of 5)
+
+So Q2_K, which was inside the band at all five ratios on the first
+sweeps, is outside it in the quiet session. The first-sweep outcome
+for Q2_K was fragile, as the second claims audit said. The noisy Q8_0
+cell of the first sweep (keep 0.75, std 1005 ms) did not recur
+(std 81 ms).
+
+p9d (build without the BLAS backend, Q2_K, same session). Prediction
+met on both counts:
+
+- keep 0.05 (29 image tokens): prefill 1413.3 +- 2.7 ms without BLAS,
+  1437.6 +- 39.1 ms with it. Same within 2%.
+- keep 0.1 (58 image tokens): prefill 2292.0 +- 1.6 ms without BLAS,
+  1783.8 +- 20.2 ms with it; the image batch takes 30.4 ms per token
+  without BLAS and 21.5 ms per token with it.
+
+### Observation from the existing logs: the first decode call (written 2026-11-15 19:39)
+
+Exploratory, no advance rule; nothing new was run for it. The raw logs
+of every fresh-process run (`results/raw/<cell>/run<i>.log`) carry log
+timestamps, the "CPU_REPACK model buffer size" line and the
+`/usr/bin/time -l` counters. The prompt is evaluated in three decode
+steps: a first text chunk ("USER: ", about 5 tokens), the image batch,
+and a second text chunk (about 12 tokens). The time of the first chunk
+is the gap between the last tokenizer log line and the line
+"encoding mtmd batch ... (done = 1, total = 3)". Means over the five
+timed runs of each cell, range over the cells of a sweep:
+
+| sweep | first decode call (ms) | second text chunk (ms) | major page faults per process | repacked weights (MiB) | peak footprint (MiB) |
+|---|---|---|---|---|---|
+| M4 Pro 24 GB, July, keep 1.0 to 0.05 | 55 to 58 | 97 to 121 | 14 to 561 | 3820 | 6526 to 6659 |
+| M4 Pro, July, keep 0.03 to 0.01 (later session) | 341 to 647 | 111 to 133 | 75k to 110k | 3820 | 6526 to 6530 |
+| M5 16 GB, Q4_K_M first sweep | 804 to 860 | 187 to 218 | 241k to 255k | 3820 | 6521 to 6653 |
+| M5, Q4_K_M rep2 | 623 to 710 | 178 to 207 | 104k to 108k | 3820 | 6521 to 6653 |
+| M5, Q4_K_M rep3 (quiet) | 598 to 747 | 169 to 216 | 22k to 82k | 3820 | 6521 to 6653 |
+| M5, Q8_0 rep2 (quiet) | 1317 to 1354 | 183 to 216 | 568k to 604k | 6695 | 9398 to 9530 |
+| M5, Q2_K rep2 (quiet) | 157 to 164 | 374 to 401 | 16 to 27 | 103 | 2802 to 3176 |
+
+Reading: on the M5 the fresh-process fixed cost of the fits is the
+first decode call. Five tokens at the per-token rate would take about
+60 ms (Q4_K_M), 50 ms (Q8_0) and 155 ms (Q2_K, whose small batches run
+at 31 ms per token); the excess is about 540 to 800 ms for Q4_K_M and
+about 1270 to 1300 ms for Q8_0, close to the fitted intercepts
+(570 to 813 ms and 1370 ms), and nil for Q2_K. The second text chunk
+runs at the normal rate everywhere. The slow first call occurs in the
+runs whose processes report many major page faults, and not in the
+runs that report few: the M4 Pro main sweep (24 GB) has neither, the
+M4 Pro extension cells have both. llama.cpp repacks Q4_K and Q8_0
+weights into a second buffer at load on this CPU (3.8 GB and 6.7 GB;
+0.1 GB for Q2_K), which makes the process footprint 6.5 GB and 9.4 GB
+on a 16 GB machine. This is an association in logs, not a test.
+
+### Amendment 10: a direct test of the first-call cost (design written 2026-11-15 19:39, before any run)
+
+Runs after the accuracy chain has finished (marker
+`scratch/logs/ACCURACY_DONE`), 120 s after the Metal server is gone,
+on AC power only (the script aborts on battery), nothing else running.
+Machine memory state (`vm_stat`, `sysctl vm.swapusage`,
+`memory_pressure`) is written to
+`results/<timestamp>_p10_machine_state.txt` before each sweep.
+
+Cells: CPU build with BLAS, fresh processes, frozen flags, 1 warm-up
+discarded and 5 timed runs, 30 s between runs, keep 1.0 / 0.25 / 0.05,
+in this order:
+
+1. `p10_repack_m5cpu_Q4_K_M`: default (control in the same session)
+2. `p10_norepack_m5cpu_Q4_K_M`: with `--no-repack`
+3. `p10_repack_m5cpu_Q8_0`: default (control)
+4. `p10_norepack_m5cpu_Q8_0`: with `--no-repack`
+
+`--no-repack` is a stock llama.cpp flag; it leaves the weights in the
+memory-mapped file and removes the second buffer. The per-token rate
+may change with it (other kernels); that does not bear on the
+predictions.
+
+Predictions for Q4_K_M with `--no-repack`, all three to count as
+confirmed:
+
+- P1: major page faults per process (`ru_majflt` from
+  `/usr/bin/time -l`), mean over the timed runs, below 5,000 in each
+  cell.
+- P2: the first decode call below 150 ms in each cell (600 to 860 ms
+  with repacking so far).
+- P3: the fixed share of the three-point prefill fit below 3%
+  (7.5 to 10.3% with repacking so far).
+
+For Q8_0 the same direction is expected but the 6.7 GB file must then
+stay in the page cache of a 16 GB machine, so the prediction is weaker
+and stated separately: first decode call below 300 ms. If P2 fails
+while P1 holds, the first-call cost is not a paging cost. If P1 fails,
+repacking is not what causes the paging and the table above stays an
+association. The control sweeps must show the slow first call again
+for the comparison to mean anything; if they do not, the session is
+reported as inconclusive.
+
+### Which M5 CPU sweep the paper and README use (decided 2026-11-15 19:50, after seeing the results)
+
+Until now the text used the second Q4_K_M sweep (`_rep2`, on battery)
+for the M5 CPU row and the first sweeps for Q8_0 and Q2_K. From this
+entry on it uses the quiet-session triple of Amendment 9 (`_rep3`,
+`Q8_0_rep2`, `Q2_K_rep2`): the only CPU sweeps taken on AC power with
+nothing else running, and the only ones where the three formats ran in
+one session. The choice was made on the conditions of the runs, but it
+was made after the numbers were known, so the earlier sweeps stay in
+the paper (appendix table and the conditions paragraph) and in the
+README: Q4_K_M 813 + 12.07 N (10.3%) and 610 + 11.29 N (8.3%) against
+570 + 11.78 N (7.5%); Q8_0 1630 + 9.41 N (23.3%) against
+1370 + 9.31 N (19.6%); Q2_K 961 + 9.25 N (14.7%) against
+1129 + 7.69 N (19.6%). The H1 prediction is counted against all three
+Q4_K_M sweeps (prefill: below at 3, 3 and 3 of 5 ratios for the third,
+second and first; TTFT: 3, 3 and 1). The quiet session is not noise
+free: its Q4_K_M cell at keep 0.1 has a prefill standard deviation of
+247 ms (16.5% of the mean), which sits in the first decode call
+(672 +- 250 ms). The Metal sweep, the warm cells and the llama-bench
+runs were not repeated in the quiet session.
+
+Units in the first-decode-call entry above: the repacked buffers are
+3820 MiB (3.7 GiB) and 6695 MiB (6.5 GiB), the footprints about
+6.4 to 6.5 GiB and 9.2 to 9.3 GiB; where that entry says "3.8 GB",
+"6.7 GB", "6.5 GB" and "9.4 GB" it means these values.
+
+### Results of E5 and E3 (written 2026-11-15 20:06)
+
+E5, TextVQA on the first 1000 validation samples (641 distinct images),
+M5 Metal build, Q4_K_M, tags `p7_textvqa1000_m5metal_keep<r>`:
+accuracy 58.08% at keep 1.0; paired differences 
+-1.03 pp [-2.67, +0.59] at keep 0.25, -3.15 pp [-5.02, -1.24] at
+keep 0.1, -5.60 pp [-7.70, -3.50] at keep 0.05 (image-clustered
+intervals [-2.59, +0.61], [-5.12, -1.23], [-7.67, -3.58]). The July
+conclusion of no detectable loss on 200 samples was a matter of sample
+size.
+
+E3, TextVQA on the first 200 of those samples at Q8_0, Q4_K_M and Q2_K
+(Metal), tags `p5_h3_textvqa_m5metal_<q>_keep<r>`; the Q4_K_M column
+is the first 200 samples of E5. Accuracy at keep 1.0 / 0.25 / 0.1 /
+0.05: Q8_0 53.00 / 54.35 / 54.25 / 52.90; Q4_K_M 54.95 / 54.65 / 51.45
+/ 51.45; Q2_K 52.10 / 50.85 / 49.55 / 47.75. Interaction
+I_q(r) = delta_q(r) - delta_Q4KM(r) with 95% paired bootstrap
+intervals: Q8_0 +1.65 [-1.70, +5.15], +4.75 [+1.55, +8.25],
++3.40 [-0.10, +7.10]; Q2_K -0.95 [-6.35, +4.30], +0.95 [-4.75, +6.75],
+-0.85 [-6.80, +5.35]. Decision rule as written before the runs: one of
+the six intervals excludes zero, so the verdict is "interaction
+detected". Caveats to carry into the write-up: no correction for six
+comparisons was planned; paired standard errors are 1.7 to 3.1 pp; and
+Q8_0 shows no loss at any ratio on these 200 samples, which is not
+plausible as a general statement given E5.
+
+Analysis file for both: `results/20261115-200452_followup_analysis.json`.
+
+### Correction and Amendment 10b: the repacking test, redesigned before any run (written 2026-11-15 20:16)
+
+Nothing of Amendment 10 has run: its script was still waiting for the
+accuracy chain and was stopped. The third claims audit
+(`paper/reports/01c_claims_audit_round3.md`) found two things that
+change the design, both checked here against the logs and the source.
+
+1. Q4_K_M and Q8_0 never use the BLAS backend in our runs. ggml's BLAS
+   backend accepts only tensors in host buffers
+   (`ggml-blas.cpp`, `supports_buft` returns `ggml_backend_buft_is_host`),
+   and the CPU backend's repacked weight buffer is not one
+   (`ggml-cpu/repack.cpp`, `.is_host = nullptr`). Every Q4_K_M and
+   Q8_0 run log, on the M5 and on the M4, prints
+   `sched_reserve: graph splits = 1`; the Q2_K logs of the standard
+   build print `graph splits = 321 (with bs=1024), 1 (with bs=1)`, and
+   the Q2_K logs of the build without BLAS print 1. Q2_K is the one
+   format of the three that is not repacked on this CPU
+   (`CPU_REPACK model buffer size` 102.5 MiB), which is why it alone
+   reaches the BLAS path. Statements in Amendments 7 to 9, in the
+   manuscript and in the README that Q4_K_M and Q8_0 "take the same
+   path and show no step" are wrong: they do not take that path. The
+   p9b/p9c comparison of the two builds for Q4_K_M and Q8_0 therefore
+   compares the same code in two sessions; the differences (at 31 to 46
+   tokens within one afternoon, 4 to 11% for Q4_K_M and -8 to +12% for
+   Q8_0; at 593 tokens against the battery session, 17 and 30%) are
+   session effects, not BLAS.
+2. Major page faults do not track the slow first call run by run. In
+   the quiet Q4_K_M sweep the correlation over the 30 runs is 0.00, and
+   one run has 547 major faults and a 749 ms first call; 5 of the 20
+   runs of the M4 cells below 5% keep have 73 to 112 thousand major
+   faults and a first call of 56 to 106 ms. What the slow first call
+   goes with, in every M5 run, is the repacked weight buffer
+   (present for Q4_K_M and Q8_0, absent for Q2_K). "Paging" in the
+   entry above was my reading, not something the counters show.
+
+Consequence for the test: with `--no-repack` on the standard build,
+Q4_K_M and Q8_0 weights become readable by the BLAS backend, so the
+keep 1.0 and 0.25 cells would take the BLAS path and the keep 0.05
+cell would not. That would confound the fit (P3). New design, replacing
+Amendment 10; conditions as before (after `ACCURACY_DONE`, 120 s after
+the Metal server is gone, AC power only, nothing else running; fresh
+processes, frozen flags, 1 warm-up and 5 timed runs, 30 s between runs,
+keep 1.0 / 0.25 / 0.05):
+
+1. `p10_repack_noblas_m5cpu_Q4_K_M`: build without BLAS, default (control)
+2. `p10_norepack_noblas_m5cpu_Q4_K_M`: build without BLAS, `--no-repack`
+3. `p10_repack_noblas_m5cpu_Q8_0`: build without BLAS, default (control)
+4. `p10_norepack_noblas_m5cpu_Q8_0`: build without BLAS, `--no-repack`
+5. `p10_norepack_blas_m5cpu_Q4_K_M`: standard build, `--no-repack`
+   (exploratory, run last)
+
+During the window `vm_stat 1` (one line of system-wide paging and
+compressor counters per second, with a timestamp) is written to
+`results/<timestamp>_p10_vm_stat_1s.txt`. It is one light extra
+process and is disclosed as such. Machine state before each sweep goes
+to `results/<timestamp>_p10_machine_state.txt` as planned.
+
+Predictions (replacing P1 to P3 of Amendment 10):
+
+- P2, Q4_K_M: with `--no-repack` the first decode call is below
+  150 ms in each of the three cells, while in the control it is above
+  400 ms in each cell. If the control is not above 400 ms the session
+  is inconclusive.
+- P2 for Q8_0, weaker and stated separately: first decode call below
+  300 ms with `--no-repack`.
+- P3, Q4_K_M: the fixed share of the three-point prefill fit is below
+  3% with `--no-repack` and above 6% in the control.
+- P1 (major faults below 5,000 per process) is dropped as a criterion,
+  for the reason in point 2; the counts are still reported.
+- No prediction, only a question: do the compressor counters of
+  `vm_stat` (decompressions) rise during the control runs and not
+  during the `--no-repack` runs? Reported either way.
+- P5, exploratory, sweep 5: the log reports more than one graph split,
+  and the straight line through the image-batch times at K = 144 and
+  K = 576 has an intercept above 200 ms, where the same line for
+  sweep 2 has one below 100 ms. That would show that the
+  token-independent part seen with Q2_K belongs to the BLAS path for
+  any format it can read, not to Q2_K.
+
+The per-token rate may change with `--no-repack` (other kernels);
+that does not bear on the predictions.
+
+### Further corrections from the third claims audit (written 2026-11-15 20:21)
+
+- "Excess" of the first decode call: the entry "Observation from the
+  existing logs" used an assumed 60 / 50 / 155 ms for five tokens; the
+  analysis script, the paper and the README use the measured rate of
+  the second text chunk of the same run
+  (first call - 5 x second chunk / 12). The values differ slightly
+  (527 to 657 ms against "about 540 to 800 ms" for the quiet Q4_K_M
+  sweep); the script's definition is the one of record.
+- "The second text chunk runs at the normal rate everywhere" in that
+  entry is loose: it costs 14 to 18 ms per token on the M5 with Q4_K_M
+  and 15 to 18 with Q8_0, above the fitted slopes (11.8 and 9.3).
+- The load-time warm-up decode is slow in the same sweeps as the first
+  call (log gap after "warming up the model": 286 to 732 ms for
+  Q4_K_M and 2288 to 2469 ms for Q8_0 in the quiet session, 111 to
+  126 ms for Q2_K, 80 to 86 ms on the M4). It lies outside the prompt
+  eval window, which is why only the first call appears in prefill.
+- On this CPU llama.cpp repacks q4_K, q5_K, q6_K and q8_0 tensors and
+  not q2_K or q3_K (`ggml-cpu/repack.cpp`); the Q2_K file holds 129
+  q2_K, 96 q3_K and one q6_K tensor, and that one tensor is the
+  102.5 MiB of its repack buffer.
+- The entry of 2026-11-15 about the paper using the `_rep2` sweep
+  (around the "housekeeping" entries) is superseded by "Which M5 CPU
+  sweep the paper and README use".
+- Analysis file with the run-level fields used for these statements:
+  `results/20261115-201915_followup_analysis.json`.
+
+### Harness change before the Amendment 10b runs (written 2026-11-15 20:25)
+
+`scripts/bench_baseline.py` now stores `process_start_epoch` (wall
+clock, seconds since the epoch) for every run and writes it into the
+raw log header, so that each process can be lined up with the
+`vm_stat 1` samples. Nothing that is timed changes; result files
+written before this entry do not have the field. The analysis
+(`followup_analysis.py`, section `repack_test_p10_vm_stat`) sums the
+system-wide counters over the seconds inside each process's lifetime.
+These are counters for the whole machine, not for the process, and the
+resolution is one second, so they can show whether the compressor is
+busy during the runs of one arm and not the other, and nothing finer.
+
+### Amendment 11: a replication session with randomized cell order, and Amendment 10c (design written 2026-11-15 20:47, before any run)
+
+Reason. The second referee report (`paper/reports/05b_hostile_review_round2.md`,
+blockers B1 and B2) points out that the M5 comparison rests on one
+session per regime (Metal fresh, warm cells, llama-bench: one sweep
+each, never repeated), that every sweep ran its cells in the fixed
+order keep 1.0 to 0.05 so drift is aliased with token count, that the
+M5 CPU row now in the paper was chosen among three sweeps after the
+fact, and that the Metal intercept (178 to 189 ms with three decode
+calls per prompt, 54 ms in llama-bench with one) looks like a
+per-decode-call cost that was never tested. It also asks that the
+repacking test alternate control and treatment.
+
+Nothing below has run. The Amendment 10b script was still waiting for
+the accuracy chain and is replaced by one driver,
+`scripts/replication_session.py`, which writes its schedule and a
+per-cell log (start and end time, power source, load, swap, memory
+pressure) to `results/` and runs the cells through the existing
+scripts. Conditions: starts after `ACCURACY_DONE`, after the Metal
+server is gone and a further 10 minutes of idling (the quiet session
+of Amendment 9 began 2 minutes after long Metal runs); AC power only,
+checked before every cell (the session stops if the charger is out);
+nothing else running; `vm_stat 1` sampled as in 10b.
+
+**Block A (tags `p11_*`): replication, one session, random order.**
+Cells, all Q4_K_M, frozen flags, 1 warm-up and 5 timed runs or
+requests, 30 s between runs:
+
+- fresh processes, standard CPU build, six keep ratios: `p11_m5cpu_Q4_K_M_keep<r>`
+- fresh processes, Metal build, six keep ratios: `p11_metal_keep<r>`
+- warm server, CPU, six keep ratios: `p11_warm_m5cpu_keep<r>`
+- warm server, Metal, six keep ratios: `p11_warm_m5metal_keep<r>`
+- llama-bench, six prompt lengths in random order, CPU and Metal:
+  `p11_scaling_m5cpu`, `p11_scaling_m5metal`
+- exploratory, per-decode-call cost: llama-bench with one call at 5,
+  12, 17, 29, 46, 58 and 75 tokens (`p11_small_m5metal`,
+  `p11_small_m5cpu`), and 593 tokens split into 1, 2, 3, 5 and 10
+  decode calls by setting the batch size to 2048, 297, 198, 119 and 60
+  (`p11_split_m5metal_b<n>`; CPU control with 2048, 198 and 60,
+  `p11_split_m5cpu_b<n>`). `bench_prefill_scaling.py` gets a
+  `--n-batch` option for this; its default is unchanged.
+
+The 36 invocations run in one random permutation (seed 20261115), so
+CPU and Metal, fresh and warm are interleaved.
+
+Decided now, before the data: in the paper and README the M5 CPU and
+M5 GPU rows (fresh, warm and llama-bench) will be the Block A values,
+because they are the only ones taken in one session with randomized
+order. All earlier sweeps stay in the appendix and the README. The H1
+prediction (Metal fraction below the CPU fraction at every pruned
+ratio) is counted on the Block A pair as the main reading, and on
+every earlier pairing as before. The quantization comparison keeps the
+quiet-session triple of Amendment 9, which has no counterpart here.
+Fixed shares are reported with a 95% interval from the six-point fit
+(t distribution, 4 degrees of freedom) and with the range over
+sessions. No new hypothesis is attached to Block A.
+
+Expectations for the exploratory per-call cells, stated so they can
+fail:
+
+- PC1, Metal: the time for 593 tokens grows by a constant per extra
+  decode call; the slope over 1, 2, 3, 5 and 10 calls is between 40
+  and 80 ms per call (from (178 - 54) / 2 = 62 ms).
+- PC2, Metal: the sum of the single-call times at 5, 29 and 12 tokens
+  is within 20% of the warm-server prefill at keep 0.05 of this
+  session, and the sum at 5, 58 and 12 tokens within 20% of the one at
+  keep 0.1.
+- CPU control: slope below 15 ms per call.
+
+**Block B (tags `p10_*`, `p10r2_*`): the repacking test, Amendment 10c.**
+As Amendment 10b, with two changes. Control and treatment alternate
+cell by cell, and Q4_K_M is run in two rounds with the order inside
+each pair reversed in the second round:
+
+- round 1, keep 1.0 / 0.25 / 0.05, each as control then `--no-repack`:
+  `p10_repack_noblas_m5cpu_Q4_K_M`, `p10_norepack_noblas_m5cpu_Q4_K_M`
+- round 2, same keeps, `--no-repack` then control:
+  `p10r2_repack_noblas_m5cpu_Q4_K_M`, `p10r2_norepack_noblas_m5cpu_Q4_K_M`
+- Q8_0, keep 1.0 and 0.05 only, control then `--no-repack`:
+  `p10_repack_noblas_m5cpu_Q8_0`, `p10_norepack_noblas_m5cpu_Q8_0`
+- exploratory, standard build with `--no-repack`, keep 1.0 / 0.25 / 0.05:
+  `p10_norepack_blas_m5cpu_Q4_K_M`
+
+Predictions P2, P3 and P5 of Amendment 10b stand, with these
+clarifications: P2 must hold in every Q4_K_M cell of both rounds
+(first call below 150 ms with `--no-repack`, above 400 ms in the
+control); P3 is evaluated on the three-point fit of each round
+separately and must hold in both; for Q8_0, with two cells, only the
+first-call statement is evaluated (below 300 ms), no fit. A clean
+result would show that the repacked buffer is necessary for the slow
+first call on this machine; it would not show why, and the M4 already
+shows it is not sufficient.
+
+### E9: TextVQA without OCR tokens in the prompt (design written 2026-11-15 20:49, before the run)
+
+Suggested by the second referee report: our TextVQA prompts carry the
+reference OCR tokens, as LLaVA-1.5's evaluation script does, and the
+score is unchanged for 843 to 911 of the 1000 samples under pruning.
+FEATHER (Endo et al.) attributes small TextVQA losses in earlier work
+to those tokens. E9 repeats E5 with the OCR line left out of every
+prompt: same 1000 samples, same Metal build and Q4_K_M model, keep
+1.0 / 0.25 / 0.1 / 0.05, `textvqa_keep_sweep.py --no-ocr` (new
+option; the default is unchanged), tags
+`p12_textvqa1000_noocr_m5metal_keep<r>`. It runs after the timing
+session of Amendment 11, because accuracy runs must not overlap timing.
+Analysis as E5 (paired bootstrap against keep 1.0 of the same run,
+image-clustered interval). No decision rule; reported whichever way it
+comes out. Expectation, stated so it can fail: the loss at keep 0.05
+is larger without OCR tokens than the 5.60 points measured with them.
+
+### Response to the second referee report, part 1: analysis and scripts (written 2026-11-15 21:01)
+
+Report: `paper/reports/05b_hostile_review_round2.md` (major revision,
+4 of 10; 36 spot-checks, no numeric mismatch). Changes that need no new
+data, made while the POPE run (E6) continues:
+
+- Fixed cost with uncertainty. `followup_analysis.py` now gives, for
+  every fit through cell means, the residual-based standard error of
+  the intercept, its 95% t interval, the residuals and the range of
+  the intercept when one cell is left out. As shares of unpruned
+  prefill: M4 -0.5% [-3.3, 2.2], x86 4.3% [2.7, 5.9], P100 38.8%
+  [31.9, 45.7], M5 CPU third sweep 7.5% [6.7, 8.4], Metal first sweep
+  13.5% [6.4, 20.7], Q8_0 19.6% [17.6, 21.7], Q2_K 19.6% [16.7, 22.5].
+  These are the referee's numbers to the digit. The intervals describe
+  the fit of one sweep; the M5 CPU share over its three sweeps so far
+  is 7.5 / 8.3 / 10.3%, a spread the interval of one sweep does not
+  contain. What is resolved: M4 against P100. What is not: the order
+  of x86, M5 CPU and M5 GPU.
+- The affine reading on the GPUs. Largest residual as a share of
+  unpruned prefill: M4 1.7%, x86 1.2%, M5 CPU 0.5%, P100 5.4%, Metal
+  4.4%. The four P100 cells below 5% keep (430, 421, 419 and 282 ms at
+  34, 29, 26 and 23 prompt tokens) go into the per-ratio table and the
+  figure as cells outside the fit; 282 ms is below the fitted
+  intercept of 388 ms, so on the P100 the intercept is not a cost paid
+  at every token count.
+- The x86 intercept (480 ms): the image batch alone has an intercept
+  of 152 ms; the 12 text tokens after the image cost 30 to 38 ms each
+  against a slope of 17.9 ms.
+- Prompt length: the speedups are for 17 text tokens; the proportional
+  ceiling at 29 visual tokens is 12.9x, and 7.9x, 5.2x, 3.4x with 50,
+  100, 200 text tokens (arithmetic, not a measurement).
+- Encoder outputs across backends, from
+  `results/20261115-130050_cross_backend_embedding_agreement.json`:
+  P100 against M4 35 of 576 tokens below 0.99 cosine, 8 below 0.5,
+  minimum -0.10; Metal against the CPU build 15 below 0.99, 1 below
+  0.5, minimum 0.35. The paper said only "0.983 mean cosine".
+- The 4.0-point gap to the HuggingFace implementation on 200 samples
+  has a paired bootstrap interval of [-1.1, +9.1]: not distinguishable
+  from zero.
+- POPE analysis gains F1 and per-category false-positive rates. The
+  new manifest has 1,543 positive and 1,500 negative pairs (500
+  negatives per category), which is not the standard three-split
+  protocol; this will be stated with the results.
+- Anonymized supplement: commits that exist only in the fork, the
+  repository name, and the notices about the earlier release and its
+  archive are now masked (`paper/build_supplement.py`); leak scan 0.
+- New: `scripts/replication_session.py` (Amendment 11),
+  `bench_prefill_scaling.py --n-batch`, `textvqa_keep_sweep.py --no-ocr`
+  (E9), `process_start_epoch` in `bench_baseline.py`.
+
+Not done, and why: a random-selection or pooling baseline (needs a new
+selection method in the fork and a new build; stated as a limitation),
+a second prompt length in a timing sweep (the ceiling table above is
+arithmetic only), a modern CUDA GPU (no free access).
+
+### Result of E6 (POPE on the M5 Metal build), point values
+
+Finished 23:01 on 2026-11-15, on AC power; 3,043 of 3,043 questions
+scored at each keep ratio, none failed. Values copied from the four
+`results/20261115-*_p7_pope_m5metal_keep*_summary.json` files;
+intervals follow from the analysis run after the timing session.
+
+| keep | accuracy | precision | recall | F1 | yes-rate | false positives (of 1,500 negatives) |
+|---|---|---|---|---|---|---|
+| 1.00 | 85.57% | 94.73% | 75.76% | 84.19% | 40.55% | 65 |
+| 0.25 | 83.90% | 94.21% | 72.72% | 82.08% | 39.14% | 69 |
+| 0.10 | 79.40% | 95.89% | 62.02% | 75.32% | 32.80% | 41 |
+| 0.05 | 73.48% | 96.12% | 49.71% | 65.53% | 26.22% | 31 |
+
+Reading: with fewer visual tokens the model answers "no" more often.
+Recall falls by 26 points from keep 1.0 to keep 0.05 while precision
+does not fall. On this benchmark aggressive pruning therefore shows up
+as missed objects, not as invented ones.
+
+The manifest is 3,043 unique image-question pairs (1,543 with the answer
+yes, 1,500 with the answer no, 500 negatives from each POPE category).
+It is not the standard three-split protocol, so per-category accuracy is
+not comparable with published per-split numbers; the unpruned overall
+accuracy of 85.57% is close to published values for this model.
+
+### Results of Amendment 11 and Amendment 10c (written 2026-11-16 02:01)
+
+The session ran 23:01:59 to 01:53:24 (10 minutes of idling, then 55
+invocations in the planned order). Every invocation exited 0. The
+machine was on AC power throughout and did not sleep. No agent, build
+or analysis ran during the session. Conditions that were not ideal and
+are recorded per invocation in `results/20261115-230159_p11_session.json`:
+swap was already in use by other applications (2.0 to 2.6 GiB during
+Block A, up to 3.4 GiB during the Q8_0 cells of Block B). Analysis file:
+`results/20261116-015405_followup_analysis.json`.
+
+**Block A, the replication.** As decided in advance, these values are
+the paper's M5 rows; the earlier sweeps are reported beside them.
+
+| regime | M5 CPU, this session | M5 CPU, earlier | M5 Metal, this session | M5 Metal, earlier |
+|---|---|---|---|---|
+| fresh process, prefill fit | 626 + 11.30 N, share 8.5% | 570 + 11.78 N (7.5%), 610 + 11.29 N (8.3%), 813 + 12.07 N (10.3%) | 182 + 1.76 N, share 14.3% | 178 + 1.83 N (13.5%) |
+| warm server, prefill fit | 60 + 11.14 N (0.9%) | 31 + 11.43 N (0.5%) | 186 + 1.81 N (14.2%) | 189 + 1.80 N (14.5%) |
+| llama-bench | -77 + 11.93 N (-1.1%) | 21 + 11.91 N (0.3%) | 56 + 1.70 N (5.1%) | 54 + 1.72 N (4.8%) |
+
+The picture of the earlier sessions is reproduced with cells in random
+order: a fixed part of 8 to 9% of unpruned prefill on the CPU in fresh
+processes that is absent in the warm server and in llama-bench, and a
+fixed part of about 14% on Metal that stays in the warm server.
+
+H1 on the new pair (Metal fraction below the CPU fraction at each
+pruned keep ratio): 3 of 5 on prefill, 3 of 5 on TTFT, 4 of 5 in the
+warm server. Same counts as the earlier pairs. H1 is not supported as a
+rule over all ratios; it holds at keep 0.25 and below.
+
+First decode call in the new CPU sweep: 624 to 722 ms by cell (single
+runs 528 to 750 ms), excess over the per-token rate 554 to 641 ms.
+
+**Block B, the repacking test (10c).** All four predictions are met.
+
+| prediction | result |
+|---|---|
+| P2: first call under 150 ms with `--no-repack` and over 400 ms in the control, in every Q4_K_M cell of both rounds | met: 117 to 119 ms against 663 to 727 ms, six cells each way |
+| P3: fixed share under 3% with `--no-repack` and over 6% in the control, in each round | met: -0.8% and -0.7% against 9.1% and 8.8% |
+| Q8_0: first call under 300 ms with `--no-repack` | met: 189 and 197 ms against 1,315 and 1,317 ms |
+| P5: on the BLAS build with `--no-repack`, more than one graph split and an image-batch line with intercept over 200 ms, against under 100 ms on the no-BLAS build | met: 322 splits, intercept 824 ms against -262 and -214 ms |
+
+What disabling repacking costs: the per-token time doubles (22.2 against
+11.2 ms per token for Q4_K_M, 18.4 against 9.1 for Q8_0). Unpruned
+prefill is 13,113 ms against 7,324 ms. At keep 0.05 the order flips
+(1,016 against 1,200 ms): with 46 tokens the start-up cost of the
+repacked copy is larger than what it saves. The two fitted lines cross
+near 70 tokens.
+
+**Memory counters (`vm_stat 1`, system-wide).** Per timed process, mean
+over cells: with repacking, Q4_K_M, about 390,000 to 420,000 pages
+decompressed and 475,000 to 497,000 pages compressed (6 GiB and 7 GiB);
+with `--no-repack`, about 2,000 pages decompressed and none compressed.
+Q8_0: about 1,030,000 decompressed with repacking against 24,000
+without.
+
+**Where in the run the decompression happens (not planned in advance).**
+`vm_phase_for_sweep()` in `scripts/followup_analysis.py` splits each
+one-second sample over the phases of a run by overlap in time, using
+the timestamps of the raw log. One sample per second blurs phases
+shorter than a second, so only means over runs are meaningful. Q4_K_M
+with repacking, the 30 runs of the new CPU sweep:
+
+| phase | mean duration | decompressed | compressed |
+|---|---|---|---|
+| load | 1.67 s | 0.46 GiB (0.27 GiB/s) | 0.90 GiB |
+| warm-up decode | 0.60 s | 0.85 GiB (1.40 GiB/s) | 2.12 GiB |
+| loading the vision model | 0.53 s | 0.93 GiB (1.74 GiB/s) | 1.87 GiB |
+| first decode call | 0.68 s | 1.73 GiB (2.55 GiB/s) | 1.20 GiB |
+| image encoder | 0.97 s | 1.07 GiB (1.10 GiB/s) | 0.14 GiB |
+| image batch | 2.83 s | 0.27 GiB (0.10 GiB/s) | 0.16 GiB |
+| second text chunk and generation | 1.46 s | 0.18 GiB (0.12 GiB/s) | 0.05 GiB |
+
+The two rounds of Block B give the same picture (1.94 and 1.92 GiB
+decompressed during the first call). For Q8_0 with repacking, 4.39 GiB
+are decompressed during the first call and 7.38 GiB during the warm-up.
+Without repacking every phase shows 0.00 GiB for Q4_K_M.
+
+Reading. The process holds the repacked copy of the weights (3.7 GiB
+for Q4_K_M) and a 2.0 GiB key-value cache on top of the 4.1 GiB mapped
+file, on a 16 GB machine that already had 2 GB or more in swap. The
+kernel compresses part of that memory while the model loads and warms
+up, and the first decode call has to wait for it to be decompressed.
+The image batch that follows runs with almost no compressor activity.
+This fits every observation so far: the excess grows with the size of
+the repacked copy, it is absent for Q2_K and with `--no-repack`, it is
+absent on the M4 Pro with 24 GB (55 to 58 ms), and it did not track the
+count of major page faults run by run, because that counter counts
+reads from files, not decompressions. What is established by
+intervention is that the excess goes away without repacking. That the
+compressor is the mechanism is an inference from system-wide counters
+on one machine; we did not test the repacked build on this machine with
+memory to spare.
+
+**Decode-call cells of Block A.** The per-call hypothesis is not
+supported.
+
+| prediction | result |
+|---|---|
+| PC1, Metal: 40 to 80 ms per extra decode call | slope 60.8 ms with standard error 28.6, inside the band, but the line does not describe the data (R2 0.60): 593 tokens take 1,142 ms in 1 call, 1,086 in 2, 1,074 in 3, 947 in 5 and 1,666 in 10. Counted as not supported. |
+| PC2, Metal: sum of single-call times at 5, K and 12 tokens within 20% of warm prefill | not met: 28% above at K = 29 and at K = 58 |
+| CPU control: under 15 ms per extra call | not met: 66.8 ms with standard error 31.3 (6,941, 7,365 and 7,633 ms for 1, 3 and 10 calls) |
+
+What the Metal single-call cells show instead: 5 tokens take 69 ms, and
+12, 17, 29, 46, 58 and 75 tokens take 162, 165, 163, 168, 172 and
+176 ms. The time is almost flat between 12 and 75 tokens. The Metal
+backend switches from matrix-vector to matrix-matrix kernels when a
+batch has more than 8 tokens (`ne11_mm_min = 8`,
+`ggml/src/ggml-metal/ggml-metal-ops.cpp` line 2068 at the pinned
+commit). In the pipeline the same floor is visible: fresh-process
+prefill is 301 ms at K = 29 and 309 ms at K = 58, and warm prefill 307
+and 316 ms. So on this backend the "fixed cost" of the affine model is
+better described as a floor on the time of a small batch than as a
+constant added to every prompt. The CPU single-call times are
+proportional to the token count (79, 139, 200, 321, 520, 646, 855 ms
+for 5 to 75 tokens).
+
+### Amendment 12: shape of the Metal curve at small batches (design written 2026-11-16 02:01, before any run; exploratory)
+
+Not planned before the session above; it follows from what the
+decode-call cells showed. It runs after E9 has finished (accuracy and
+timing must not overlap), after 10 minutes of idling, on AC power, with
+nothing else running. Metal build, `-ngl 99`, Q4_K_M.
+
+- C1, llama-bench, one decode call per prompt, 5 repetitions, 10 s
+  between tests (the session above used 30 s; N = 12, 75 and 161 are
+  repeated here so the two settings can be compared), N in random
+  order: 4, 6, 8, 9, 10, 12, 16, 24, 32, 48, 64, 75, 96, 112, 120, 128,
+  129, 136, 144, 161, 176, 208, 240, 256, 257, 272, 320, 384, 385, 448,
+  512, 513. Tag `p13_fine_m5metal`.
+- C2, fresh processes, keep ratios 0.014, 0.016, 0.03, 0.05, 0.15, 0.2,
+  0.22, 0.225, 0.25, 0.3 and 0.45 (K = 8, 9, 17, 29, 86, 115, 127, 130,
+  144, 173, 259) in random order, 5 runs each, 10 s between runs (30 s
+  in the session above; keep 0.05 and 0.25 are repeated for
+  comparison). Tags `p13_metal_keep<r>`.
+
+Predictions, written before the runs:
+
+- PD1, kernel switch: in C1 the step from 8 to 9 tokens is at least
+  30 ms, and in C2 prefill at K = 9 is at least 30 ms above K = 8.
+- PD2, floor: in C1 the times at 9 to 120 tokens all lie between 150
+  and 200 ms. In C2 prefill at K = 17, 29, 86 and 115 lies within a
+  band of 40 ms.
+- PD3, a step between 120 and 144 tokens of more than 80 ms in C1 (the
+  earlier cells gave 189 ms per call at 119 tokens inside a split
+  prompt and 335 ms at 161 tokens). If the backend works in blocks of
+  128 tokens the step sits between 128 and 129; we do not know that it
+  does.
+
+Whatever comes out is reported. These cells do not change the paper's
+main rows.
+
+### Amendment 13: context size as a second intervention on the first decode call (design written 2026-11-16 02:21, before any run)
+
+The repacking test removes the slow first call but changes two things
+at once: the repacked copy is gone and the per-token kernels are
+different. The memory counters point at memory pressure, which is an
+inference. This test changes the memory the process needs and nothing
+else. llama.cpp allocates the key-value cache for the whole context at
+start-up: 2,048 MiB at the default context of 4,096 tokens, 1,024 MiB at
+`-c 2048`, 512 MiB at `-c 1024`. Weights, repacking, kernels, prompt and
+build stay the same.
+
+Runs: after Amendment 12, 5 minutes of idling, AC power, nothing else
+running. Standard CPU build, Q4_K_M, keep 0.05, one warm-up and five
+timed fresh processes per cell, 10 s between runs. Six cells in two
+rounds: default, `-c 1024`, `-c 2048`, then `-c 2048`, `-c 1024`,
+default. Tags `p14_ctx{default,2048,1024}_m5cpu_Q4_K_M_keep0.05` and
+`p14r2_...`. `vm_stat 1` is sampled as before
+(`results/<ts>_p14_vm_stat_1s.txt`).
+
+Predictions, written before the runs:
+
+- PM1: the first decode call at `-c 1024` is at least 150 ms shorter
+  than at the default context, in both rounds.
+- PM2: less memory is decompressed during the first call at `-c 1024`
+  than at the default, in both rounds.
+- PM3: the order is default > 2048 > 1024 in first-call time, in both
+  rounds.
+
+If the first call at `-c 1024` is within 50 ms of the default in both
+rounds, the reading that the cost depends on how much memory the
+process needs is not supported, and the paper will say so. Whatever
+comes out is reported. These cells do not change the paper's main rows.
+
+### Response to the second referee report, part 2, and corrections from the fourth claims audit (written 2026-11-16 02:39)
+
+Analysis file used from here on:
+`results/20261116-023409_followup_analysis.json` (it adds the phase
+analysis of the memory counters to `..._015405_...`; the numbers named
+in the entry above are unchanged).
+
+What the paper now does about the referee's blockers:
+
+- Replication and uncertainty (B1). The M5 CPU and GPU rows are the
+  fourth session (Amendment 11), as decided before it ran. Table 2
+  names the session of every row and gives the 95% interval of each
+  fitted share. The text says which order is resolved (M4 against
+  P100) and which is not.
+- The affine reading on GPUs (B2). The text no longer says "affine on
+  every configuration". The Metal intercept is described as a floor on
+  small batches, marked exploratory, and the per-call guess is reported
+  as not supported. The P100 intercept is described as a summary of the
+  sweep range, not a cost paid at every token count.
+- Abstract and findings against limitations (B3). Rewritten; the memory
+  explanation is worded as an inference wherever it appears.
+- Completeness (B4). A compact first-call table is in the main text.
+  POPE is filled in. E9 and Amendments 12 and 13 are the last open
+  items.
+- Post-hoc choices (B5). Section 3.6 states that the first three M5
+  sessions were not planned as a set, that the fourth was, and which
+  rows come from which.
+
+Corrections after the fourth claims audit
+(`paper/reports/01d_claims_audit_round4.md`; all checked numbers
+matched, the problems were wording):
+
+1. Wrong as first written: "without repacking a token costs twice as
+   much". That holds on the build without BLAS that the test used
+   (22.25 against 11.22 ms). On the standard build `--no-repack` sends
+   batches of 32 tokens or more to BLAS: the sweep
+   `p10_norepack_blas_m5cpu_Q4_K_M` fits 786 + 8.26 N ms and its three
+   cells are faster than the default ones of the same session (5,646,
+   2,307 and 1,015 ms against 7,369, 2,463 and 1,218 ms). The paper now
+   says both. "Removes the fixed cost" became "removes the slow first
+   call".
+2. The split of the memory counters over phases smeared a burst over
+   neighbouring phases (the encoder phase showed 1.07 GiB decompressed
+   with only 40 to 55 ms of extra time). `vm_phase_for_sweep()` now also
+   fits one constant rate per phase by non-negative least squares over
+   all sample seconds that touch a run, with a bootstrap over runs.
+   Decompression during the first decode call by this estimate:
+   3.30 GiB [3.15, 3.40] in the 30 runs of the fourth-session sweep,
+   3.47 [3.32, 3.58] and 3.53 [3.29, 3.66] in the two rounds of the
+   test, 6.29 [6.19, 6.40] for Q8_0. The repacked copies are 3.7 and
+   6.5 GiB. Compression falls in the warm-up decode and while the
+   vision model loads (6.6 to 6.9 GiB for Q4_K_M). The proportional
+   split is kept beside it in the table. Still system-wide counters;
+   still an inference.
+3. Before each invocation the system reported 66 to 77% of memory as
+   free and 2.7 to 3.2 GiB of free pages before the Q4_K_M control
+   cells. The paper now says so: the pressure, if that is what it is,
+   arises while the process starts.
+4. The M4 is not a clean counter-example: its four cells below 5% keep,
+   taken in another machine state, have first calls of 341 to 647 ms.
+   Stated next to the M4 argument.
+5. "The step between 5 and 12 tokens" on Metal was not a step: 69 ms
+   and 162 ms are both about 13.6 ms per token. Removed. What stands is
+   the flat range from 12 to 75 tokens. Amendment 12 measures the range
+   in between.
+6. The Q8_0 to Q4_K_M ratio of the fitted fixed cost mixed sessions
+   (2.2); the same-session value is 2.4.
+7. Smaller points: "four sessions on one day" is "within 24 hours" (the
+   fourth ended at 01:53); x86 and Metal intervals do not overlap, so
+   the order of the middle three is "partly resolved"; the warm CPU
+   intercept is 60 ms, "nearly absent", not "absent"; the within-cell
+   variation is given for the sweeps it belongs to.
+
+### Results of E9, Amendment 12 and Amendment 13 (written 2026-11-16 03:54)
+
+All three ran unattended after the session above, on AC power, with
+nothing else running during the two timing runs. Analysis file:
+`results/20261116-034855_followup_analysis.json`.
+
+**E9, TextVQA without OCR tokens** (01:53 to 03:06, 1,000 of 1,000
+scored at each keep ratio). Unpruned accuracy 44.13% (58.08% with OCR
+tokens).
+
+| keep | accuracy | change | 95% interval | by image |
+|---|---|---|---|---|
+| 0.25 | 43.07% | -1.06 | [-2.64, +0.46] | [-2.60, +0.48] |
+| 0.10 | 41.13% | -3.00 | [-4.86, -1.20] | [-4.84, -1.18] |
+| 0.05 | 35.43% | -8.70 | [-10.97, -6.45] | [-11.00, -6.46] |
+
+The expectation (a larger loss at keep 0.05 than the 5.60 points with
+OCR tokens) is met in the point values; the two intervals overlap, and
+no test of the difference was planned. At keep 0.25 and 0.1 the losses
+are the same with and without OCR tokens.
+
+**Amendment 12, Metal at small batches** (idle from 03:07, C1 03:17 to
+03:23, C2 03:23 to 03:35; every cell exit 0). The three anchors of C1
+(N = 12, 75, 161) and the two of C2 (keep 0.05, 0.25) agree with the
+fourth session within 0.5%, so the shorter pause between tests did not
+change the times.
+
+| prediction | result |
+|---|---|
+| PD1: step of at least 30 ms from 8 to 9 tokens (C1) and from K = 8 to K = 9 (C2) | met: 55 ms (105 to 160 ms) and 54 ms (243 to 297 ms) |
+| PD2: 150 to 200 ms for 9 to 120 tokens (C1); K = 17, 29, 86, 115 within 40 ms (C2) | met: 160 to 192 ms; 301 to 328 ms |
+| PD3: a step of more than 80 ms between 120 and 144 tokens (C1) | met: 128 ms, between 128 and 129 tokens |
+
+C1 in full (N: ms): 4: 61, 6: 78, 8: 105, 9: 160, 10: 161, 12: 162,
+16: 164, 24: 161, 32: 163, 48: 168, 64: 172, 75: 176, 96: 181,
+112: 189, 120: 192, 128: 194, 129: 322, 136: 323, 144: 327, 161: 334,
+176: 342, 208: 354, 240: 357, 256: 365, 257: 516, 272: 521, 320: 543,
+384: 546, 385: 762, 448: 791, 512: 793, 513: 1,050.
+C2 prefill (K: ms): 8: 243, 9: 297, 17: 301, 29: 301, 86: 316,
+115: 328, 127: 333, 130: 457, 144: 463, 173: 478, 259: 661.
+
+Reading: on this backend prefill time is a staircase in the batch
+size. Up to 8 tokens it is proportional (matrix-vector kernels), then a
+step, then blocks of 128 tokens inside which the time rises by 30 to
+43 ms, with steps of 128, 152, 216 and 257 ms at 129, 257, 385 and 513
+tokens. The pipeline shows the same steps in the image batch (125 ms
+between K = 127 and K = 130). This replaces the "floor" description and
+explains why a line fits Metal only roughly and why keep 0.1 and keep
+0.05 cost the same. What in the backend produces blocks of 128 tokens
+was not identified (a search of `ggml-metal-ops.cpp` for the constant
+gave no clear candidate in the time available).
+
+**Amendment 13, context size** (idle from 03:35, cells 03:40 to 03:48;
+every cell exit 0).
+
+| round | context | KV cache | first call | excess | footprint | decompressed in first call (fit) | prefill, keep 0.05 |
+|---|---|---|---|---|---|---|---|
+| 1 | 4,096 | 2,048 MiB | 696 ± 50 ms | 625 ms | 6.4 GiB | 2.75 GiB | 1,190 ms |
+| 1 | 2,048 | 1,024 MiB | 219 ± 217 ms | 155 ms | 5.4 GiB | 1.01 GiB | 723 ms |
+| 1 | 1,024 | 512 MiB | 106 ± 20 ms | 45 ms | 4.9 GiB | 0.13 GiB | 588 ms |
+| 2 | 4,096 | 2,048 MiB | 712 ± 14 ms | 641 ms | 6.4 GiB | 3.12 GiB | 1,208 ms |
+| 2 | 2,048 | 1,024 MiB | 115 ± 38 ms | 47 ms | 5.4 GiB | 0.15 GiB | 682 ms |
+| 2 | 1,024 | 512 MiB | 108 ± 23 ms | 46 ms | 4.9 GiB | 0.14 GiB | 583 ms |
+
+| prediction | result |
+|---|---|
+| PM1: first call at `-c 1024` at least 150 ms shorter than at the default, both rounds | met: 590 and 605 ms shorter |
+| PM2: less decompression during the first call at `-c 1024`, both rounds | met: 0.13 and 0.14 GiB against 2.75 and 3.12 GiB |
+| PM3: order default > 2048 > 1024, both rounds | met: 696 > 219 > 106 and 712 > 115 > 108 ms |
+
+At `-c 2048` the first round has single runs between 78 and 590 ms and
+the second between 89 and 180 ms: near the limit of what fits.
+
+Reading: with the weights, repacking, kernels and build unchanged, a
+smaller key-value cache removes the slow first call. Together with the
+repacking test this is a second intervention with the same outcome, and
+both reduce the memory the process needs. The fixed cost in the M5 CPU
+row (8.5% of unpruned prefill) is the cost of starting a process that
+does not fit into the free memory of this laptop at the default context
+of 4,096 tokens. It is not a property of the CPU, and a user who sets a
+smaller context would not pay it. The paper's sweeps all used the
+default context, on every configuration; the rows are not changed. What
+stays an inference: that the pages compressed and decompressed are the
+process's own (the counters are system-wide).
+
+Not done: the same test on the M4 (no access now), `-c` values between
+1,024 and 2,048, and the warm server at a smaller context.
+
+### Corrections from the fifth claims audit (written 2026-11-16 04:08)
+
+Report: `paper/reports/01e_claims_audit_round5.md`. No blocker; every
+number in the new text reproduced from raw per-run values and raw
+logs, and the predictions PD1 to PD3 and PM1 to PM3 were evaluated as
+defined. Wording corrected in the paper, the README and here:
+
+1. Too strong, in the entry above and in the paper as first written:
+   "the cost of starting a process that does not fit into the free
+   memory of this laptop". What the two interventions show is that the
+   slow first call depends on how much memory the process allocates at
+   start-up: it is gone when the process needs 1.5 GiB less (context of
+   1,024 tokens; one cell, keep 0.05) or 3.7 GiB less (no repacking).
+   Free memory was never varied, and before the runs the system
+   reported 66 to 77% of memory as free. That the process "does not
+   fit", and that the compressed pages are its own, are inferences.
+2. Amendment 13 said the test changes the memory "and nothing else".
+   At `-c 1024` llama.cpp also lowers its batch limit from 2,048 to
+   1,024 tokens (a 46-token prompt does not reach it) and the compute
+   buffer is 195 instead of 201 MiB. The key-value cache is cleared
+   twice before the timed window: when allocated and again after the
+   warm-up decode, so about 2 GiB are written shortly before the first
+   call.
+3. PM3 held in round 2 by 7 ms (115 against 108 ms), less than the
+   spread of the runs. At `-c 2048` the cost is neither gone nor
+   confined to the first call (prefill 723 and 682 ms with standard
+   deviations of 239 and 169 ms). At `-c 1024` an excess of 45 to
+   46 ms remains.
+4. PD3 was written for llama-bench only, and PD2's pipeline part is the
+   band of 40 ms for K = 17 to 115. The paper said "all three held in
+   llama-bench and in the pipeline"; it now says which parts apply
+   where. In the pipeline only the steps at 8/9 and 127/130 were
+   bracketed. One llama-bench run; nothing above 513 tokens at fine
+   steps.
+5. The least-squares decompression estimates (3.3 to 3.5 GiB) are 88 to
+   95% of the 3.7 GiB copy, and every interval excludes 3.7: "somewhat
+   less than", not "about as much as". The intervals cover resampling
+   of runs only, not the alignment of the samples with the log.
+6. E9: the loss at keep 0.05 without OCR tokens is larger "in the point
+   values". A paired comparison on the same samples, not planned, is
+   now in the analysis file
+   (`textvqa.noocr_minus_ocr_change_unplanned`): -3.10 points
+   [-5.65, -0.57] at keep 0.05, +0.15 [-1.94, +2.22] at keep 0.1,
+   -0.03 [-1.99, +1.94] at keep 0.25.
+
+Analysis file after these additions:
+`results/20261116-040703_followup_analysis.json`.
+
+### Amendment 14: the encoder timed alone on Metal (design written 2026-11-16 04:24, before any run)
+
+Reason: the third referee report (`paper/reports/05c_hostile_review_round3.md`,
+blocker 1). Prefill is defined as TTFT minus the encoder time logged for
+the same run. In `llama-mtmd-cli` and `llama-server` the 5-token text
+chunk before the image is decoded just before the encoder starts. On
+Metal and CUDA that decode call returns before its work is finished
+(the Metal logs show it returning after about 1 ms), and the encoder's
+logged time then includes whatever is left of it. If so, the logged
+encoder time is too long and prefill too short on the two GPU
+configurations, by a constant per run. The CPU builds decode
+synchronously and are not affected. TTFT is not affected on any backend.
+The referee's evidence: Metal pipeline prefill is 93 to 94 ms below the
+sum of the three single-call llama-bench times at every K, and within
+25 ms of the sum that leaves the 5-token chunk out; llama-bench needs
+69 ms for a synchronized 5-token decode on Metal. This would also
+explain why prediction PC2 failed.
+
+Run: `scripts/bench_encoder_alone.py` (new) calls the same mtmd entry
+point (`mtmd_encode_chunk`, then reads the output, which forces the
+backend to finish) through ctypes with no language-model decode queued.
+One process per keep ratio, one discarded and five timed encodes.
+Metal build at the six sweep ratios and the eleven ratios of Amendment
+12; standard CPU build at the six sweep ratios as a control. After 5
+minutes of idling, AC power, nothing started by us running. Tags
+`p15_encoder_alone_m5metal` and `p15_encoder_alone_m5cpu`.
+
+Predictions, written before the run:
+
+- PE1, Metal: at every one of the six sweep ratios the encoder alone
+  takes at least 40 ms less than the encoder time logged in the
+  fourth-session sweep (logged: 118 to 149 ms). The referee's reading
+  predicts about 69 ms less.
+- PE2, CPU control: at every ratio the encoder alone is within 10% of
+  the encoder time logged in the fourth-session CPU sweep (936 to
+  998 ms).
+
+What follows from the outcome, decided now. If PE1 holds, the Metal
+rows of the paper are recomputed with prefill = TTFT minus the encoder
+time measured alone at the same keep ratio, the original values are
+shown beside them, and the P100 rows are reported as bounds (its true
+prefill lies between the reported prefill and TTFT). If PE1 fails, the
+paper keeps its values and reports the test. Either way the result is
+reported. The fitted slopes, the llama-bench cells (the staircase) and
+all TTFT numbers are not touched.
+
+Note added before the formal run (04:25): to check that the new script
+works, one worker was run at keep 0.25 on the Metal build with two timed
+encodes. It printed 66.4 and 67.3 ms. The predictions above were written
+before that check; the formal run below is the one that counts.
+
+### Result of Amendment 14 and response to the third referee report (written 2026-11-16 04:43)
+
+Report: `paper/reports/05c_hostile_review_round3.md`. Verdict: major
+revision, narrow; 6 of 10; more than 1,000 recomputed values without a
+mismatch; three blockers.
+
+**Blocker 1, the encoder timer on GPU backends: confirmed by
+measurement.** Formal run 04:30:50 to 04:31:53 on AC power, after 5
+minutes of idling; every worker exit 0.
+
+| keep | Metal, alone | Metal, logged (fourth session) | difference | CPU, alone | CPU, logged | ratio |
+|---|---|---|---|---|---|---|
+| 1.00 | 68.6 ms | 125 ms | 56 ms | 958 ms | 996 ms | 0.96 |
+| 0.75 | 66.8 ms | 149 ms | 82 ms | 956 ms | 998 ms | 0.96 |
+| 0.50 | 65.7 ms | 121 ms | 55 ms | 986 ms | 964 ms | 1.02 |
+| 0.25 | 65.1 ms | 118 ms | 53 ms | 956 ms | 943 ms | 1.01 |
+| 0.10 | 64.6 ms | 118 ms | 54 ms | 961 ms | 936 ms | 1.03 |
+| 0.05 | 64.5 ms | 136 ms | 71 ms | 970 ms | 955 ms | 1.02 |
+
+- PE1 (Metal: alone at least 40 ms below logged at every sweep ratio):
+  met, 53 to 82 ms.
+- PE2 (CPU control: within 10%): met, 0.96 to 1.03.
+
+So on Metal the encoder time logged in the pipeline contains 53 ms or
+more of the 5-token text chunk decoded just before it, and "prefill =
+TTFT minus logged encoder time" was too short by that much. As decided
+before the run, the Metal rows are recomputed with the encoder time
+measured alone at the same keep ratio (`cold_latency.*_encalone`,
+`warm_latency.*_encalone` in the analysis file), and the values with
+the logged time are kept beside them:
+
+| Metal, fourth session | encoder alone | encoder as logged |
+|---|---|---|
+| fresh-process prefill fit | 241 + 1.77 N, share 18.1% [12.1, 24.2] | 182 + 1.76 N, 14.3% [7.9, 20.6] |
+| unpruned prefill | 1,332 ms | 1,276 ms |
+| prefill speedup at keep 0.05 | 3.6x | 4.2x |
+| encoder share of TTFT, keep 1.0 and 0.05 | 4.9% and 14.7% | 8.9% and 31.1% |
+| warm server fit | 251 + 1.81 N, 18.3% | 186 + 1.81 N, 14.2% |
+| warm prefill speedup at keep 0.05 | 3.7x | 4.3x |
+| Metal below CPU on prefill (of 5 ratios) | 4 | 3 |
+
+Not changed by this: TTFT on every backend (so the prediction count on
+TTFT stays 3 of 5), the CPU rows, the llama-bench cells and the steps
+of the staircase (the fine fresh-process cells shift by a constant:
+296, 351, 354, 386 and 512 ms at K = 8, 9, 29, 127 and 130). The
+failure of prediction PC2 is mostly explained: with the corrected warm
+prefill the three single-call times add up to 1.06 times the warm
+prefill at K = 29 and at K = 58 (1.28 as first computed).
+
+The P100 cannot be measured again. Its rows keep the logged encoder
+time and are reported as bounds: true prefill lies between the reported
+prefill and TTFT, so the fixed share lies between 38.8% and 46.8%, the
+prefill speedup at keep 0.05 between 2.0x and 2.3x, and the encoder
+shares of TTFT (12.4% and 25.0%) are upper bounds. Assumption of the
+Metal correction: the encoder takes as long inside the pipeline as
+alone.
+
+**Blocker 2, memory state.** "Nothing else running" in the entries
+above means: no other workload was started by us. The laptop was not
+empty. From `results/20261115-230159_p11_session.json`, before the 55
+invocations: 2.0 to 9.0 GiB of free pages, about 3.1 GiB wired, 6.5 to
+8.7 GiB of other applications' memory held compressed (occupying 0.4 to
+2.0 GiB), 2.0 to 3.4 GiB in swap; `memory_pressure` reported 66 to 77%
+free. The slow first call of the M5 CPU is a result for this laptop in
+this state. Shown by intervention: lowering what the process allocates
+(no repacking, or a smaller context) removes it; the slow call is
+present at a footprint of 6.4 GiB and absent at 4.9 GiB. Not shown: how
+it depends on the memory available, which was never varied. The paper
+and the README now say this.
+
+**Blocker 3, wording.** The affine statement is restricted to the three
+CPUs (the two GPUs fall in steps); "in fresh processes" added where the
+38.8% is quoted; the heading of finding 2 now says that TTFT improves
+less than prefill; the heading of finding 4 is scoped to fresh
+processes on the M5 CPU; the abstract says the configurations differ in
+the fixed share, not "most in the fixed cost"; "in our own log, which a
+reader cannot verify" is attached to "predictions written in advance"
+in the findings.
+
+Smaller points taken: PM3 marginal in round 2 (already stated); the
+staircase predictions were close to guaranteed, the run is called a
+finer re-measurement; x86 load average 5.5 to 7.2 stated; 10 s pauses
+in the context test stated; the bitwise check on x86 is not archived,
+stated; POPE protocols differ, stated; Appendix D has numbered
+subsections; the phrase about an earlier public version is reworded in
+the paper; two repository commit hashes and an old working-directory
+name are masked in the anonymized supplement.
+
+Not done: counting near-ties as ties in the "of 5" counts; measuring
+the encoder alone on the P100; the context-size test in the warm
+server.
+
+### Amendment 14b: the first encode of a fresh process (design written 2026-11-16 10:22, before any run)
+
+Reason: the fourth referee report (`paper/reports/05d_hostile_review_round4.md`,
+blocker 2; verdict: accept with minor revision, 7 of 10, 85 items
+recomputed without a mismatch against the raw data). The encoder time
+"measured alone" in Amendment 14 is the mean of the 2nd to 6th encode of
+a process; the first encode was discarded and not saved. A fresh
+`llama-mtmd-cli` process performs exactly one encode, its first. So a
+warm encoder time was subtracted from fresh-process cells. The referee
+sees no sign of a first-encode penalty in the logs (the logged encoder
+time is not longer in fresh processes than in the warm server) but it
+was not measured.
+
+Run: `scripts/bench_encoder_alone.py` now records the first encode of
+each process separately (`first_encode_ms`) and can start several fresh
+processes per keep ratio (`--processes`). Five fresh processes per
+ratio, each with its first encode and five further encodes. Metal build
+at the same fifteen ratios as before, standard CPU build at the six
+sweep ratios. After 5 minutes of idling, AC power, no workload started
+by us. Tags `p16_encoder_alone_m5metal` and `p16_encoder_alone_m5cpu`.
+The user is awake and may be using the laptop; the load average is
+recorded.
+
+Decided now, before the run:
+
+- Fresh-process Metal cells (the sweeps of the first and fourth
+  sessions and the fine cells of Amendment 12) will use the mean first
+  encode of the five fresh processes at the same keep ratio. Warm-server
+  Metal cells will use the mean of the later encodes of this run. This
+  holds whatever the first encode turns out to be.
+- No prediction is made about the size of the first-encode time. The
+  later encodes should agree with Amendment 14 (64.5 to 68.6 ms on
+  Metal) within 5 ms; if they do not, the two runs are reported side by
+  side and the reason looked for.
+
+### Result of Amendment 14b and response to the fourth referee report (written 2026-11-16 10:40)
+
+Report: `paper/reports/05d_hostile_review_round4.md`. Verdict: accept
+with minor revision, 7 of 10; 85 items recomputed, no mismatch against
+the raw data; the analysis file and all table files regenerate exactly;
+four blockers, all wording.
+
+**Amendment 14b, the first encode of a fresh process.** Run 10:27:55 to
+10:33:33 on AC power after 5 minutes of idling; load average 1.3 to 1.4
+(daytime, the user's applications open); every worker exit 0. Five
+fresh processes per keep ratio.
+
+| keep | Metal, first encode | Metal, later encodes | later encodes in Amendment 14 | logged (fourth session) | CPU, first | CPU, later |
+|---|---|---|---|---|---|---|
+| 1.00 | 81.8 ms | 69.2 ms | 68.6 ms | 125 ms | 1,072 ms | 1,014 ms |
+| 0.75 | 78.4 ms | 67.4 ms | 66.8 ms | 149 ms | 1,105 ms | 1,046 ms |
+| 0.50 | 77.9 ms | 66.5 ms | 65.7 ms | 121 ms | 1,087 ms | 1,061 ms |
+| 0.25 | 77.5 ms | 66.0 ms | 65.1 ms | 118 ms | 1,089 ms | 1,069 ms |
+| 0.10 | 76.6 ms | 65.7 ms | 64.6 ms | 118 ms | 1,097 ms | 1,047 ms |
+| 0.05 | 77.8 ms | 65.6 ms | 64.5 ms | 136 ms | 1,079 ms | 1,049 ms |
+
+- On Metal the first encode of a fresh process takes 11 to 13 ms more
+  than later encodes. The later encodes agree with Amendment 14 within
+  1.7 ms at all fifteen ratios.
+- The logged encoder time in fresh processes is still 40 to 70 ms above
+  the first encode alone (median 43 ms), so the timer problem stands.
+- On the CPU build this daytime run is slower than the night runs
+  throughout (later encodes 6 to 12% above Amendment 14; first encode
+  1.08 to 1.17 times the time logged in the fourth-session sweep). It
+  is not used; the CPU control of Amendment 14, taken the same night as
+  the sweep, stands (0.96 to 1.03).
+
+As decided before the run, fresh-process Metal cells now use the first
+encode and warm-server cells the later encodes of this run:
+
+| Metal, fourth session | first-encode correction | Amendment 14 (later encodes) | encoder as logged |
+|---|---|---|---|
+| fresh-process prefill fit | 229 + 1.77 N, share 17.4% [11.3, 23.4] | 241 + 1.77 N, 18.1% [12.1, 24.2] | 182 + 1.76 N, 14.3% [7.9, 20.6] |
+| unpruned prefill | 1,318 ms | 1,332 ms | 1,276 ms |
+| prefill speedup at keep 0.05 | 3.7x | 3.6x | 4.2x |
+| encoder share of TTFT, keep 1.0 and 0.05 | 5.8% and 17.8% | 4.9% and 14.7% | 8.9% and 31.1% |
+| warm server fit | 250 + 1.81 N, 18.2% | 251 + 1.81 N, 18.3% | 186 + 1.81 N, 14.2% |
+| Metal below CPU on prefill (of 5) | 4 | 4 | 3 |
+
+First-session Metal sweep with the first-encode correction: 228 +
+1.86 N, 16.5%. Fine cells of Amendment 12 (prefill): 285, 339, 341,
+374 and 500 ms at K = 8, 9, 29, 127 and 130; the steps are unchanged
+(54 and 126 ms). After the correction the three single-call llama-bench
+times add up to 1.06 times the warm prefill; about 22 ms remain
+unexplained. Analysis file:
+`results/20261116-103431_followup_analysis.json`.
+
+**The four blockers of the report, and what changed.**
+
+1. A sentence in Section 4.1 said the M5 CPU interval overlaps the
+   Metal interval. After the encoder correction it does not (8.5
+   [6.4, 10.6] against 17.4 [11.3, 23.4]). The text now says so, and
+   says why no order is claimed on that basis: the intervals leave out
+   the spread between sessions, the misfit of a line on Metal and the
+   uncertainty of the correction. What repeats in every M5 sweep is
+   that the GPU's share is above the CPU's.
+2. The assumption behind the Metal correction (the encoder takes as
+   long in the pipeline as alone), the fact that it comes from later
+   sessions, and its remaining error (about 22 ms) are now in Section
+   3.4, and the first-encode measurement above replaces the argument.
+3. Now stated in the paper: all sweeps except the fourth M5 session ran
+   their cells in fixed order from keep 1.0 down (drift is aliased with
+   token count there); the four P100 cells below 5% keep come from a
+   second session a day later; the "of 5" counts compare point values
+   and two of the TTFT gaps (1.2 and 2.3 points) are inside the spread
+   between sessions; a two-encode trial had printed 66 and 67 ms before
+   the formal run of Amendment 14.
+4. The abstract's last sentence quoted a TTFT count for a claim about
+   prefill. It now gives the prefill fractions on the M5 (79-85%
+   against 90-92% at keep 0.25 and below), the failure at keep 0.75,
+   and the reasons no general CPU-versus-GPU statement follows. The
+   correction note in `PLAN.md` is updated to match.
+
+Also taken: P100 values written as ranges (38.8 to 46.8%, 2.0x to
+2.3x) instead of "at least"; bound labels on the P100 in Figures 1 and
+2 and two appendix places; the Metal intercept is mostly the two text
+chunks (69 and 162 ms as separate calls); the conclusion says "not a
+line" for the P100; the main text no longer quotes an interval for the
+memory-counter fit; the x86 first call (307 to 318 ms) is named; the
+abstract and the findings list no longer repeat each other; the session
+driver scripts are in the supplement (`scripts/sessions/`).
+
+Not done: counting near-ties as ties; including the manuscript source
+in the supplement (the generator of all numbers and its provenance
+table are included); removing the time-zone signal from result files
+(it would mean editing recorded values).
+
+### Response to the fifth referee report (written 2026-11-16 11:26)
+
+Report: `paper/reports/05e_hostile_review_round5.md`. Verdict: accept
+with minor revision, 7 of 10. 80 items recomputed from the raw files,
+76 match; no table cell is wrong; the analysis file and all table files
+regenerate exactly. Three blockers. No new measurement was taken for
+this response; the analysis file is
+`results/20261116-111911_followup_analysis.json` (the previous one
+plus the derived fields listed below; every earlier field is unchanged).
+
+**Blocker 1: two figures and one sentence were stale.** After Amendment
+14b the tables were regenerated but the two figures were not: Figure 1
+still printed 18.1% for Metal (tables: 17.4%) and the Metal bars of
+Figure 2 still used the later-encode time. Both are redrawn, and
+`paper/build_packages.py` now redraws them on every build from the
+analysis file named in the generated numbers, so they cannot lag
+again. The sentence that the cells repeated in the staircase run agree
+with the fourth session "within 1%" was true for the three
+`llama-bench` lengths and for the keep 0.25 cell (TTFT 581 against
+582 ms) but not for the keep 0.05 cell (419 against 437 ms, 4.2%
+lower). It had been checked on prefill with the logged encoder time
+only. Corrected.
+
+**Blocker 2: the outcome of H2 was reported as "could not be tested".**
+That is true only of the M4 cells below keep 0.05. For the P100 cells a
+prediction was committed before the data (commit `5336c35`,
+2026-07-18 23:10: "a cleaner break-even than CPU's noise-dominated
+pattern"; data files 2026-07-19 07:08 to 07:11, committed in
+`febb4ea`). It was not met: TTFT (prompt eval time) is 576, 575, 575
+and 573 ms at 29, 17, 12 and 9 visual tokens and 427 ms at 6, with no
+rise of more than 1 ms at any step from keep 0.1 down to 0.01. The
+paper now says so, and says that this is the one prediction with a
+version-control record older than its data. In the main range TTFT at
+keep 0.05 is below TTFT at keep 0.1 in every sweep except the
+fourth-session Metal sweep (437 against 427 ms), which is the noisy
+cell described next.
+
+**Blocker 3: heading of the third finding.** "The CPU's fixed cost is
+paid once per process" holds for Q4_K_M weights at the default context;
+with Q2_K the CPU has a fixed part of 1,190 ms in a warm process. The
+heading now states that scope.
+
+**Slow runs in the fourth-session Metal sweep (reviewer's point 2).**
+Per-run values (logged encoder ms / TTFT ms):
+
+| keep | run 1 | run 2 | run 3 | run 4 | run 5 |
+|---|---|---|---|---|---|
+| 1.00 | 125 / 1,396 | 123 / 1,407 | 129 / 1,408 | 123 / 1,397 | 123 / 1,394 |
+| 0.75 | 170 / 1,105 | 162 / 1,098 | 119 / 1,054 | 174 / 1,112 | 119 / 1,050 |
+| 0.50 | 119 / 796 | 119 / 797 | 120 / 797 | 119 / 797 | 128 / 805 |
+| 0.25 | 119 / 583 | 118 / 583 | 118 / 582 | 117 / 582 | 118 / 581 |
+| 0.10 | 117 / 426 | 118 / 427 | 118 / 426 | 118 / 426 | 120 / 429 |
+| 0.05 | 118 / 418 | 163 / 463 | 163 / 468 | 117 / 419 | 118 / 419 |
+
+Three runs at keep 0.75 and two at keep 0.05 carry about 50 ms extra
+(53 and 47 ms on TTFT), all of it inside the logged encoder window.
+With the logged encoder time the extra cancels out of prefill; with a
+constant encoder time it stays in prefill. That is why the corrected
+keep 0.05 cell (359 ms) is above the keep 0.1 cell (350 ms). With the
+keep 0.05 cell as re-measured in the staircase run (341 ms) the prefill
+speedup is 3.9x instead of 3.7x. The paper keeps the sweep cells as
+measured and states this in the appendix.
+
+**Other points taken.**
+- Sensitivity and bounds of the Metal share: 18.1% with the later-encode
+  time of Amendment 14, 17.4% with the first encode; without any
+  correction between 14.3% (logged) and 21.8% (TTFT fit). The
+  first-encode run had no valid CPU control (daytime; said before, now
+  said next to the number it affects).
+- Abstract: the prediction also failed at keep 0.5 on TTFT; the
+  staircase is one run up to 513 tokens; the context test is one cell.
+- Conditions: the fourth session started 10 minutes after about three
+  hours of POPE runs on the Metal build (20:04:53 to 23:01:49; session
+  script 23:01:59, first cell 23:11:59). The staircase run started 10
+  minutes after the 73-minute no-OCR TextVQA run (01:53:34 to 03:06:33;
+  idle from 03:07:01, first cell 03:17:01). Both now in the paper.
+- Near-ties: across its four sweeps the CPU build's TTFT fraction varies
+  by 4.0 points at keep 0.25 and 2.1 at keep 0.1; the two Metal sweeps
+  differ by 0.4 and 0.7. The gaps between the builds are 1.2 and 2.3.
+  The earlier sentence ("within the spread of either build") was wrong
+  for Metal and marginal for the CPU at keep 0.1; reworded.
+- Intervals for the warm-server and `llama-bench` intercepts are in
+  the appendix. In `llama-bench` the Q4_K_M intercepts on both
+  backends (CPU -201 to 46 ms, Metal -20 to 132 ms) and the Q8_0
+  intercept (-324 to 55 ms) include zero.
+- Upstream status in the anonymous text (closed as stale, one fix
+  withdrawn, a third party's fix merged); the x86 log shows AMX
+  repacking, which we did not vary; the linear-algebra library is not
+  used by Q4_K_M weights, so it is a nominal difference between the
+  five main rows; "far above the spread" softened; the P100 extension
+  ran twelve hours after the main sweep, not a day; ranges with a
+  negative lower end are written with "to"; the per-ratio tables now
+  follow their heading; the harness edit between accuracy runs and the
+  unpinned dataset revisions are mentioned in the appendix.
+
+New derived fields in the analysis (no new data):
+`cold_latency.m5_metal_Q4_K_M_p11_encalone_a14`,
+`m5_metal_p11_slow_runs_exploratory`,
+`metal_small_batches_exploratory.fresh_process.ttft_anchors_vs_amendment_11`,
+`h1_m5_cpu_vs_metal.spread_across_sweeps__ttft` and `__prefill`.
+
+Not done: a table of "row, session, encoder time used" in place of the
+prose of Sections 3.4 and 3.6; moving the legend of Figure 1; an
+independent implementation of the memory-counter fit.
+
+### Response to the sixth referee report (written 2026-11-16 12:15)
+
+Report: `paper/reports/05f_hostile_review_round6.md`. Verdict: accept
+with minor revision, 7 of 10. 79 rows covering more than 1,000 values
+recomputed from the raw files with the referee's own code; no numeric
+mismatch. Four blockers, each a sentence that said more than the data
+allow. No new measurement was taken; the analysis file is
+`results/20261116-121503_followup_analysis.json` (derived fields
+added, every earlier field unchanged).
+
+**Blocker 1: the check on the Metal encoder correction.** Section 3.4
+said that after the correction "about 22 ms, under two points of fixed
+share, remain unexplained". That number is for the warm server. The
+same sum for fresh processes, which the headline Metal row uses, had
+not been computed:
+
+| cell | sum of three single calls (5, K, 12 tokens) | corrected prefill | difference | TTFT minus the sum |
+|---|---|---|---|---|
+| warm server, K = 29 | 393 ms | 371 ms | 22 ms | |
+| warm server, K = 58 | 403 ms | 379 ms | 23 ms | |
+| fresh process, K = 58 (fourth session) | 403 ms | 350 ms | 52 ms | 24 ms |
+| fresh process, K = 29 (re-measured cell) | 393 ms | 341 ms | 52 ms | 26 ms |
+| fresh process, K = 29 (fourth session, noisy cell) | 393 ms | 359 ms | 34 ms | 44 ms |
+
+52 ms is about 4 points of fixed share, not under two. And the
+comparison is not a test of the correction at all: if the sum were the
+true prefill of a fresh process, the encoder would have had 24 to 26 ms
+inside the pipeline, a third of the 77 to 82 ms it takes alone. What
+the comparison shows is that three synchronized single calls cost more
+than the same three calls inside the pipeline. The paper now says that
+the assumption behind the correction could not be tested and that the
+error of the corrected 17.4% is not pinned down better than by the two
+fits that need no encoder measurement: 14.3% (logged time) and 21.8%
+(fit to TTFT). Both are in the abstract, in Section 3.4 and under
+Table 2.
+
+**Blocker 2: definition of the fixed cost.** The abstract and Section
+3.5 called it "the part of prefill time that does not depend on the
+token count". On the P100 prefill at 23 prompt tokens (282 ms) is below
+the fitted intercept (388 ms), and on Metal the curve is a staircase,
+as later sections say themselves. The definition is now the one Section
+4.1 already used: the intercept of the six-point fit, the part of
+unpruned prefill that proportional scaling does not account for; a cost
+paid at every token count only where prefill is a line. The discussion
+no longer says that prefill "fell in steps" on both GPUs: steps were
+measured on Metal; the P100 shows a plateau and one drop of unknown
+cause.
+
+**Blocker 3: M4 fractions above 100%.** Section 4.1 put them down to a
+noisy keep 1.0 cell "and not to a gain beyond linear". With each of the
+four available keep 1.0 cells the prefill fraction stays above 100%:
+104.4, 106.2, 109.9 and 111.4% at keep 0.75, and 103.2, 103.7, 105.0
+and 105.5% at keep 0.5. The image batch costs 7.34 ms per token at 288
+tokens and 7.79 at 576. The attribution is withdrawn: slightly
+faster-than-linear growth at the top of the range, or heating in the
+longest cells of a fixed-order sweep, cannot be excluded, and either
+would pull the fitted intercept (-25 ms) down.
+
+**Blocker 4: near-ties.** The main text said both small TTFT gaps (1.2
+and 2.3 points) are "inside the spread between sessions"; the appendix
+correctly said that the CPU build's fraction varies by 4.0 and 2.1
+points. The main text now gives those numbers.
+
+**Other points taken.**
+- Raw-log evidence that calls return early on both GPU backends (asked
+  for the CUDA half): over the 30 runs of each sweep the 5-token text
+  call before the encoder returns after 0.4 to 0.5 ms on Metal and 5.9
+  to 6.6 ms on the P100; at keep 1.0 the timer around the image batch
+  reports 3 ms on Metal and 120 ms on the P100 (prefill 1,276 and
+  998 ms).
+- At the P100's drop between 9 and 6 visual tokens the same image-batch
+  timer falls from 30-31 ms to 4 ms. We did not look for a kernel
+  threshold in the CUDA backend.
+- The refuted memory expectation of the July plan (peak memory shrinks
+  with the kept tokens) is now listed with the other expectations.
+- "Not repeated in the randomized session" for the quantization sweeps;
+  the ceilings for longer text prompts are marked as arithmetic; the
+  simplified answer normalization is mentioned next to the unpruned
+  TextVQA accuracy; in milliseconds the CPU residuals of the fits are
+  larger than the GPU ones, which is now said.
+- Supplement: `paper_tables/README.md` says how to regenerate the
+  numbers and where the script writes.
+- Page limit: to make room, two related-work sentences moved to the
+  appendix, two POPE sentences about the published F1 were merged, and
+  several sentences were shortened. Nothing that states a caveat was
+  removed.
+
+Checked and left as is: the title of the Shao et al. survey in the
+reference list is the one on its arXiv page and its TMLR listing (both
+opened during the citation check).
+
+Not done: a table "row, session, encoder time, cell order" in place of
+the prose of Sections 3.4 and 3.6; the session-to-session range as a
+column of Table 2 (it is in the text); a search of the CUDA source for
+a small-batch threshold.
+
+### Response to the seventh referee report (written 2026-11-16 13:00)
+
+Report: `paper/reports/05g_hostile_review_round7.md`. Verdict: accept
+with minor revision, 7 of 10. 72 spot-check rows covering several
+hundred values, no numeric mismatch; analysis and table files
+regenerate exactly; every prediction in the log is reported with its
+true outcome. Two blockers, both wording. No new measurement and no
+change to the analysis file (`results/20261116-121503_followup_analysis.json`).
+
+**Blocker 1: the two GPU ranges were called "bounds".** What is true
+per cell: on a GPU backend the true prefill lies between TTFT minus the
+logged encoder time and TTFT. That does not bound the intercept of a
+six-point fit. The two fitted shares bracket the true share only if the
+encoder time and the excess of the logged time are the same at every
+keep ratio, which is an assumption (and the slow Metal runs show the
+excess is not constant from run to run). Each of the two fits also has
+its own interval, and only one of the four had been reported:
+
+| | fit with logged encoder time | fit to TTFT |
+|---|---|---|
+| P100 | 38.8% [31.9, 45.7] | 46.8% [40.8, 52.7] |
+| Metal | 14.3% [7.9, 20.6] | 21.8% [16.0, 27.6] |
+
+The paper now says "two fits that bracket it" with the assumption
+attached (Section 3.4, caption of Table 2, Appendix D.14), gives all
+four intervals, and says in the abstract that each P100 end has a fit
+interval of about 6 to 7 points. The referee's own check, letting the
+excess differ freely between cells, gives 31.1 to 56.8% for the P100
+and 10.8 to 26.3% for Metal; we did not add those numbers.
+
+**Blocker 2: "whatever memory pressure there is arises while the
+process starts, not before"** (Appendix D.8). The same session record
+shows 2.7 to 3.2 GiB of free pages before the control cells, for a
+process with a footprint of about 6.5 GiB, and 6.5 to 8.7 GiB of other
+applications' memory already compressed. The sentence is replaced: the
+system did not report pressure before a run, but the state of the
+machine before the run is part of what is measured.
+
+**Other points taken.**
+- "Above the spread of the runs inside a cell" was true of all five
+  configurations and did not separate GPUs from CPUs; removed.
+- "Exploratory" is now defined as "no prediction was written down
+  before the run", and the two tables with predictions no longer carry
+  the label.
+- Section 4.4 names the run sets behind the compressor totals (the
+  fourth-session sweep; the test cells without repacking).
+- "Once the model is loaded, a user waits for TTFT", with a pointer to
+  the whole-invocation times.
+- "This staircase" for the P100 became "this pattern"; the Metal kernel
+  change "coincides with" the step (no intervention was made).
+- Caption of the BLAS-threshold table: the starred cells are the
+  second-session battery runs, not the fourth-session ones.
+- Heading of the third finding: "nearly all of" the CPU's fixed cost is
+  paid once per process (warm intercept 60 ms, interval 20 to 99).
+- Appendix A now says that the criterion set for the kept-index check
+  (exact match in every cell) was not met and was replaced after the
+  result was known.
+- The unpruned cell of the 1000-sample TextVQA run was interrupted
+  (sleep 15:58 to 16:38; stopped at 16:43 for a timing run) and resumed
+  from its per-sample file; now stated. Not rerun.
+- The key-value cache is explained at first use; "about 1 ms" became
+  the measured 0.4 to 0.5 ms.
+- Own check, not from the report: "the GPU's share is above the CPU's
+  in every M5 sweep" holds for Q4_K_M only (Q8_0 and Q2_K sweeps are at
+  about 20%); the sentence now says so.
+
+Not done: a table "row, session, cell order, encoder time"; a source
+check of the CUDA backend for a small-batch threshold; moving the
+legend of Figure 1.
+
+### Response to the eighth referee report (written 2026-11-16 13:34)
+
+Report: `paper/reports/05h_hostile_review_round8.md`. Verdict: accept
+with minor revision, 7 of 10. 72 spot-check rows, 71 match. One
+blocker. No new measurement; analysis file
+`results/20261116-133049_followup_analysis.json` (one field corrected,
+derived fields added, everything else unchanged).
+
+**The blocker: "the 5-token text call returns after 0.4-0.5 ms on
+Metal".** Wrong, and introduced by the previous response, which
+replaced "about 1 ms" by a number taken from the script. The script
+measured from the previous timestamped log line to the line that
+announces the encoder. On CPU builds and on CUDA that previous line is
+the last tokenizer line, as Appendix D.6 defines the first call. On
+Metal the backend prints four kernel-compile lines inside the call, so
+the script measured from the last of those. From the last tokenizer
+line (`add_text`) the call returns after 1.04 to 1.40 ms over the 30
+runs of the fourth-session Metal sweep; the P100 value (5.9 to 6.6 ms)
+is unchanged. The analysis now measures from the tokenizer line for
+this evidence (`gpu_early_return_evidence`, with the old quantity kept
+beside it); no other number used the Metal value. The inference is
+unaffected (about 1 ms against 69 ms for a synchronized 5-token call).
+
+**Other points taken.**
+- The two-fit range in the abstract now carries its condition ("which
+  bracket it if the encoder time is the same at every keep ratio").
+  Appendix D.14 gives the range without the assumption, evaluated at all
+  64 combinations of the two ends per cell: 31.1 to 56.8% for the P100
+  (speedup at keep 0.05 between 1.7x and 2.6x) and 10.8 to 26.3% for
+  Metal. The response to the seventh report had left these out; they
+  are in now. On the P100 the logged encoder time is 141 to 148 ms in
+  all six cells, so the assumption is mild there.
+- P100 values in Section 4.1 and in the per-ratio table are labelled as
+  computed with the logged encoder time (fractions and speedups upper
+  bounds; 44 to 68% on TTFT).
+- The warm P100 intercept (170 ms) is called an intercept, not a "fixed
+  cost paid on warm requests"; the Metal llama-bench share of 5.1% is
+  marked as not distinguishable from zero where it is used.
+- x86: the intercept "sits mostly in the two text chunks"; whether it
+  is a start-up cost or slow small batches cannot be told without a
+  warm run, which does not exist.
+- Slow runs of the Metal sweep: the two cells were invocations 9 and 10
+  of the session (23:36 and 23:39), the first two on the Metal build
+  after eight CPU invocations. Without the five slow runs the fit is
+  222 + 1.77 N, share 16.8% [10.7, 23.0], speedup 3.87x, and the
+  fraction at keep 0.75 is 107.6% on prefill and 102.3% on TTFT; the
+  prediction counts do not change. Stated in D.14; tables keep all runs.
+- Four statements narrowed to their data: compressor counters "close to
+  zero" without repacking (Q4_K_M cells; Q8_0 shows 0.37 GiB
+  decompressed); POPE false positives 65, 69, 41, 31 at keep 1.0, 0.25,
+  0.1, 0.05, so "false negatives, not false positives" holds from keep
+  0.1 down and the text now gives the counts; Q8_0 "almost no loss at
+  keep 0.05" (53.00 to 52.90%); M4 fractions above 100% at keep 0.75
+  and 0.5 only.
+- The label "exploratory" is gone from the main text. Reviewers 7 and 8
+  asked for opposite definitions; the paper now says that every
+  follow-up run on the M5 was designed after earlier data and states,
+  run by run, whether a prediction was written first (the BLAS runs had
+  a written expectation of a step at 32 tokens, Amendments 7 and 8).
+- Section 3.1 says the exact-match criterion of the kept-index check
+  was not met; the staircase finding carries "one run, up to 513
+  tokens"; the discussion gives the 30 to 43 ms rise inside a block;
+  "graph split" and "AMX buffer type" are explained; D.10 cites the
+  same-night agreement of the two builds (7,324 against 7,369 ms).
+- Page limit: one related-work sentence that repeated Section 3.1 was
+  removed and seven sentences were shortened.
+
+Not done: renaming "fixed cost" to "fit intercept" throughout (the
+definition now says what it is and is not); a table "row, session,
+cell order, encoder time"; the legend of Figure 1; cleaning the July
+analysis files and figures that carry withdrawn labels (each has a
+correction note in the README).
+
+### Response to the ninth referee report (written 2026-11-16 14:16)
+
+Report: `paper/reports/05i_hostile_review_round9.md`. Verdict: accept
+with minor revision, 7 of 10. 48 groups of numbers recomputed, no
+mismatch. Three blockers, all wording. No new measurement; analysis
+file `results/20261116-141118_followup_analysis.json` (one derived
+section added, nothing else changed).
+
+1. **P100 "at most" for speedups and fractions.** Per cell the P100
+   prefill with the logged encoder time is a lower bound and the encoder
+   share an upper bound; those statements stand. Speedups and realized
+   fractions computed from it are upper bounds only if the excess of
+   the logged time is the same in every cell; without that the speedup
+   at keep 0.05 lies between 1.7x and 2.6x. Section 4.2 said "at most
+   2.3x" without the condition. Every such "at most" is now either
+   removed ("2.3x with the logged time, 2.0x on TTFT") or carries the
+   condition (Section 3.4, captions of the per-ratio and warm tables).
+   The abstract no longer speaks of a bracket: it gives the two fits
+   (38.8% and 46.8%, 2.0x or 2.3x) and says the P100's encoder timer is
+   unreliable.
+2. **"Q4_K_M and Q8_0 never reach the BLAS backend", "every run log
+   reports a single graph split".** False for the sweep with repacking
+   disabled on the standard build (322 splits in all its logs), which
+   the paper itself uses to show that Q4_K_M batches then do reach
+   BLAS. Both sentences now say "with repacking enabled (the default)".
+3. **Source of the memory expectation.** The paper said "the project
+   plan had expected memory to shrink". The July log (entry of
+   2026-07-18 and the audit of 2026-07-20) says the prediction could not
+   be found in the plan's text or in any tracked version. The paper now
+   says the expectation is recorded in the July log and that its source
+   in the plan could not be traced.
+
+**Other points taken.**
+- Amendment 8 had two expectations for the build without BLAS. The
+  first (no step at 32 tokens) was met and reported. The second (about
+  31 ms per token at every length, about 18 s at 593 tokens) was not
+  met (38 ms per token, 22.5 s) and had not been reported in the paper;
+  it is now, together with the unusable first attempt of Amendment 7 and
+  the hand-typed heading times.
+- Runs without a written prediction are listed in the appendix (the
+  four-thread cells, the first llama-bench runs with Q8_0 and Q2_K, the
+  cross-backend embedding comparison, the memory-counter phase
+  analysis, and the second encoder-alone run, which had a decision
+  rule); Section 3.6 no longer says that a prediction is discussed for
+  every run.
+- The first-session Metal sweep has the same kind of slow run as the
+  fourth: 9 of 30 runs with a logged encoder time of 141 to 183 ms, more
+  than 10 ms above the minimum of their cell (117 to 130 ms), in all
+  six cells.
+- Reference for the P100's early return: one generated token takes
+  about 23 ms there, so five tokens cannot be decoded in the 5.9 to
+  6.6 ms the call takes to return.
+- Narrowed: "almost all" added POPE errors are false negatives (finding
+  list); the first-call cost "falls from about 625 to about 45 ms" at
+  1,024 tokens of context instead of "disappears"; repacking pays above
+  about 70 tokens in fresh processes; the 5- and 12-token Metal cells do
+  not by themselves show the kernel switch; on the CPU build the
+  5-token single call costs more per token than the longer ones; "the
+  BLAS backend receives no part of the graph" instead of "the
+  linear-algebra library is not used"; the TTFT intercept on the two
+  CPUs is "of the size of" the encoder time (on the M4 the encoder time
+  is the larger).
+- Own sweep of the appendix for universal statements: "all Metal values
+  use the encoder measured alone" now says "unless marked as using the
+  logged time"; "without repacking every phase is near zero" is scoped
+  to the Q4_K_M cells.
+
+Not done: more bootstrap resamples for the 17-image July POPE interval
+(seed-dependent upper end, no conclusion rests on it); halving the
+abstract; the row/session/encoder-time table.
+
+### Response to the tenth referee report (written 2026-11-16 14:54)
+
+Report: `paper/reports/05j_hostile_review_round10.md`. Verdict: accept
+with minor revision, 7 of 10. More than 900 printed values recomputed;
+one wrong number and one universal statement out of scope, both in the
+same appendix paragraph and both introduced by the previous response.
+Three blockers, all wording. No new measurement and no change to the
+analysis file (`results/20261116-141118_followup_analysis.json`).
+
+1. **Abstract: "14.3-21.8% without it" for Metal** read as a bound. It
+   now says "without it, two fits give 14.3% and 21.8%", as for the
+   P100; the finding list and the conclusion say "38.8% or 46.8% (two
+   fits)". The abstract gives the P100 prefill speedup as 2.3x "with
+   its logged encoder time" and no longer lists the TTFT ratio as a
+   second prefill measure.
+2. **Appendix D.10.** (a) The Q4_K_M logs of the standard build with
+   repacking disabled report 322 graph splits, not 321; the sentence had
+   been typed by hand ("as do") instead of using the generated number.
+   (b) "Every Q4_K_M and Q8_0 fresh-process log with default settings
+   reports a single graph split" holds for the CPU builds; the Metal and
+   CUDA logs report 2. (c) That the BLAS backend receives no part of the
+   graph follows for the M4 and M5 CPU rows; the x86 and P100 builds
+   have no BLAS backend; for the Metal row it was not established.
+3. **The list of runs without a written prediction was presented as
+   complete and was not.** Added: the warm-server cells (E7), the first
+   llama-bench runs with all three formats (E8), the 1000-sample TextVQA
+   run (E5), the POPE run (E6), and the cells of the fourth session,
+   which carried no new hypothesis. The paper now says the list may not
+   be complete.
+
+**Other points taken.**
+- Section 4.4 names the pairing: Metal is below the CPU at 3 of 5
+  ratios on TTFT in the fourth session and at 1 of 5 in the
+  first-session pairing for which the prediction was written.
+- "Remove", "goes away" and "absent" became "all but remove", "all but
+  goes away" and "nearly absent" (45 ms of excess remain at a context
+  of 1,024 tokens).
+- The llama-bench threshold runs (16:43 to 16:55 on 2026-11-15) belong
+  to none of the four sessions; said so, with their conditions. The
+  P100 cells below keep 0.05 come from a fresh session with no cell
+  repeated. The M4's load average was 2.0 when its sweep started.
+- Warm cells sent requests 30 s apart; a server idle for longer was not
+  tested.
+- Cost of the selection step: not timed by itself; the logged encoder
+  window, which contains it when r < 1, is 998 against 996 ms (M5 CPU),
+  693 against 743 ms (M4) and 2,139 against 2,183 ms (x86) at keep 0.75
+  against keep 1.0.
+- "Too short by a constant" became "by that unfinished part"; the memory
+  estimate is qualified by "under the nominal alignment" with the cruder
+  split next to it; "every sweep" became "every fresh-process sweep";
+  the Metal early-return time names its sweep; "use somewhat different
+  visual tokens" became "different visual tokens for some patches (kept
+  sets not compared)".
+
+Checked, no change: the PDF's creation date is written in UTC (raw
+value `D:...-00'00'`); the "+03" a reader sees comes from the viewer's
+local time zone.
+
+Not done: the alignment sensitivity of the memory-counter fit as a
+computed table (the referee's own check: 3.47 GiB nominal, 3.0 to 3.2
+at a shift of 0.2 s, 1.4 to 1.5 at 0.5 s, with the fit best at the
+nominal alignment); halving the abstract; the row/session/encoder-time
+table.

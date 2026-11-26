@@ -21,6 +21,9 @@ import matplotlib.pyplot as plt
 
 import vtp_style as S
 
+# --outdir DIR writes DIR/fig1_speedup.pdf instead of overwriting the committed PDF
+OUT = S.out_path("fig1_speedup.pdf", __doc__)
+
 S.apply_style()
 
 fig, ax = plt.subplots(figsize=(3.4, 2.5))
@@ -46,4 +49,4 @@ ax.set_ylim(bottom=0.8)
 ax.grid(axis="y")
 ax.legend(loc="upper left")
 
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fig1_speedup.pdf"))
+fig.savefig(OUT)

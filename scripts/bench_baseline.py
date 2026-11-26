@@ -172,6 +172,27 @@ def gpu_env_info() -> dict:
     }
 
 
+def power_info() -> dict:
+    """Power source / low-power-mode at record time (macOS laptops only; None elsewhere).
+    Added 2026-11-15: a laptop on battery or in low-power mode can throttle, so the state
+    is recorded with every cell rather than assumed."""
+    if platform.system() != "Darwin":
+        return None
+    try:
+        batt = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True, timeout=10).stdout
+        lpm = subprocess.run(["pmset", "-g"], capture_output=True, text=True, timeout=10).stdout
+    except Exception:
+        return None
+    m = re.search(r"Now drawing from '([^']+)'", batt)
+    pct = re.search(r"(\d+)%", batt)
+    low = re.search(r"lowpowermode\s+(\d)", lpm)
+    return {
+        "source": m.group(1) if m else None,
+        "battery_percent": int(pct.group(1)) if pct else None,
+        "low_power_mode": (low.group(1) == "1") if low else None,
+    }
+
+
 def parse_run(log: str) -> dict:
     encode = [int(m) for m in RE_ENCODE.findall(log)]
     img_dec = [int(m) for m in RE_IMG_DECODE.findall(log)]
@@ -234,7 +255,9 @@ def main():
     ap.add_argument("--image", default=str(REPO_ROOT / "assets/coco_val2017_000000039769.jpg"))
     ap.add_argument("--prompt", default="Describe the image in detail.")
     ap.add_argument("--n-predict", type=int, default=32)
-    ap.add_argument("--threads", type=int, default=8)
+    ap.add_argument("--threads", type=int, default=8,
+                    help="passed to the binary as -t and -tb and recorded as config.threads "
+                         "(frozen protocol: 8)")
     ap.add_argument("--batch", type=int, default=2048)
     ap.add_argument("--ubatch", type=int, default=1024)
     ap.add_argument("--seed", type=int, default=42)
@@ -251,15 +274,24 @@ def main():
     ap.add_argument("--no-mem", action="store_true",
                     help="skip wrapping with /usr/bin/time -l (peak RSS/footprint tracking); "
                          "macOS-only wrapper, disable if running elsewhere")
-    ap.add_argument("--platform-tag", default="apple-m4-pro-dedicated",
+    ap.add_argument("--platform-tag", required=True,
                     help="identifies the run environment's control level, e.g. "
                          "apple-m4-pro-dedicated vs github-actions-x86-shared -- results from "
                          "different platform tags are not directly comparable as equally "
-                         "controlled and must not be conflated in analysis")
+                         "controlled and must not be conflated in analysis. Required (it used "
+                         "to default to apple-m4-pro-dedicated, which mis-stamped runs made on "
+                         "any other machine)")
     ap.add_argument("--build-desc", default="cmake -DCMAKE_BUILD_TYPE=Release -DGGML_METAL=OFF (CPU + Accelerate/BLAS)",
                     help="free-text build description recorded in provenance; override for "
                          "non-macOS builds (e.g. Linux has no Metal/Accelerate)")
     args = ap.parse_args()
+    # config.threads in the result JSON is args.threads. --extra-arg is appended after this
+    # script's own -t/-tb and llama.cpp takes the last occurrence, so a thread flag passed
+    # that way would run with one count and record another (seen in the 2026-11-15
+    # reproducibility test: ran with -t 4, JSON said 8).
+    if any(a in ("-t", "--threads", "-tb", "--threads-batch") for a in args.extra_arg):
+        ap.error("set the thread count with --threads, not through --extra-arg "
+                 "(the result JSON records --threads as config.threads)")
     # /usr/bin/time -l is a BSD/macOS-only flag (GNU time on Linux uses -v with a
     # different output format this script doesn't parse); auto-skip off-macOS
     # rather than relying on every caller to remember --no-mem, since getting
@@ -302,18 +334,22 @@ def main():
     total = args.warmup + args.runs
     for i in range(total):
         label = "warmup" if i < args.warmup else f"run{i - args.warmup + 1}"
-        t0 = time.monotonic()
+        t0, t0_epoch = time.monotonic(), time.time()
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
         wall_s = time.monotonic() - t0
         log = proc.stderr + "\n" + proc.stdout
         (raw_dir / f"{label}.log").write_text(
             f"# argv: {' '.join(cmd)}\n# exit: {proc.returncode}\n# wall_s: {wall_s:.3f}\n"
+            f"# start_epoch: {t0_epoch:.3f}\n"
             f"# --- stdout ---\n{proc.stdout}\n# --- stderr ---\n{proc.stderr}\n")
         if proc.returncode != 0:
             print(f"[bench] {label}: FAILED exit={proc.returncode}, see {raw_dir}/{label}.log", flush=True)
             sys.exit(1)
         parsed = parse_run(log)
         parsed["wall_s_process"] = wall_s
+        # wall-clock start of the process (seconds since the epoch), so that a run can be lined up
+        # with system-wide samplers such as `vm_stat 1`; added 2026-11-15, absent in earlier files
+        parsed["process_start_epoch"] = t0_epoch
         parsed["label"] = label
         if use_mem_wrapper:
             mem = parse_mem(proc.stderr)
@@ -347,7 +383,9 @@ def main():
     result = {
         "tag": args.tag,
         "timestamp": ts,
-        "provenance": PROVENANCE,
+        "provenance": dict(PROVENANCE, **({} if args.threads == 8 else {
+            "config_frozen_note": (f"This cell ran with -t {args.threads} -tb {args.threads}. The config_frozen text "
+                                   "describes the July 2026 runs; config.threads is the value used here.")})),
         "command": cmd,
         "prompt": args.prompt,
         "config": {
@@ -367,6 +405,7 @@ def main():
             "os": f"{platform.system()} {platform.release()} ({platform.machine()})",
             "load_avg_1_5_15_at_start": list(load_avg_start),
             "load_avg_1_5_15_at_end": list(os.getloadavg()),
+            "power": power_info(),
         },
         "files": {
             "model": {"path": args.model, "sha256": model_sha},

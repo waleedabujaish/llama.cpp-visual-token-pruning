@@ -3,7 +3,7 @@
 Python FasterVLM prototype.
 
 The C++ scoring/top-K/gather happens entirely inside the ggml graph (see
-analysis/g2-hook-design-fixed-graph.md) and llama.cpp's own tensor-dump
+analysis/pruning-implementation.md) and llama.cpp's own tensor-dump
 debug path (MTMD_DEBUG_GRAPH / mtmd-debug -p encode) truncates any tensor
 over 6 elements per dimension (common/debug.cpp's hardcoded n=3), so it
 cannot recover the full 576-element cls_scores vector or a >6-element kept

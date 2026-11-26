@@ -1,0 +1,23 @@
+# PyTorch reference computation only (defect and fix verification, HF-side baselines).
+# Install on top of requirements.txt:
+#   .venv/bin/pip install -r requirements-reference.txt
+#
+# Needed by scripts/phase1/: hf_reference.py, repro_cls_bug.py, repro_layer_bug.py,
+# gate2_kept_index_parity.py, gate2_epsilon_optimal.py, prune_viz.py, llava16_check.py
+# (torch, safetensors) and validate_stock.py, textvqa_sim.py (also transformers).
+# The measurement harness, the analysis scripts and the figures do not need this file.
+#
+# Versions are the ones NOTES.md records for the July 2026 reference runs
+# ("venv: torch 2.13.0 (MPS), transformers 5.14.1, ... safetensors 0.8.0").
+#
+# Newer and older versions seen to give the same numbers (reproducibility test, 2026-11-15):
+# repro_cls_bug.py and repro_layer_bug.py printed 0.998184 / 0.504672 / 0.948752 / 0.9999967
+# with torch 2.15.0 + safetensors 0.8.0 (Python 3.12.15; transformers 5.23.0 installed) and
+# with torch 2.8.0 + safetensors 0.7.0 (Python 3.9.6; transformers 4.57.6 installed).
+# Those two scripts and hf_reference.py do not import transformers.
+#
+# huggingface_hub (for snapshot_download in the README) comes in as a dependency of
+# `datasets` from requirements.txt; NOTES.md did not record its version (2.4.0 on 2026-11-15).
+torch==2.13.0
+transformers==5.14.1
+safetensors==0.8.0

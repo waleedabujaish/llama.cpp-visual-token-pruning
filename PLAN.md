@@ -1,5 +1,46 @@
 # Visual Token Pruning on CPU — Project Plan
 
+> **Correction and status, 2026-11-15.** This plan is kept as it was
+> written in July 2026, and parts of it are now known to be wrong.
+> Read `README.md` and the 2026-11-15 sections of `NOTES.md` first.
+>
+> - **Timer labels.** Everything this file calls `TTFT_llm` ("LLM
+>   prefill") is llama.cpp's prompt-eval time, which in `llama-mtmd-cli`
+>   also covers the vision encoder; it is time to first token.
+>   `TTFT_vlm` here counts the encoder twice. The measured values are
+>   unchanged; corrected quantities are in `README.md`.
+> - **H1 is not "confirmed" as stated below.** With prefill computed
+>   correctly, the M4 and x86 CPUs are near-linear in token count and the
+>   P100 has a fixed cost of about 39% of unpruned prefill, so the M4-vs-P100
+>   contrast is real. A same-machine comparison added in November
+>   (Apple M5 CPU against its Metal GPU) gives a mixed picture: the
+>   prediction "the GPU realizes less than the CPU at every keep ratio"
+>   failed at keep 0.75, while at keep 0.25 and below the GPU did
+>   realize less (79-85% of the proportional prefill saving against
+>   90-92%). The CPU build itself has a fixed share of about 20% with
+>   other weight formats. So "CPU realizes more than GPU" does not hold
+>   as a general statement; see `README.md` for the numbers.
+> - **"Pre-registered" is not verifiable.** The predictions were written
+>   in a private plan that was never committed; this file was first
+>   committed on 2026-07-20, after the July runs. Only the GPU half of
+>   H2 was recorded in git before its data.
+> - **H2.** The four M4 cells below keep 0.05 ran in a different machine
+>   state (model load time two to three times higher), so the "turnaround"
+>   described below is not evidence about pruning. On the P100 the
+>   prediction of a clean break-even was not met: time to first token
+>   (prompt eval time) is 573-576 ms for 29 down to 9 visual tokens and
+>   427 ms at 6, with no turnaround down to keep 0.01. H2 is not
+>   supported by any usable cell.
+> - **H3** was tested in November; see `README.md`.
+> - **The "two remote controls" example** under Limitations is not a
+>   hallucination: the test image contains two remote controls. At keep
+>   0.05 the model omits the two cats.
+> - **Gate 2**: 39 of 2,450 kept slots (1.6%) differ; the "78 ... 3.2%"
+>   below counts both sides of each disagreement.
+> - **POPE**: the 300 questions contain 174 unique (image, question)
+>   pairs on 17 images. A larger run on all 500 images was added in
+>   November.
+
 **One-line pitch:** this project adds attention-based visual token
 pruning (`--visual-keep`) to llama.cpp's multimodal inference path
 (`tools/mtmd`) and measures what it actually does to prefill latency,
@@ -164,7 +205,8 @@ the [CLS] row's scores off of directly. The implementation instead adds
 a small, separate scoring computation that reuses the query/key values
 already computed for that layer's main attention (no extra projection
 work), at a cost of roughly 0.6 MFLOP for LLaVA-1.5's 577-position
-encoder. Design: `analysis/g2-hook-design-fixed-graph.md`.
+encoder. Implementation: `patches/visual-token-pruning.patch`, described in
+`analysis/pruning-implementation.md`.
 
 **Interface.** `--visual-keep <0.0-1.0>` and
 `--visual-prune-method cls`, implemented on a llama.cpp fork
@@ -204,8 +246,11 @@ file used, not just from documentation — so no CLS row exists to score.
 Qwen2.5-VL and other no-CLS-token encoders are explicitly out of scope
 for this method as designed; supporting them would need a different
 saliency signal (e.g. norm- or attention-mean-based), which this project
-does not implement or evaluate. Source:
-`analysis/g2-hook-design-fixed-graph.md` §7.
+does not implement or evaluate. Evidence: GGUF header scans,
+`results/20261115-121844_gguf_tensor_scan_llava15_mmproj.json` (has
+`v.class_embd`) and
+`results/20261115-121848_gguf_tensor_scan_glm_edge_v_2b_mmproj.json` (has
+none).
 
 ---
 

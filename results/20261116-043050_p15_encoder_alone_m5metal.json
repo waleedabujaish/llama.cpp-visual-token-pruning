@@ -1,0 +1,339 @@
+{
+ "tag": "p15_encoder_alone_m5metal",
+ "timestamp": "20261116-043050",
+ "kind": "vision encoder + projector alone (mtmd_encode_chunk + output read, ctypes), no LLM decode queued",
+ "command": "scripts/bench_encoder_alone.py --lib-dir ../llama.cpp/build-prune-metal/bin --ratios 1.0,0.75,0.5,0.25,0.1,0.05,0.45,0.3,0.225,0.22,0.2,0.15,0.03,0.016,0.014 --tag p15_encoder_alone_m5metal --platform-tag apple-m5-air-metal --build-desc cmake -DCMAKE_BUILD_TYPE=Release -DGGML_METAL=ON (Metal, -ngl 99), fork 82f2ccb5c, Apple M5 MacBook Air",
+ "config": {
+  "ratios": [
+   1.0,
+   0.75,
+   0.5,
+   0.25,
+   0.1,
+   0.05,
+   0.45,
+   0.3,
+   0.225,
+   0.22,
+   0.2,
+   0.15,
+   0.03,
+   0.016,
+   0.014
+  ],
+  "runs": 5,
+  "threads": 8,
+  "n_gpu_layers": -1,
+  "visual_prune_method": "cls",
+  "discarded_encodes_per_process": 1
+ },
+ "platform_tag": "apple-m5-air-metal",
+ "environment": {
+  "llama_cpp_build": {
+   "bin_path": "/Users/user2/Desktop/visual_pruning/llama.cpp/build-prune-metal/bin/llama-mtmd-cli",
+   "bin_version_string": "version: 10059 (82f2ccb5c)",
+   "bin_commit_short": "82f2ccb5c",
+   "bin_commit": "82f2ccb5cc4c12f610726c71a6f941c64e11daac",
+   "repo_head_commit": "82f2ccb5cc4c12f610726c71a6f941c64e11daac",
+   "repo_head_branch": "visual-token-pruning",
+   "repo_head_matches_binary": true,
+   "source_of_truth": "bin_commit, parsed from the binary's own --version output. repo_head_commit is the llama.cpp checkout's HEAD at record time and may legitimately differ if the tree moved on after this binary was built; it is recorded so any mismatch is visible, not hidden.",
+   "bin_accepts_visual_keep": true,
+   "bin_accepts_visual_keep_note": "True/False: `<bin> --help` lists / does not list --visual-keep; null: --help could not be run. A binary built by applying patches/ with `git apply` reports the upstream base commit in --version (no commit is created), so bin_commit alone cannot tell it from plain upstream; this field can."
+  },
+  "build": "cmake -DCMAKE_BUILD_TYPE=Release -DGGML_METAL=ON (Metal, -ngl 99), fork 82f2ccb5c, Apple M5 MacBook Air",
+  "cpu": "Apple M5",
+  "n_cores": "10",
+  "p_cores": "4",
+  "e_cores": "6",
+  "mem_bytes": "17179869184",
+  "os": "Darwin 25.6.0 (arm64)",
+  "load_avg_1_5_15_at_start": [
+   1.1357421875,
+   1.65673828125,
+   1.64453125
+  ],
+  "load_avg_1_5_15_at_end": [
+   0.96337890625,
+   1.59130859375,
+   1.62109375
+  ],
+  "power": {
+   "source": "AC Power",
+   "battery_percent": 100,
+   "low_power_mode": false
+  }
+ },
+ "files": {
+  "model": {
+   "path": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-Q4_K_M.gguf",
+   "sha256": "2687b20ac8b7a23f6c70296d5b1e7f908fef2ce4769ecdebd1bb9503528a75bf"
+  },
+  "mmproj": {
+   "path": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf",
+   "sha256": "50da4e5b0a011615f77686f9b02613571e65d23083c225e107c08c3b1775d9b1"
+  },
+  "image": {
+   "path": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/assets/coco_val2017_000000039769.jpg",
+   "sha256": "dea9e7ef97386345f7cff32f9055da4982da5471c48d575146c796ab4563b04e"
+  }
+ },
+ "rows": [
+  {
+   "keep": 1.0,
+   "K": 576,
+   "encode_ms": [
+    68.91433382406831,
+    69.19158296659589,
+    68.12333269044757,
+    68.14129138365388,
+    68.76804120838642
+   ],
+   "embedding_sum": -4544.52490234375,
+   "first_value": -0.026378612965345383,
+   "n_runs": 5,
+   "encode_ms_mean": 68.62771641463041,
+   "encode_ms_std": 0.4771787735068659,
+   "process_start_epoch": 1794792650.381454
+  },
+  {
+   "keep": 0.75,
+   "K": 432,
+   "encode_ms": [
+    67.0973751693964,
+    66.52450002729893,
+    66.69658282771707,
+    66.69158395379782,
+    66.76879106089473
+   ],
+   "embedding_sum": -1697.01318359375,
+   "first_value": -0.026378612965345383,
+   "n_runs": 5,
+   "encode_ms_mean": 66.75576660782099,
+   "encode_ms_std": 0.21093388175605324,
+   "process_start_epoch": 1794792651.6035578
+  },
+  {
+   "keep": 0.5,
+   "K": 288,
+   "encode_ms": [
+    65.62633393332362,
+    65.73487492278218,
+    65.64887473359704,
+    65.8142501488328,
+    65.6142090447247
+   ],
+   "embedding_sum": 93.15106201171875,
+   "first_value": 0.021080277860164642,
+   "n_runs": 5,
+   "encode_ms_mean": 65.68770855665207,
+   "encode_ms_std": 0.08502136364010662,
+   "process_start_epoch": 1794792652.434525
+  },
+  {
+   "keep": 0.25,
+   "K": 144,
+   "encode_ms": [
+    65.42450003325939,
+    65.00045768916607,
+    65.1246253401041,
+    65.04562543705106,
+    65.05879200994968
+   ],
+   "embedding_sum": 1739.348388671875,
+   "first_value": 0.021080277860164642,
+   "n_runs": 5,
+   "encode_ms_mean": 65.13080010190606,
+   "encode_ms_std": 0.17009321764807725,
+   "process_start_epoch": 1794792653.2241101
+  },
+  {
+   "keep": 0.1,
+   "K": 58,
+   "encode_ms": [
+    64.69191703945398,
+    64.69612522050738,
+    64.561250153929,
+    64.5740837790072,
+    64.57062484696507
+   ],
+   "embedding_sum": 2334.1357421875,
+   "first_value": 1.3746659755706787,
+   "n_runs": 5,
+   "encode_ms_mean": 64.61880020797253,
+   "encode_ms_std": 0.06884341246159038,
+   "process_start_epoch": 1794792654.0075252
+  },
+  {
+   "keep": 0.05,
+   "K": 29,
+   "encode_ms": [
+    64.30154200643301,
+    64.46866691112518,
+    64.46104077622294,
+    64.64041722938418,
+    64.4851247780025
+   ],
+   "embedding_sum": 2496.69482421875,
+   "first_value": 12.872344970703125,
+   "n_runs": 5,
+   "encode_ms_mean": 64.47135834023356,
+   "encode_ms_std": 0.12012671013653396,
+   "process_start_epoch": 1794792654.7868218
+  },
+  {
+   "keep": 0.45,
+   "K": 259,
+   "encode_ms": [
+    65.6018340960145,
+    65.6690001487732,
+    65.68924989551306,
+    65.6139999628067,
+    65.50241634249687
+   ],
+   "embedding_sum": 371.34027099609375,
+   "first_value": 0.021080277860164642,
+   "n_runs": 5,
+   "encode_ms_mean": 65.61530008912086,
+   "encode_ms_std": 0.07293496044893308,
+   "process_start_epoch": 1794792655.565259
+  },
+  {
+   "keep": 0.3,
+   "K": 173,
+   "encode_ms": [
+    64.8837499320507,
+    64.8731249384582,
+    64.92633325979114,
+    65.04670809954405,
+    65.03266701474786
+   ],
+   "embedding_sum": 1528.729736328125,
+   "first_value": 0.021080277860164642,
+   "n_runs": 5,
+   "encode_ms_mean": 64.95251664891839,
+   "encode_ms_std": 0.08217905058210839,
+   "process_start_epoch": 1794792656.354777
+  },
+  {
+   "keep": 0.225,
+   "K": 130,
+   "encode_ms": [
+    65.12129213660955,
+    65.04341680556536,
+    64.99108299612999,
+    65.11791609227657,
+    65.20695891231298
+   ],
+   "embedding_sum": 1922.26806640625,
+   "first_value": 1.3746659755706787,
+   "n_runs": 5,
+   "encode_ms_mean": 65.09613338857889,
+   "encode_ms_std": 0.08246873433622971,
+   "process_start_epoch": 1794792657.1387498
+  },
+  {
+   "keep": 0.22,
+   "K": 127,
+   "encode_ms": [
+    64.89483313634992,
+    64.80558309704065,
+    64.62187506258488,
+    64.73008310422301,
+    64.68824995681643
+   ],
+   "embedding_sum": 1899.7412109375,
+   "first_value": 1.3746659755706787,
+   "n_runs": 5,
+   "encode_ms_mean": 64.74812487140298,
+   "encode_ms_std": 0.10568146441488692,
+   "process_start_epoch": 1794792657.927664
+  },
+  {
+   "keep": 0.2,
+   "K": 115,
+   "encode_ms": [
+    64.75912500172853,
+    64.6665832027793,
+    64.8410408757627,
+    64.67645894736052,
+    64.7282088175416
+   ],
+   "embedding_sum": 1934.692138671875,
+   "first_value": 1.3746659755706787,
+   "n_runs": 5,
+   "encode_ms_mean": 64.73428336903453,
+   "encode_ms_std": 0.07067203900143348,
+   "process_start_epoch": 1794792658.712266
+  },
+  {
+   "keep": 0.15,
+   "K": 86,
+   "encode_ms": [
+    64.76370897144079,
+    65.71800028905272,
+    65.0139581412077,
+    64.89612488076091,
+    64.89058397710323
+   ],
+   "embedding_sum": 2130.921875,
+   "first_value": 1.3746659755706787,
+   "n_runs": 5,
+   "encode_ms_mean": 65.05647525191307,
+   "encode_ms_std": 0.38025232774882395,
+   "process_start_epoch": 1794792659.4966478
+  },
+  {
+   "keep": 0.03,
+   "K": 17,
+   "encode_ms": [
+    64.49458422139287,
+    64.37504198402166,
+    64.56795800477266,
+    64.51483303681016,
+    64.52941708266735
+   ],
+   "embedding_sum": 2623.61376953125,
+   "first_value": 12.872344970703125,
+   "n_runs": 5,
+   "encode_ms_mean": 64.49636686593294,
+   "encode_ms_std": 0.07294092172054056,
+   "process_start_epoch": 1794792660.284304
+  },
+  {
+   "keep": 0.016,
+   "K": 9,
+   "encode_ms": [
+    64.79966640472412,
+    64.68758312985301,
+    64.66620787978172,
+    64.58020908758044,
+    64.64495789259672
+   ],
+   "embedding_sum": 2622.87890625,
+   "first_value": 12.872344970703125,
+   "n_runs": 5,
+   "encode_ms_mean": 64.6757248789072,
+   "encode_ms_std": 0.08009770135447164,
+   "process_start_epoch": 1794792661.0677152
+  },
+  {
+   "keep": 0.014,
+   "K": 8,
+   "encode_ms": [
+    64.44041710346937,
+    64.62591607123613,
+    64.5019169896841,
+    64.51279204338789,
+    64.42058319225907
+   ],
+   "embedding_sum": 2649.3193359375,
+   "first_value": 12.884867668151855,
+   "n_runs": 5,
+   "encode_ms_mean": 64.50032508000731,
+   "encode_ms_std": 0.08043443097441663,
+   "process_start_epoch": 1794792661.8883321
+  }
+ ],
+ "raw_logs_dir": "results/raw/20261116-043050_p15_encoder_alone_m5metal"
+}

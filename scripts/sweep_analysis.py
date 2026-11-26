@@ -37,6 +37,9 @@ def load_cells(tag_prefix):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag-prefix", default="p2_sweep")
+    ap.add_argument("--out", type=Path, default=None,
+                    help="write the analysis JSON here (default: results/<tag-prefix>_analysis.json, "
+                         "which overwrites the committed file of that prefix)")
     args = ap.parse_args()
 
     cells = load_cells(args.tag_prefix)
@@ -105,21 +108,44 @@ def main():
 
     pruned_original = [row for row in table if 0.0 < row["keep"] < 1.0 and row["K_image_tokens"] >= 29]
     pruned_extended = [row for row in table if row["keep"] < 1.0]
-    fit_original = fit_range(pruned_original, "original range (keep 0.75-0.05, K 29-432)")
-    fit_result = fit_range(pruned_extended, "extended range (keep 0.75-0.01, K 6-432)")
+
+    # Range labels are derived from the cells actually present. They used to be fixed text
+    # ("keep 0.75-0.01, K 6-432"), which was wrong for a sweep without the sub-0.05 cells
+    # (x86: K 29-432). For the M4 and P100 sweeps the derived text equals the old fixed text.
+    def keep_range(rows):
+        keeps = [row["keep"] for row in rows]
+        return f"{max(keeps):g}-{min(keeps):g}"
+
+    def k_bounds(rows):
+        ks = [row["K_image_tokens"] for row in rows]
+        return min(ks), max(ks)
+
+    ko_min, ko_max = k_bounds(pruned_original)
+    ke_min, ke_max = k_bounds(pruned_extended)
+    fit_original = fit_range(pruned_original,
+                             f"original range (keep {keep_range(pruned_original)}, K {ko_min}-{ko_max})")
+    fit_result = fit_range(pruned_extended,
+                           f"extended range (keep {keep_range(pruned_extended)}, K {ke_min}-{ke_max})")
     fit_result["comparison_original_range_fit"] = fit_original
     A, B = fit_result["A_intercept_ms"], fit_result["B_slope_ms_per_token"]
     fit_at_576 = fit_result["fitted_encode_ms_at_K576"]
     scoring_selection_overhead_ms = fit_result["scoring_selection_overhead_ms"]
     fit_result["measured_encode_ms_at_keep1"] = float(keep1_encode_measured)
-    fit_result["model"] = "encode_ms = A + B*K, extended fit over ALL pruned cells (keep<1.0, K=6..432)"
-    fit_result["note_extended"] = (
-        f"Extended fit R²={fit_result['r_squared']:.4f} (max|resid|="
-        f"{fit_result['residual_max_abs_ms']:.1f}ms) vs the original range's R²="
-        f"{fit_original['r_squared']:.4f} (max|resid|={fit_original['residual_max_abs_ms']:.1f}ms) - "
-        "the linear model that fit K=29..432 excellently does not extrapolate to K<29; "
-        "report both, don't silently replace the good fit with the degraded one."
-    )
+    fit_result["model"] = ("encode_ms = A + B*K, extended fit over ALL pruned cells "
+                           f"(keep<1.0, K={ke_min}..{ke_max})")
+    if len(pruned_extended) > len(pruned_original):
+        fit_result["note_extended"] = (
+            f"Extended fit R²={fit_result['r_squared']:.4f} (max|resid|="
+            f"{fit_result['residual_max_abs_ms']:.1f}ms) vs the original range's R²="
+            f"{fit_original['r_squared']:.4f} (max|resid|={fit_original['residual_max_abs_ms']:.1f}ms) - "
+            f"the linear model that fit K={ko_min}..{ko_max} excellently does not extrapolate to K<{ko_min}; "
+            "report both, don't silently replace the good fit with the degraded one."
+        )
+    else:
+        fit_result["note_extended"] = (
+            f"This sweep has no pruned cell below K={ko_min}: the extended and the original range "
+            "are the same cells, so the two fits are identical."
+        )
     fit_result["note"] = (
         "overhead = fit(K=576) - measured(keep=1.0); these differ only by the "
         "presence of the scoring/top-K/gather ops, so the difference isolates "
@@ -158,7 +184,7 @@ def main():
     }
     # named by tag_prefix so a different platform/sweep's analysis (e.g.
     # p2_sweep_x86) never overwrites another's (e.g. the default p2_sweep, M4)
-    out_path = REPO_ROOT / "results" / f"{args.tag_prefix}_analysis.json"
+    out_path = args.out if args.out is not None else REPO_ROOT / "results" / f"{args.tag_prefix}_analysis.json"
     out_path.write_text(json.dumps(out, indent=2))
     print(f"[analysis] wrote {out_path}")
 
@@ -176,10 +202,10 @@ def main():
               f"{row['encoder_fraction_mean']*100:>8.2f}% {row['decode_tok_per_s_mean']:>10.2f} "
               f"{row['speedup_ttft_llm']:>11.3f}x {f'{fc*100:.1f}%' if fc is not None else 'n/a':>13}")
     print()
-    print(f"Original-range fit (K=29..432): A={fit_original['A_intercept_ms']:.2f}ms "
+    print(f"{f'Original-range fit (K={ko_min}..{ko_max}):':<31} A={fit_original['A_intercept_ms']:.2f}ms "
           f"B={fit_original['B_slope_ms_per_token']:.4f}ms/token R²={fit_original['r_squared']:.4f} "
           f"max|resid|={fit_original['residual_max_abs_ms']:.2f}ms")
-    print(f"Extended fit (K=6..432):        A={A:.2f}ms B={B:.4f}ms/token "
+    print(f"{f'Extended fit (K={ke_min}..{ke_max}):':<31} A={A:.2f}ms B={B:.4f}ms/token "
           f"R²={fit_result['r_squared']:.4f} max|resid|={fit_result['residual_max_abs_ms']:.2f}ms")
     print(f"Extended fit at K=576: {fit_at_576:.2f}ms; measured keep=1.0 encode_ms: "
           f"{keep1_encode_measured:.2f}ms; scoring+selection overhead: "

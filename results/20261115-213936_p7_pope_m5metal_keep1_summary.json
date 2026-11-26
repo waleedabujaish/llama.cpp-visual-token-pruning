@@ -1,0 +1,86 @@
+{
+  "tag": "p7_pope_m5metal_keep1",
+  "tag_prefix": "p7_pope_m5metal",
+  "timestamp": "20261115-213936",
+  "visual_keep": 1.0,
+  "visual_prune_method": "cls",
+  "platform_tag": "apple-m5-air-metal",
+  "mode": "server",
+  "llama_cpp": {
+    "build_provenance": {
+      "bin_path": "/Users/user2/Desktop/visual_pruning/llama.cpp/build-prune-metal/bin/llama-mtmd-cli",
+      "bin_version_string": "version: 10059 (82f2ccb5c)",
+      "bin_commit_short": "82f2ccb5c",
+      "bin_commit": "82f2ccb5cc4c12f610726c71a6f941c64e11daac",
+      "repo_head_commit": "82f2ccb5cc4c12f610726c71a6f941c64e11daac",
+      "repo_head_branch": "visual-token-pruning",
+      "repo_head_matches_binary": true,
+      "source_of_truth": "bin_commit, parsed from the binary's own --version output. repo_head_commit is the llama.cpp checkout's HEAD at record time and may legitimately differ if the tree moved on after this binary was built; it is recorded so any mismatch is visible, not hidden.",
+      "bin_accepts_visual_keep": true,
+      "bin_accepts_visual_keep_note": "True/False: `<bin> --help` lists / does not list --visual-keep; null: --help could not be run. A binary built by applying patches/ with `git apply` reports the upstream base commit in --version (no commit is created), so bin_commit alone cannot tell it from plain upstream; this field can."
+    },
+    "build": "cmake -DCMAKE_BUILD_TYPE=Release -DGGML_METAL=ON (Metal, -ngl 99), fork 82f2ccb5c, Apple M5 MacBook Air",
+    "model": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-Q4_K_M.gguf",
+    "mmproj": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf",
+    "config": "-n 16 --temp 0 --seed 42 -t 8 -tb 8 -b 2048 -ub 1024, custom vicuna_v1 jinja, 'Please answer yes or no.' suffix, extra_args=['-ngl', '99']"
+  },
+  "dataset": "pinned POPE subset, 3043 questions (manifest materialized in --data)",
+  "data_dir": "scratch/pope3043",
+  "n_samples_requested": 3043,
+  "model_sha256": "2687b20ac8b7a23f6c70296d5b1e7f908fef2ce4769ecdebd1bb9503528a75bf",
+  "mmproj_sha256": "50da4e5b0a011615f77686f9b02613571e65d23083c225e107c08c3b1775d9b1",
+  "metric": "POPE standard: accuracy/precision/recall/F1/yes-ratio on the binary yes/no classification, parsed from the first word of the response",
+  "n_scored": 3043,
+  "n_failed": 0,
+  "overall": {
+    "n": 3043,
+    "accuracy": 0.8557344725599737,
+    "precision": 0.9473257698541329,
+    "recall": 0.7576150356448477,
+    "f1": 0.8419157364061938,
+    "yes_ratio": 0.4055208675649031,
+    "tp": 1169,
+    "fp": 65,
+    "fn": 374,
+    "tn": 1435
+  },
+  "per_category": {
+    "adversarial": {
+      "n": 2000,
+      "accuracy": 0.7945,
+      "precision": 0.9587194608256108,
+      "recall": 0.7586666666666667,
+      "f1": 0.8470413100111649,
+      "yes_ratio": 0.5935,
+      "tp": 1138,
+      "fp": 49,
+      "fn": 362,
+      "tn": 451
+    },
+    "popular": {
+      "n": 543,
+      "accuracy": 0.9594843462246777,
+      "precision": 0.7560975609756098,
+      "recall": 0.7209302325581395,
+      "f1": 0.7380952380952381,
+      "yes_ratio": 0.07550644567219153,
+      "tp": 31,
+      "fp": 10,
+      "fn": 12,
+      "tn": 490
+    },
+    "random": {
+      "n": 500,
+      "accuracy": 0.988,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null,
+      "yes_ratio": 0.012,
+      "tp": 0,
+      "fp": 6,
+      "fn": 0,
+      "tn": 494
+    }
+  },
+  "preds_file": "results/raw/p7_pope_m5metal_keep1.preds.jsonl"
+}

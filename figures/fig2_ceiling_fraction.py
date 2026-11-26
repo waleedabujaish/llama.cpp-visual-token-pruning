@@ -24,6 +24,9 @@ import matplotlib.pyplot as plt
 
 import vtp_style as S
 
+# --outdir DIR writes DIR/fig2_ceiling_fraction.pdf instead of overwriting the committed PDF
+OUT = S.out_path("fig2_ceiling_fraction.pdf", __doc__)
+
 S.apply_style()
 
 KEEPS = [k for k in S.KEEP_MAIN if k != 1.0]  # keep=1.0 has no defined fraction
@@ -56,4 +59,4 @@ ax.set_ylim(0, 108)
 ax.grid(axis="y")
 ax.legend(loc="lower left")
 
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fig2_ceiling_fraction.pdf"))
+fig.savefig(OUT)

@@ -32,9 +32,11 @@ git apply path/to/patches/fix-a-cls-order.patch
 git apply path/to/patches/fix-b-layer-count.patch
 git apply path/to/patches/visual-token-pruning.patch
 
-# CPU build (M4 / x86 measurements; Accelerate is picked up automatically on macOS)
+# CPU build (M4 / x86 measurements; Accelerate is picked up automatically on macOS).
+# llama-mtmd-cli is enough for the latency cells; the TextVQA/POPE sweeps and the
+# warm-server cells also need llama-server, bench_prefill_scaling.py needs llama-bench.
 cmake -B build-prune -DCMAKE_BUILD_TYPE=Release -DGGML_METAL=OFF
-cmake --build build-prune --target llama-mtmd-cli -j
+cmake --build build-prune --target llama-mtmd-cli llama-server llama-bench -j
 
 # CUDA build (P100 measurements)
 cmake -B build-prune -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON
@@ -42,8 +44,28 @@ cmake -B build-prune -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON
 # (toolchain issue on that image; recorded in the result files' env blocks)
 ```
 
-Sanity checks after building: `llama-mtmd-cli --version` should report
-`82f2ccb5c`, and `llama-mtmd-cli --help | grep visual-keep` should be
-non-empty. The unfixed baseline binary used for the bug verification is
+Sanity checks after building: `llama-mtmd-cli --help | grep visual-keep`
+should be non-empty. Note on `--version`: llama.cpp bakes the *git commit*
+into the binary, and `git apply` does not create a commit, so a tree built
+by applying these patches reports the base commit (`e8f19cc0a`), not
+`82f2ccb5c`. The measured binaries were built from the fork branch itself
+and therefore report `82f2ccb5c` (pruning build) and `5b9058635` (fixed,
+unpruned build); the result files record that string as `bin_commit`. A
+result file made with a patch-built binary records the base commit as
+`bin_commit` and, since 2026-11-15, `bin_accepts_visual_keep: true`
+(`scripts/llama_provenance.py`), which is what tells it from plain
+upstream. To get the same self-reported version, build from the fork
+branch instead:
+
+```sh
+git clone --branch visual-token-pruning https://github.com/waleedabujaish/llama.cpp
+git -C llama.cpp rev-parse HEAD   # 82f2ccb5cc4c12f610726c71a6f941c64e11daac
+```
+
+Either way the source tree is the same: on the patched tree,
+`git fetch https://github.com/waleedabujaish/llama.cpp visual-token-pruning && git diff FETCH_HEAD`
+prints nothing (re-checked from a fresh clone on 2026-11-15; the fetch is
+needed because commit `82f2ccb5c` is not in the upstream repository).
+The unfixed baseline binary used for the bug verification is
 the same recipe with no patches applied; the fixed-but-unpruned binary
 (`build-both` in the result files) is patches 1+2 only.

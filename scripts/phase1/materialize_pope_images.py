@@ -32,6 +32,7 @@ after a successful run.
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -42,11 +43,20 @@ def main():
     ap.add_argument("--manifest", default=None,
                     help="default: assets/phase1/pope300_manifest.jsonl")
     ap.add_argument("--out", required=True, help="output dir for <image_source>.png + meta.jsonl")
+    ap.add_argument("--limit", type=int, default=0,
+                    help="materialize only the first N manifest rows (0 = all), e.g. 5 for a "
+                         "quick check that the dataset still matches the pin")
+    ap.add_argument("--revision", default=None,
+                    help="dataset revision (commit hash) passed to load_dataset; default: the "
+                         "dataset's current revision. No revision was recorded when the "
+                         "manifests were pinned; drift is caught by the per-row question check")
     args = ap.parse_args()
 
     manifest_path = Path(args.manifest) if args.manifest else (
         REPO_ROOT / "assets" / "phase1" / "pope300_manifest.jsonl")
     manifest = [json.loads(l) for l in manifest_path.read_text().splitlines() if l.strip()]
+    if args.limit:
+        manifest = manifest[: args.limit]
     by_qid = {(m["id"], m["question_id"]): m for m in manifest}
     needed_images = {m["image_source"] for m in manifest}
     print(f"[materialize] pinned manifest: {len(manifest)} questions, "
@@ -63,6 +73,9 @@ def main():
             if line.strip():
                 m = json.loads(line)
                 done_meta_qids.add((m["id"], m["question_id"]))
+    # rows of an earlier, fuller run that are outside this (possibly --limit-ed) manifest
+    # are not counted, so the completeness tests below compare like with like
+    done_meta_qids &= set(by_qid)
     if needed_images <= done_images and len(done_meta_qids) == len(manifest):
         print(f"[materialize] all {len(needed_images)} images + meta.jsonl already present "
               f"in {out}, skipping")
@@ -70,7 +83,7 @@ def main():
 
     from datasets import load_dataset
     print("[materialize] streaming lmms-lab/POPE test split, matching pinned rows ...", flush=True)
-    ds = load_dataset("lmms-lab/POPE", split="test", streaming=True)
+    ds = load_dataset("lmms-lab/POPE", split="test", streaming=True, revision=args.revision)
 
     meta_f = open(meta_path, "a")
     n_matched = 0
@@ -115,4 +128,8 @@ if __name__ == "__main__":
     # see the module docstring -- skips the interpreter-finalization sequence where
     # the HF datasets streaming client's background thread can race teardown; every
     # file is already flushed to disk by the time main() returns successfully
+    # (os._exit does not flush stdio: without these two lines the last messages are
+    # lost whenever stdout is a pipe or a file)
+    sys.stdout.flush()
+    sys.stderr.flush()
     os._exit(0)

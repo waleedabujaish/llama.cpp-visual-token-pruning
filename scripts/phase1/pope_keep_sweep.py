@@ -32,6 +32,12 @@ POPE-specific differences from the TextVQA version:
     per-category, since collapsing to one aggregate number would hide
     exactly the failure mode (adversarial-specific hallucination) POPE
     exists to surface.
+
+Server fallback, same as textvqa_keep_sweep.py: if the --server-bin file is
+missing or not executable, or the server does not answer /health within
+--server-startup-timeout-s, --mode auto falls back to CLI mode (whole sweep
+when this happens in the probe, that one ratio when it happens later);
+with --mode server a failure in the probe stops the script with an error.
 """
 
 import argparse
@@ -58,6 +64,22 @@ SYSTEM_PROMPT = ("A chat between a curious user and an artificial intelligence a
 JINJA_TEMPLATE = (Path(__file__).parent / "vicuna_v1_llava.jinja").read_text()
 
 
+_SHA_CACHE = {}
+
+
+def file_sha256(path) -> str:
+    """SHA-256 of a model file, cached per path (identifies the quantization actually run)."""
+    import hashlib
+    path = str(path)
+    if path not in _SHA_CACHE:
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        _SHA_CACHE[path] = h.hexdigest()
+    return _SHA_CACHE[path]
+
+
 def build_prompt(question: str) -> str:
     return f"\n{question}\nPlease answer yes or no."
 
@@ -76,7 +98,7 @@ def run_one_cli(args, ratio: float, image_path: Path, question: str):
         "-sys", SYSTEM_PROMPT,
         "-p", build_prompt(question),
         "-n", "16", "--temp", "0", "--seed", "42",
-        "-t", "8", "-tb", "8", "-b", "2048", "-ub", "1024",
+        "-t", str(args.threads), "-tb", str(args.threads), "-b", "2048", "-ub", "1024",
         "--jinja", "--chat-template", JINJA_TEMPLATE,
         "--visual-keep", f"{ratio}",
         "--visual-prune-method", args.visual_prune_method,
@@ -107,7 +129,7 @@ def start_server(args, ratio: float, log_path: Path):
     cmd = [
         args.server_bin,
         "-m", args.model, "--mmproj", args.mmproj,
-        "-t", "8", "-tb", "8", "-b", "2048", "-ub", "1024",
+        "-t", str(args.threads), "-tb", str(args.threads), "-b", "2048", "-ub", "1024",
         "--jinja", "--chat-template", JINJA_TEMPLATE,
         "--visual-keep", f"{ratio}",
         "--visual-prune-method", args.visual_prune_method,
@@ -116,7 +138,14 @@ def start_server(args, ratio: float, log_path: Path):
     log_f = open(log_path, "w")
     log_f.write(f"# argv: {' '.join(cmd)}\n")
     log_f.flush()
-    proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT, text=True)
+    try:
+        proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT, text=True)
+    except OSError as e:
+        # server binary missing or not executable: return "no server" so the caller can fall
+        # back to CLI mode (--mode auto) or stop (--mode server) instead of crashing here
+        log_f.write(f"# could not start the server: {e}\n")
+        log_f.close()
+        return None, None
     return proc, log_f
 
 
@@ -188,6 +217,9 @@ def main():
     ap.add_argument("--mmproj", default=str(REPO_ROOT / "models/llava-v1.5-7b-mmproj-model-f16.gguf"))
     ap.add_argument("--ratios", default="1.0,0.75,0.5,0.25,0.1,0.05")
     ap.add_argument("--visual-prune-method", default="cls")
+    ap.add_argument("--threads", type=int, default=8,
+                    help="passed to the CLI and the server as -t and -tb (default 8, the value "
+                         "every archived run used)")
     ap.add_argument("--limit", type=int, default=0, help="0 = full pinned manifest")
     ap.add_argument("--tag-prefix", default="p4_pope_keep_sweep")
     ap.add_argument("--platform-tag", required=True)
@@ -199,6 +231,10 @@ def main():
     ap.add_argument("--port", type=int, default=8812)
     ap.add_argument("--server-startup-timeout-s", type=float, default=180.0)
     args = ap.parse_args()
+    # --extra-arg is appended after this script's own -t/-tb and llama.cpp takes the last
+    # occurrence, so a thread flag passed that way would not match the summary's "config".
+    if any(a in ("-t", "--threads", "-tb", "--threads-batch") for a in args.extra_arg):
+        ap.error("set the thread count with --threads, not through --extra-arg")
 
     ratios = [float(r) for r in args.ratios.split(",")]
     data = Path(args.data)
@@ -227,12 +263,12 @@ def main():
                   f"cannot verify equivalence, forcing CLI mode", flush=True)
             use_server = False
         else:
-            log_path = raw_dir / "pope_server_equivalence_probe.log"
+            log_path = raw_dir / f"{args.tag_prefix}_server_equivalence_probe.log"
             proc, log_f = start_server(args, 1.0, log_path)
             try:
-                if not wait_for_server(args.host, args.port, args.server_startup_timeout_s):
-                    print(f"[sweep] WARNING: server did not become healthy within "
-                          f"{args.server_startup_timeout_s}s (see {log_path}); "
+                if proc is None or not wait_for_server(args.host, args.port, args.server_startup_timeout_s):
+                    print(f"[sweep] WARNING: server could not be started or did not become "
+                          f"healthy within {args.server_startup_timeout_s}s (see {log_path}); "
                           f"falling back to CLI mode", flush=True)
                     use_server = False
                 else:
@@ -260,7 +296,8 @@ def main():
                             use_server = False
             finally:
                 stop_server(proc)
-                log_f.close()
+                if log_f is not None:
+                    log_f.close()
     if args.mode == "cli":
         use_server = False
     elif args.mode == "server" and not use_server:
@@ -286,7 +323,7 @@ def main():
         if use_server:
             log_path = raw_dir / f"{tag}_server.log"
             server_proc, log_f = start_server(args, r, log_path)
-            if not wait_for_server(args.host, args.port, args.server_startup_timeout_s):
+            if server_proc is None or not wait_for_server(args.host, args.port, args.server_startup_timeout_s):
                 print(f"[sweep] {tag}: server failed to come up (see {log_path}); "
                       f"falling back to CLI for THIS ratio only", flush=True)
                 stop_server(server_proc)
@@ -361,11 +398,14 @@ def main():
             "llama_cpp": {
                 "build_provenance": build_prov, "build": args.build_desc,
                 "model": args.model, "mmproj": args.mmproj,
-                "config": "-n 16 --temp 0 --seed 42 -t 8 -tb 8 -b 2048 -ub 1024, "
+                "config": f"-n 16 --temp 0 --seed 42 -t {args.threads} -tb {args.threads} "
+                          "-b 2048 -ub 1024, "
                           "custom vicuna_v1 jinja, 'Please answer yes or no.' suffix, "
                           f"extra_args={args.extra_arg}",
             },
-            "dataset": "pinned POPE subset (assets/phase1/pope300_manifest.jsonl or as configured)",
+            "dataset": f"pinned POPE subset, {len(metas)} questions (manifest materialized in --data)",
+            "data_dir": str(data), "n_samples_requested": len(metas),
+            "model_sha256": file_sha256(args.model), "mmproj_sha256": file_sha256(args.mmproj),
             "metric": "POPE standard: accuracy/precision/recall/F1/yes-ratio on the binary "
                       "yes/no classification, parsed from the first word of the response",
             "n_scored": len(ok), "n_failed": len(fails),

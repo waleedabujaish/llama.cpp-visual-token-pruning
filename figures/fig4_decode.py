@@ -19,6 +19,9 @@ import matplotlib.pyplot as plt
 
 import vtp_style as S
 
+# --outdir DIR writes DIR/fig4_decode.pdf instead of overwriting the committed PDF
+OUT = S.out_path("fig4_decode.pdf", __doc__)
+
 S.apply_style()
 
 fig, axes = plt.subplots(1, 3, figsize=(6.8, 2.1))
@@ -46,4 +49,4 @@ for ax in (axes[0], axes[2]):
     ax.set_xlabel("")
 fig.tight_layout(w_pad=1.2)
 
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fig4_decode.pdf"))
+fig.savefig(OUT)

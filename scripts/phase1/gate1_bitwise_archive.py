@@ -19,6 +19,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -68,11 +69,18 @@ def compare(a: Path, b: Path) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
+    # Layout convention (see README): the pruning tree is $LLAMA_CPP_DIR or a sibling
+    # ../llama.cpp checkout built into build-prune/; the fixed-but-unpruned tree (patches 1+2
+    # only) is a sibling ../llama.cpp-both checkout built into build-both/.
+    llama_cpp_dir = Path(os.environ.get("LLAMA_CPP_DIR", REPO_ROOT.parent / "llama.cpp"))
     ap.add_argument("--pristine-bin", type=Path,
-                    default=Path.home() / "Desktop/vtp/llama.cpp-worktree-pristine/build-both-pristine/bin")
-    ap.add_argument("--prune-bin", type=Path,
-                    default=Path.home() / "Desktop/vtp/llama.cpp/build-prune/bin")
+                    default=REPO_ROOT.parent / "llama.cpp-both/build-both/bin")
+    ap.add_argument("--prune-bin", type=Path, default=llama_cpp_dir / "build-prune/bin")
     ap.add_argument("--image", type=Path, default=REPO_ROOT / "assets/phase1/cat_336.png")
+    ap.add_argument("--tag", default="gate1_bitwise_cpu",
+                    help="result tag; use a distinct tag per backend/platform "
+                         "(e.g. gate1_bitwise_m5_metal)")
+    ap.add_argument("--purpose", default=None, help="free-text purpose recorded in the JSON")
     args = ap.parse_args()
 
     pristine = binary_provenance(args.pristine_bin)
@@ -81,7 +89,7 @@ def main() -> None:
         raise SystemExit(f"two-signal binary check failed: {pristine} / {prune}")
 
     ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    tag = "gate1_bitwise_cpu"
+    tag = args.tag
     raw_dir = REPO_ROOT / "results" / "raw" / f"{ts}_{tag}"
     raw_dir.mkdir(parents=True)
 
@@ -106,8 +114,9 @@ def main() -> None:
         "tag": tag,
         "timestamp": ts,
         "command": " ".join(sys.argv),
-        "purpose": ("re-run and archive the Gate 0.5 / Gate 1 bitwise checks whose original "
-                    "2026-07-18 dumps were never saved (audit-found gap, closed 2026-07-20)"),
+        "purpose": args.purpose or (
+            "Gate 0.5 (encode determinism) and Gate 1 (keep=1.0 bitwise no-op) with archived "
+            "dumps; first archived 2026-07-20 to close an audit-found gap"),
         "binaries": {"pristine_build_both": pristine, "build_prune": prune},
         "files": {
             "image": {"path": str(args.image.relative_to(REPO_ROOT)), "sha256": sha256(args.image)},

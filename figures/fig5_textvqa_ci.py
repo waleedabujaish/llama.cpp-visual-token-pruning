@@ -22,6 +22,9 @@ import matplotlib.pyplot as plt
 
 import vtp_style as S
 
+# --outdir DIR writes DIR/fig5_textvqa_ci.pdf instead of overwriting the committed PDF
+OUT = S.out_path("fig5_textvqa_ci.pdf", __doc__)
+
 SERIES = [
     ("m4", "p3_textvqa_m4_cpu"),
     ("gpu", "p3_textvqa_kaggle_gpu"),
@@ -30,8 +33,11 @@ SERIES = [
 S.apply_style()
 
 def bootstrap_archive(prefix):
-    hits = glob.glob(os.path.join(S.RESULTS, f"*_{prefix}_paired_bootstrap.json"))
-    assert len(hits) == 1, hits
+    # Re-running textvqa_paired_bootstrap.py writes a new timestamped copy with the same
+    # numbers (fixed seed). Use the earliest file -- the archived one -- so that reproducing
+    # the bootstrap does not break this figure.
+    hits = sorted(glob.glob(os.path.join(S.RESULTS, f"*_{prefix}_paired_bootstrap.json")))
+    assert hits, f"no paired-bootstrap archive for {prefix}"
     d = S.load_json(hits[0])
     rows = {d["baseline"]["keep"]: d["baseline"]}
     rows.update({r["keep"]: r for r in d["per_ratio"]})
@@ -69,4 +75,4 @@ ax.grid(axis="y")
 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2,
           columnspacing=1.2, handletextpad=0.5)
 
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fig5_textvqa_ci.pdf"))
+fig.savefig(OUT)

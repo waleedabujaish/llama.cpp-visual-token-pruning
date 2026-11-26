@@ -52,6 +52,11 @@ def main() -> None:
     ap.add_argument("--keeps", type=float, nargs="+", default=KEEPS_DEFAULT)
     ap.add_argument("--resamples", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--out", type=Path, default=None,
+                    help="write the JSON here instead of a new timestamped file in results/ "
+                         "(default: results/<timestamp>_<tag-prefix>_paired_bootstrap.json). Use "
+                         "it to reproduce the archived analysis without adding a second copy "
+                         "to results/")
     args = ap.parse_args()
 
     rng_paired = np.random.default_rng(args.seed)
@@ -112,9 +117,15 @@ def main() -> None:
         "baseline": baseline,
         "per_ratio": rows,
     }
-    out_path = REPO_ROOT / "results" / f"{ts}_{args.tag_prefix}_paired_bootstrap.json"
+    if args.out is not None:
+        out_path = args.out
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        shown = out_path
+    else:
+        out_path = REPO_ROOT / "results" / f"{ts}_{args.tag_prefix}_paired_bootstrap.json"
+        shown = out_path.relative_to(REPO_ROOT)
     out_path.write_text(json.dumps(out, indent=1) + "\n")
-    print(f"wrote {out_path.relative_to(REPO_ROOT)}")
+    print(f"wrote {shown}")
     for r in rows:
         print(f"  keep={r['keep']:<5} diff={r['mean_diff_pp']:+.2f}pp "
               f"CI[{r['ci95_pp'][0]:+.2f},{r['ci95_pp'][1]:+.2f}] "

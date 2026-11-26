@@ -6,6 +6,7 @@ Okabe-Ito colorblind-safe subset; the mapping is fixed and must not be
 reassigned per-figure.
 """
 
+import argparse
 import glob
 import json
 import os
@@ -15,6 +16,19 @@ import matplotlib as mpl
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(REPO, "results")
 RAW = os.path.join(RESULTS, "raw")
+
+
+def out_path(filename, doc=None):
+    """Where a fig1-fig7 script writes its PDF. Default: next to the scripts, i.e. over the
+    committed PDF. `--outdir DIR` on the script's command line writes DIR/<filename> instead,
+    so a figure can be regenerated and compared without touching the committed one."""
+    ap = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--outdir", default=os.path.dirname(os.path.abspath(__file__)),
+                    help="directory to write the PDF into (default: this figures/ directory, "
+                         "which overwrites the committed PDF)")
+    args = ap.parse_args()
+    os.makedirs(args.outdir, exist_ok=True)
+    return os.path.join(args.outdir, filename)
 
 # Fixed platform identity: same color + marker in every figure.
 PLATFORMS = {

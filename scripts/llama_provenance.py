@@ -11,6 +11,13 @@ The repo's currently checked-out HEAD is still recorded, as a secondary
 field, so a human can see at a glance whether it matches the binary (it need
 not — the tree may have legitimately moved on since the build). Read-only
 git calls only (rev-parse, no checkout) — never touches the llama.cpp tree.
+
+Limit of `--version`: llama.cpp bakes the git commit into the binary, and
+`git apply` creates no commit. A binary built by applying patches/ to
+upstream e8f19cc0 therefore reports `e8f19cc0a`, the same string as plain
+upstream (seen in the 2026-11-15 reproducibility test). To keep the two
+apart, the block also records whether `<bin> --help` lists `--visual-keep`
+(`bin_accepts_visual_keep`).
 """
 
 import re
@@ -29,6 +36,18 @@ def _run(cmd):
         return None
     # llama-mtmd-cli prints --version to stderr, not stdout; git prints to stdout.
     return (r.stdout.strip() or r.stderr.strip()) or None
+
+
+def _help_lists_flag(bin_path, flag):
+    """True/False: `<bin> --help` ran and does/does not list `flag`. None: it could not be run."""
+    try:
+        r = subprocess.run([bin_path, "--help"], capture_output=True, text=True, timeout=30)
+    except Exception:
+        return None
+    out = (r.stdout or "") + (r.stderr or "")
+    if not out.strip():
+        return None
+    return flag in out
 
 
 def resolve_build_provenance(bin_path: str, llama_repo: str) -> dict:
@@ -64,5 +83,12 @@ def resolve_build_provenance(bin_path: str, llama_repo: str) -> dict:
             "repo_head_commit is the llama.cpp checkout's HEAD at record time "
             "and may legitimately differ if the tree moved on after this binary "
             "was built; it is recorded so any mismatch is visible, not hidden."
+        ),
+        "bin_accepts_visual_keep": _help_lists_flag(bin_path, "--visual-keep"),
+        "bin_accepts_visual_keep_note": (
+            "True/False: `<bin> --help` lists / does not list --visual-keep; null: --help could "
+            "not be run. A binary built by applying patches/ with `git apply` reports the "
+            "upstream base commit in --version (no commit is created), so bin_commit alone "
+            "cannot tell it from plain upstream; this field can."
         ),
     }

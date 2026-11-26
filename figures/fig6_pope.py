@@ -21,6 +21,9 @@ import matplotlib.pyplot as plt
 
 import vtp_style as S
 
+# --outdir DIR writes DIR/fig6_pope.pdf instead of overwriting the committed PDF
+OUT = S.out_path("fig6_pope.pdf", __doc__)
+
 S.apply_style()
 
 METRICS = [
@@ -53,4 +56,4 @@ ax.grid(axis="y")
 # room for the direct labels to the right of the last point
 ax.set_xlim(right=ax.get_xlim()[1] * 0.82)
 
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fig6_pope.pdf"))
+fig.savefig(OUT)

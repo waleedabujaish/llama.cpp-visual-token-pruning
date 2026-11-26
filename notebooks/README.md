@@ -1,18 +1,43 @@
 # Kaggle GPU sweep — how to run it
 
+> **Status, 2026-11-15.** The notebook has been run on Kaggle on a Tesla
+> P100 (2026-07-18 and 2026-07-19). Its results are committed under the
+> tag prefixes `p2_sweep_kaggle_gpu` (latency), `p3_textvqa_kaggle_gpu`
+> (TextVQA) and `p4_pope_kaggle_gpu` (POPE), platform tag
+> `kaggle-gpu-tesla-p100-pcie-16gb`. The notebook file keeps the stored
+> outputs of the 2026-07-18 run; the cells of section 13a (H2 extension)
+> and section 17 (POPE) have no stored output, and their result files are
+> dated 2026-07-19. POPE is implemented (section 17). MME is not.
+>
+> **A re-run as committed measures nothing new.** The notebook clones this
+> repository at HEAD, and the latency, TextVQA and POPE sweeps skip every
+> cell whose result file already exists in `results/`. To measure again,
+> replace the three tag prefixes throughout the notebook (they appear in
+> the sweep, analysis and summary cells of sections 12–17) with your own,
+> for example `p2_sweep_kaggle_gpu_run2`. Put the new part at the end: a
+> prefix that ends in an existing one, such as `mine_p2_sweep_kaggle_gpu`,
+> is still matched by the `*_p2_sweep_kaggle_gpu_keep*` file patterns.
+>
+> `vision_tokens` in the notebook is the directory the repository is
+> cloned into. It was the repository's working name; the repository is
+> `llama.cpp-visual-token-pruning`.
+>
+> The rest of this file was written before the first run and is kept as
+> written, except for the passages marked "Update".
+
 This is the GPU counterpart to the CPU (Apple M4 Pro) and x86 (GitHub
-Actions) sweeps already in `NOTES.md`/`vtp-cpu-plan-v2.md`. It builds
+Actions) sweeps already in `NOTES.md`/`PLAN.md`. It builds
 `waleedabujaish/llama.cpp` with CUDA, re-validates correctness on that
 backend, re-runs the same keep-ratio latency matrix, and runs a TextVQA
 accuracy-vs-keep-ratio sweep — all on the same quantized model used on
 CPU/x86, so the numbers are directly comparable.
 
-**I have no GPU in my own environment and could not run this notebook
-end-to-end before handing it to you.** Everything I *could* verify without
-a GPU, I did (see "What was actually tested" below). Everything that
-depends on real CUDA behavior is guarded by an explicit check that fails
-loudly instead of silently producing a wrong number — but you're the
-first person to actually run this. Watch the output on the first pass.
+**Update, 2026-11-15:** this paragraph used to say that the notebook had
+never been run end-to-end. It has been run since (see Status above).
+Everything that depends on real CUDA behavior is still guarded by an
+explicit check that fails loudly instead of silently producing a wrong
+number; on another GPU or Kaggle image, watch the output on the first
+pass.
 
 ## Steps
 
@@ -116,12 +141,12 @@ chosen differently:
   but I have no data confirming it — it's a judgment call. The notebook
   says so inline (section 1) and tells you what to watch for (upward
   drift in per-run timings) if the guess was wrong.
-- **MME/POPE: stubbed, not implemented.** Each has its own metric
-  definition (MME's accuracy+accuracy+, POPE's imbalance-robust F1) —
-  building correct harnesses for both is real, separate work, not
-  something to fold into an already-large notebook without the same care
-  the TextVQA harness got. Section 17 is an explicit disabled stub
-  explaining what's needed, not a silent omission.
+- **MME: not implemented. POPE: implemented.** *Update, 2026-11-15:*
+  this item used to say both were stubbed. Section 17 now runs POPE with
+  `scripts/phase1/pope_keep_sweep.py` on the pinned 300-question subset
+  (`assets/phase1/pope300_manifest.jsonl`); the results are the
+  `p4_pope_kaggle_gpu` files. MME has its own metric (accuracy and
+  accuracy+) and still has no harness.
 - **Accuracy sweep tries server mode first, with an automatic
   equivalence-verified fallback to the slower, already-validated CLI
   mode.** This one isn't really optional — 1,200 individual CLI
@@ -186,6 +211,10 @@ Tested for real, without a GPU:
   have failed the *whole* query and misreported "no GPU" on a perfectly
   working setup.
 
+*Update, 2026-11-15:* the list below describes the state before the first
+Kaggle run. That run exercised each of these on a Tesla P100; the stored
+notebook outputs and the committed result files are the record.
+
 **Not tested, because it needs a real GPU:**
 - The actual CUDA build (`-DGGML_CUDA=ON`) compiling cleanly on Kaggle's
   toolchain/image.
@@ -207,7 +236,7 @@ Tested for real, without a GPU:
   progress — skipped because it needs a one-time manual Kaggle Dataset
   setup step, which would've broken the "single-session runnable without
   manual intervention beyond enabling the GPU accelerator" requirement.
-- MME/POPE harnesses (see above).
+- An MME harness (POPE is done, see above).
 - A controlled (dedicated, non-shared) GPU comparison, if the free-tier
   Kaggle runner turns out to be noisy the way the GitHub Actions x86
   runner was.

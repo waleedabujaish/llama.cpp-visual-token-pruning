@@ -1,5 +1,15 @@
 name: x86 CPU sweep
 
+# RE-RUNNING (note added 2026-11-15): as committed, this workflow measures nothing new.
+# scripts/sweep_prune.py skips every cell whose result file already exists, and the six
+# results/*_p2_sweep_x86_keep*.json files of the 2026-07-18 run are committed, so every
+# cell is skipped. To measure again, change the tag prefix `p2_sweep_x86` in BOTH steps
+# that use it ("Run keep-ratio sweep" and "Run analysis") to a new one with the new part
+# at the end, e.g. p2_sweep_x86_run2. Gate 1 runs either way.
+# This file is unchanged since that run except for comments and one step name. The action
+# versions below (checkout@v4, setup-python@v5, cache@v4) are the ones that run used;
+# newer major versions exist and have not been tried with this workflow.
+#
 # Manual only -- this is a multi-GB model download + a from-scratch C++ build +
 # a real benchmark sweep (tens of minutes), not something to run on every push.
 on:
@@ -38,7 +48,7 @@ jobs:
     timeout-minutes: 90
     steps:
       # ---------- checkout ----------
-      - name: Checkout vision_tokens (this repo)
+      - name: Checkout this repo (llama.cpp-visual-token-pruning)
         uses: actions/checkout@v4
 
       - name: Checkout llama.cpp -- local-test-both (pristine, no pruning code)

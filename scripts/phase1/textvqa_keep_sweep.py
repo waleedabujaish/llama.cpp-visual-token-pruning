@@ -35,6 +35,16 @@ real harness divergence, falling back to (slower, already-validated) CLI
 mode for the entire sweep -- either way, says so loudly, never silently
 substitutes an unverified prompt path.
 
+If the server cannot be used at all -- the --server-bin file is missing or
+not executable, or the server does not answer /health within
+--server-startup-timeout-s -- --mode auto falls back to CLI mode: for the
+whole sweep when this happens in the probe, for that one ratio when it
+happens later. With --mode server a failure in the probe stops the script
+with an error instead; a failure at a later ratio still falls back to CLI
+for that ratio, and the summary's "mode" field keeps the resolved mode
+("server"). A server that starts and exits at once (e.g. a stock build
+rejecting --visual-keep) is only detected when that timeout runs out.
+
 Resumable at two granularities, since this is by far the longest-running
 phase and the intended runner (Kaggle) can disconnect mid-session:
   - per-ratio: a completed ratio's final summary JSON existing skips it
@@ -59,7 +69,7 @@ from pathlib import Path
 
 import numpy as np
 
-from textvqa_sim import vqa_accuracy
+from vqa_scoring import vqa_accuracy
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -68,6 +78,22 @@ from llama_provenance import resolve_build_provenance  # noqa: E402
 SYSTEM_PROMPT = ("A chat between a curious user and an artificial intelligence assistant. "
                  "The assistant gives helpful, detailed, and polite answers to the user's questions.")
 JINJA_TEMPLATE = (Path(__file__).parent / "vicuna_v1_llava.jinja").read_text()
+
+
+_SHA_CACHE = {}
+
+
+def file_sha256(path) -> str:
+    """SHA-256 of a model file, cached per path (identifies the quantization actually run)."""
+    import hashlib
+    path = str(path)
+    if path not in _SHA_CACHE:
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        _SHA_CACHE[path] = h.hexdigest()
+    return _SHA_CACHE[path]
 
 
 def build_prompt(question: str, ocr: list) -> str:
@@ -84,7 +110,7 @@ def run_one_cli(args, ratio: float, image_path: Path, question: str, ocr: list):
         "-sys", SYSTEM_PROMPT,
         "-p", build_prompt(question, ocr),
         "-n", "16", "--temp", "0", "--seed", "42",
-        "-t", "8", "-tb", "8", "-b", "2048", "-ub", "1024",
+        "-t", str(args.threads), "-tb", str(args.threads), "-b", "2048", "-ub", "1024",
         "--jinja", "--chat-template", JINJA_TEMPLATE,
         "--visual-keep", f"{ratio}",
         "--visual-prune-method", args.visual_prune_method,
@@ -115,7 +141,7 @@ def start_server(args, ratio: float, log_path: Path):
     cmd = [
         args.server_bin,
         "-m", args.model, "--mmproj", args.mmproj,
-        "-t", "8", "-tb", "8", "-b", "2048", "-ub", "1024",
+        "-t", str(args.threads), "-tb", str(args.threads), "-b", "2048", "-ub", "1024",
         "--jinja", "--chat-template", JINJA_TEMPLATE,
         "--visual-keep", f"{ratio}",
         "--visual-prune-method", args.visual_prune_method,
@@ -124,7 +150,14 @@ def start_server(args, ratio: float, log_path: Path):
     log_f = open(log_path, "w")
     log_f.write(f"# argv: {' '.join(cmd)}\n")
     log_f.flush()
-    proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT, text=True)
+    try:
+        proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT, text=True)
+    except OSError as e:
+        # server binary missing or not executable: return "no server" so the caller can fall
+        # back to CLI mode (--mode auto) or stop (--mode server) instead of crashing here
+        log_f.write(f"# could not start the server: {e}\n")
+        log_f.close()
+        return None, None
     return proc, log_f
 
 
@@ -196,7 +229,13 @@ def main():
     ap.add_argument("--mmproj", default=str(REPO_ROOT / "models/llava-v1.5-7b-mmproj-model-f16.gguf"))
     ap.add_argument("--ratios", default="1.0,0.75,0.5,0.25,0.1,0.05")
     ap.add_argument("--visual-prune-method", default="cls")
+    ap.add_argument("--threads", type=int, default=8,
+                    help="passed to the CLI and the server as -t and -tb (default 8, the value "
+                         "every archived run used)")
     ap.add_argument("--limit", type=int, default=0, help="0 = full manifest")
+    ap.add_argument("--no-ocr", action="store_true",
+                    help="leave the 'Reference OCR token' line out of every prompt (default: included, as in "
+                         "the LLaVA-1.5 evaluation script). Use a separate --tag-prefix for such a run.")
     ap.add_argument("--tag-prefix", default="p3_textvqa_keep_sweep")
     ap.add_argument("--platform-tag", required=True)
     ap.add_argument("--build-desc", required=True)
@@ -207,12 +246,19 @@ def main():
     ap.add_argument("--port", type=int, default=8811)
     ap.add_argument("--server-startup-timeout-s", type=float, default=180.0)
     args = ap.parse_args()
+    # --extra-arg is appended after this script's own -t/-tb and llama.cpp takes the last
+    # occurrence, so a thread flag passed that way would not match the summary's "config".
+    if any(a in ("-t", "--threads", "-tb", "--threads-batch") for a in args.extra_arg):
+        ap.error("set the thread count with --threads, not through --extra-arg")
 
     ratios = [float(r) for r in args.ratios.split(",")]
     data = Path(args.data)
     metas = [json.loads(l) for l in (data / "meta.jsonl").read_text().splitlines() if l.strip()]
     if args.limit:
         metas = metas[: args.limit]
+    if args.no_ocr:
+        for m in metas:
+            m["ocr_tokens"] = []
     if not metas:
         raise SystemExit(f"no samples found under {data} -- run materialize_textvqa_images.py first")
 
@@ -235,12 +281,12 @@ def main():
                   f"cannot verify equivalence, forcing CLI mode", flush=True)
             use_server = False
         else:
-            log_path = raw_dir / "server_equivalence_probe.log"
+            log_path = raw_dir / f"{args.tag_prefix}_server_equivalence_probe.log"
             proc, log_f = start_server(args, 1.0, log_path)
             try:
-                if not wait_for_server(args.host, args.port, args.server_startup_timeout_s):
-                    print(f"[sweep] WARNING: server did not become healthy within "
-                          f"{args.server_startup_timeout_s}s (see {log_path}); "
+                if proc is None or not wait_for_server(args.host, args.port, args.server_startup_timeout_s):
+                    print(f"[sweep] WARNING: server could not be started or did not become "
+                          f"healthy within {args.server_startup_timeout_s}s (see {log_path}); "
                           f"falling back to CLI mode", flush=True)
                     use_server = False
                 else:
@@ -283,7 +329,8 @@ def main():
                             use_server = False
             finally:
                 stop_server(proc)
-                log_f.close()
+                if log_f is not None:
+                    log_f.close()
     if args.mode == "cli":
         use_server = False
     elif args.mode == "server" and not use_server:
@@ -310,7 +357,7 @@ def main():
         if use_server:
             log_path = raw_dir / f"{tag}_server.log"
             server_proc, log_f = start_server(args, r, log_path)
-            if not wait_for_server(args.host, args.port, args.server_startup_timeout_s):
+            if server_proc is None or not wait_for_server(args.host, args.port, args.server_startup_timeout_s):
                 print(f"[sweep] {tag}: server failed to come up (see {log_path}); "
                       f"falling back to CLI for THIS ratio only", flush=True)
                 stop_server(server_proc)
@@ -359,15 +406,20 @@ def main():
             "visual_keep": r, "visual_prune_method": args.visual_prune_method,
             "platform_tag": args.platform_tag,
             "mode": mode_str,
+            "ocr_tokens_in_prompt": not args.no_ocr,
             "llama_cpp": {
                 "build_provenance": build_prov, "build": args.build_desc,
                 "model": args.model, "mmproj": args.mmproj,
-                "config": "-n 16 --temp 0 --seed 42 -t 8 -tb 8 -b 2048 -ub 1024, "
+                "config": f"-n 16 --temp 0 --seed 42 -t {args.threads} -tb {args.threads} "
+                          "-b 2048 -ub 1024, "
                           "custom vicuna_v1 jinja (prompt parity with the Phase 1 HF baseline), "
                           f"extra_args={args.extra_arg}",
             },
-            "dataset": "same pinned 200-sample lmms-lab/textvqa slice as textvqa_llamacpp.py "
-                       "(assets/phase1/textvqa200_manifest.jsonl)",
+            "dataset": (f"pinned lmms-lab/textvqa validation slice, first {len(metas)} samples in "
+                        f"streaming order (the 200-sample pin assets/phase1/textvqa200_manifest.jsonl "
+                        f"is the first 200 rows of every larger pin)"),
+            "data_dir": str(data), "n_samples_requested": len(metas),
+            "model_sha256": file_sha256(args.model), "mmproj_sha256": file_sha256(args.mmproj),
             "metric": "soft VQA accuracy, identical scoring code (textvqa_sim.vqa_accuracy)",
             "n_scored": len(ok), "n_failed": len(fails),
             "acc_mean": float(accs.mean()) if len(accs) else None,

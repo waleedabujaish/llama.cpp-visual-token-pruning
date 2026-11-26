@@ -1,0 +1,384 @@
+{
+  "tag": "p5_h3_m5cpu_Q4_K_M_rep3_keep0.25",
+  "timestamp": "20261115-183040",
+  "provenance": {
+    "model_repo": "second-state/Llava-v1.5-7B-GGUF",
+    "model_files": [
+      "llava-v1.5-7b-Q4_K_M.gguf",
+      "llava-v1.5-7b-mmproj-model-f16.gguf"
+    ],
+    "substitution_reason": "Originally planned mys/ggml_llava-v1.5-7b fails to load at the pinned llama.cpp commit: its 2023-era mmproj lacks the clip.projector_type GGUF key required by the current loader (clip.cpp:1153). second-state repack is the same LLaVA-1.5-7B weights and is used by llama.cpp's own vision test suite (tools/mtmd/tests.sh:95).",
+    "config_frozen": "Run config frozen 2026-07-17 for all cells incl. pruned runs: -n 32 --temp 0 --seed 42 -t 8 -tb 8 -b 2048 -ub 1024 --perf --chat-template vicuna -v. Rationale in NOTES.md. -t 8 = P-cores only (deliberate; E-core/all-core ablation deferred). -ub 1024 keeps the 576-token non-causal image batch in one ubatch."
+  },
+  "command": [
+    "/usr/bin/time",
+    "-l",
+    "../llama.cpp/build-prune/bin/llama-mtmd-cli",
+    "-m",
+    "models/llava-v1.5-7b-Q4_K_M.gguf",
+    "--mmproj",
+    "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf",
+    "--image",
+    "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/assets/coco_val2017_000000039769.jpg",
+    "-p",
+    "Describe the image in detail.",
+    "-n",
+    "32",
+    "--temp",
+    "0",
+    "--seed",
+    "42",
+    "-t",
+    "8",
+    "-tb",
+    "8",
+    "-b",
+    "2048",
+    "-ub",
+    "1024",
+    "--perf",
+    "--chat-template",
+    "vicuna",
+    "-v",
+    "--visual-keep",
+    "0.25",
+    "--visual-prune-method",
+    "cls"
+  ],
+  "prompt": "Describe the image in detail.",
+  "config": {
+    "n_predict": 32,
+    "threads": 8,
+    "batch": 2048,
+    "ubatch": 1024,
+    "temp": 0.0,
+    "seed": 42,
+    "warmup_discarded": 1,
+    "timed_runs": 5,
+    "cooldown_s_between_runs": 30.0,
+    "extra_args": [
+      "--visual-keep",
+      "0.25",
+      "--visual-prune-method",
+      "cls"
+    ]
+  },
+  "platform_tag": "apple-m5-air-cpu",
+  "environment": {
+    "llama_cpp_build": {
+      "bin_path": "/Users/user2/Desktop/visual_pruning/llama.cpp/build-prune/bin/llama-mtmd-cli",
+      "bin_version_string": "version: 10059 (82f2ccb5c)",
+      "bin_commit_short": "82f2ccb5c",
+      "bin_commit": "82f2ccb5cc4c12f610726c71a6f941c64e11daac",
+      "repo_head_commit": "82f2ccb5cc4c12f610726c71a6f941c64e11daac",
+      "repo_head_branch": "visual-token-pruning",
+      "repo_head_matches_binary": true,
+      "source_of_truth": "bin_commit, parsed from the binary's own --version output. repo_head_commit is the llama.cpp checkout's HEAD at record time and may legitimately differ if the tree moved on after this binary was built; it is recorded so any mismatch is visible, not hidden.",
+      "bin_accepts_visual_keep": true,
+      "bin_accepts_visual_keep_note": "True/False: `<bin> --help` lists / does not list --visual-keep; null: --help could not be run. A binary built by applying patches/ with `git apply` reports the upstream base commit in --version (no commit is created), so bin_commit alone cannot tell it from plain upstream; this field can."
+    },
+    "build": "cmake -DCMAKE_BUILD_TYPE=Release -DGGML_METAL=OFF (CPU + Accelerate/BLAS), fork 82f2ccb5c, Apple M5 MacBook Air",
+    "cpu": "Apple M5",
+    "n_cores": "10",
+    "p_cores": "4",
+    "e_cores": "6",
+    "mem_bytes": "17179869184",
+    "os": "Darwin 25.6.0 (arm64)",
+    "load_avg_1_5_15_at_start": [
+      2.8447265625,
+      2.9599609375,
+      2.412109375
+    ],
+    "load_avg_1_5_15_at_end": [
+      2.68359375,
+      2.837890625,
+      2.47119140625
+    ],
+    "power": {
+      "source": "AC Power",
+      "battery_percent": 100,
+      "low_power_mode": false
+    }
+  },
+  "files": {
+    "model": {
+      "path": "models/llava-v1.5-7b-Q4_K_M.gguf",
+      "sha256": "2687b20ac8b7a23f6c70296d5b1e7f908fef2ce4769ecdebd1bb9503528a75bf"
+    },
+    "mmproj": {
+      "path": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf",
+      "sha256": "50da4e5b0a011615f77686f9b02613571e65d23083c225e107c08c3b1775d9b1"
+    },
+    "image": {
+      "path": "/Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/assets/coco_val2017_000000039769.jpg",
+      "sha256": "dea9e7ef97386345f7cff32f9055da4982da5471c48d575146c796ab4563b04e"
+    }
+  },
+  "runs": [
+    {
+      "encode_ms": 959.0,
+      "image_decode_ms": 1701.0,
+      "prompt_eval_ms": 3509.87,
+      "n_prompt_tokens": 161,
+      "eval_ms": 1188.98,
+      "n_eval_runs": 31,
+      "decode_tok_per_s": 26.072768255143064,
+      "load_ms": 2119.67,
+      "total_ms": 5320.82,
+      "ttft_llm_ms": 3509.87,
+      "ttft_vlm_ms": 4468.87,
+      "encoder_fraction": 0.21459563603327017,
+      "kv_buffer_mib": 2048.0,
+      "wall_s_process": 7.589812082704157,
+      "label": "run1",
+      "max_rss_mib": 8785.53125,
+      "peak_footprint_mib": 6548.414283752441
+    },
+    {
+      "encode_ms": 1014.0,
+      "image_decode_ms": 1600.0,
+      "prompt_eval_ms": 3644.69,
+      "n_prompt_tokens": 161,
+      "eval_ms": 1140.49,
+      "n_eval_runs": 31,
+      "decode_tok_per_s": 27.18129926610492,
+      "load_ms": 2568.46,
+      "total_ms": 5194.09,
+      "ttft_llm_ms": 3644.69,
+      "ttft_vlm_ms": 4658.6900000000005,
+      "encoder_fraction": 0.21765775357450268,
+      "kv_buffer_mib": 2048.0,
+      "wall_s_process": 7.920988374855369,
+      "label": "run2",
+      "max_rss_mib": 8482.875,
+      "peak_footprint_mib": 6548.586158752441
+    },
+    {
+      "encode_ms": 919.0,
+      "image_decode_ms": 1583.0,
+      "prompt_eval_ms": 3269.91,
+      "n_prompt_tokens": 161,
+      "eval_ms": 1135.57,
+      "n_eval_runs": 31,
+      "decode_tok_per_s": 27.299065667462155,
+      "load_ms": 2427.37,
+      "total_ms": 4810.54,
+      "ttft_llm_ms": 3269.91,
+      "ttft_vlm_ms": 4188.91,
+      "encoder_fraction": 0.2193888147513315,
+      "kv_buffer_mib": 2048.0,
+      "wall_s_process": 7.371145791839808,
+      "label": "run3",
+      "max_rss_mib": 9160.015625,
+      "peak_footprint_mib": 6548.367385864258
+    },
+    {
+      "encode_ms": 916.0,
+      "image_decode_ms": 1595.0,
+      "prompt_eval_ms": 3343.5,
+      "n_prompt_tokens": 161,
+      "eval_ms": 1118.73,
+      "n_eval_runs": 31,
+      "decode_tok_per_s": 27.709992580872953,
+      "load_ms": 2552.12,
+      "total_ms": 4835.28,
+      "ttft_llm_ms": 3343.5,
+      "ttft_vlm_ms": 4259.5,
+      "encoder_fraction": 0.2150487146378683,
+      "kv_buffer_mib": 2048.0,
+      "wall_s_process": 7.511438959278166,
+      "label": "run4",
+      "max_rss_mib": 9102.0,
+      "peak_footprint_mib": 6548.414283752441
+    },
+    {
+      "encode_ms": 955.0,
+      "image_decode_ms": 1640.0,
+      "prompt_eval_ms": 3368.52,
+      "n_prompt_tokens": 161,
+      "eval_ms": 1139.72,
+      "n_eval_runs": 31,
+      "decode_tok_per_s": 27.19966307514126,
+      "load_ms": 2400.27,
+      "total_ms": 4896.96,
+      "ttft_llm_ms": 3368.52,
+      "ttft_vlm_ms": 4323.52,
+      "encoder_fraction": 0.22088483457923172,
+      "kv_buffer_mib": 2048.0,
+      "wall_s_process": 7.442247999832034,
+      "label": "run5",
+      "max_rss_mib": 9148.453125,
+      "peak_footprint_mib": 6548.414283752441
+    }
+  ],
+  "aggregate": {
+    "encode_ms": {
+      "mean": 952.6,
+      "std": 39.639626637999505,
+      "n": 5,
+      "values": [
+        959.0,
+        1014.0,
+        919.0,
+        916.0,
+        955.0
+      ]
+    },
+    "image_decode_ms": {
+      "mean": 1623.8,
+      "std": 48.173644246620995,
+      "n": 5,
+      "values": [
+        1701.0,
+        1600.0,
+        1583.0,
+        1595.0,
+        1640.0
+      ]
+    },
+    "prompt_eval_ms": {
+      "mean": 3427.298,
+      "std": 149.4367403619338,
+      "n": 5,
+      "values": [
+        3509.87,
+        3644.69,
+        3269.91,
+        3343.5,
+        3368.52
+      ]
+    },
+    "eval_ms": {
+      "mean": 1144.698,
+      "std": 26.272802857708204,
+      "n": 5,
+      "values": [
+        1188.98,
+        1140.49,
+        1135.57,
+        1118.73,
+        1139.72
+      ]
+    },
+    "decode_tok_per_s": {
+      "mean": 27.09255776894487,
+      "std": 0.6089311355819405,
+      "n": 5,
+      "values": [
+        26.072768255143064,
+        27.18129926610492,
+        27.299065667462155,
+        27.709992580872953,
+        27.19966307514126
+      ]
+    },
+    "load_ms": {
+      "mean": 2413.578,
+      "std": 180.2300989568612,
+      "n": 5,
+      "values": [
+        2119.67,
+        2568.46,
+        2427.37,
+        2552.12,
+        2400.27
+      ]
+    },
+    "ttft_llm_ms": {
+      "mean": 3427.298,
+      "std": 149.4367403619338,
+      "n": 5,
+      "values": [
+        3509.87,
+        3644.69,
+        3269.91,
+        3343.5,
+        3368.52
+      ]
+    },
+    "ttft_vlm_ms": {
+      "mean": 4379.898,
+      "std": 186.9435539675013,
+      "n": 5,
+      "values": [
+        4468.87,
+        4658.6900000000005,
+        4188.91,
+        4259.5,
+        4323.52
+      ]
+    },
+    "encoder_fraction": {
+      "mean": 0.21751515071524088,
+      "std": 0.002715354246726242,
+      "n": 5,
+      "values": [
+        0.21459563603327017,
+        0.21765775357450268,
+        0.2193888147513315,
+        0.2150487146378683,
+        0.22088483457923172
+      ]
+    },
+    "total_ms": {
+      "mean": 5011.538,
+      "std": 231.07130116048594,
+      "n": 5,
+      "values": [
+        5320.82,
+        5194.09,
+        4810.54,
+        4835.28,
+        4896.96
+      ]
+    },
+    "wall_s_process": {
+      "mean": 7.567126641701907,
+      "std": 0.21379724162480476,
+      "n": 5,
+      "values": [
+        7.589812082704157,
+        7.920988374855369,
+        7.371145791839808,
+        7.511438959278166,
+        7.442247999832034
+      ]
+    },
+    "max_rss_mib": {
+      "mean": 8935.775,
+      "std": 296.1579763373632,
+      "n": 5,
+      "values": [
+        8785.53125,
+        8482.875,
+        9160.015625,
+        9102.0,
+        9148.453125
+      ]
+    },
+    "peak_footprint_mib": {
+      "mean": 6548.439279174805,
+      "std": 0.08458216692289038,
+      "n": 5,
+      "values": [
+        6548.414283752441,
+        6548.586158752441,
+        6548.367385864258,
+        6548.414283752441,
+        6548.414283752441
+      ]
+    }
+  },
+  "kv_buffer_mib": 2048.0,
+  "derived": {
+    "encoder_fraction_of_ttft_vlm": 0.2174936493954882,
+    "amdahl_ceiling_simple_1_over_frac": 4.597835397858493,
+    "amdahl_ceiling_refined_keep0": 1.5891662778319204,
+    "note": "simple = 1/encoder_fraction (plan \u00a71); refined = keep->0 limit where only the image-embedding part of prefill (image_decode_ms) is prunable"
+  },
+  "determinism": {
+    "identical_output_across_timed_runs": true,
+    "generated_text_first_run": "The image features two cats lying on a pink couch, both sleeping peacefully. One cat is located on the left side of the couch"
+  },
+  "raw_logs_dir": "results/raw/20261115-183040_p5_h3_m5cpu_Q4_K_M_rep3_keep0.25"
+}

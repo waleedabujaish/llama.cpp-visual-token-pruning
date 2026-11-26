@@ -62,3 +62,31 @@ Permalink base: `https://github.com/ggml-org/llama.cpp/blob/e8f19cc0ad70a243c801
   copies of the CLS-after-patches pattern into other graphs.
 - `e39a2ce66` (2025-12-12) moved the llava graph verbatim into
   `models/llava.cpp`.
+
+## Addendum: drift as of 2026-11-15
+
+The check above was true on the day it was made. Four months later:
+
+- `upstream/master` is at `58a4a6b49ccc5a8915da562e8f384760c817d8d9`
+  (2026-11-15), 2,355 commits ahead of the pin; 129 of them touch
+  `tools/mtmd/`.
+- A refactor on 2026-11-08 (`7d7f02875`, PR #31865) removed `clip.cpp`,
+  `clip.h` and `clip-model.h`. The code cited above as `clip.cpp:<line>` now
+  lives in `mtmd-subcontext.cpp` (input fills) and `mtmd-model.cpp` (model
+  loading). The permalinks above still resolve because they point at the
+  pinned commit.
+- Both defective lines in `tools/mtmd/models/llava.cpp` are textually
+  unchanged on master (`ggml_concat(ctx0, inp, model.class_embedding, 1)` and
+  `int il_last = hparams.n_layer - 1;`), and a static reading of the moved
+  input-fill code finds the same CLS-first assumptions. Details:
+  the upstream section of the project's 2026-11-15 status review.
+- `patches/fix-a-cls-order.patch` and `patches/fix-b-layer-count.patch` still
+  pass `git apply --check` against master. `patches/visual-token-pruning.patch`
+  does not (it edits the three removed files); it applies to the pinned base
+  only, which is what the measurements used.
+- Upstream status: issues #25814 and #25817 were closed automatically as
+  stale (2026-08-31 and 2026-09-17) without a maintainer response. PR #25844
+  is open, unreviewed and still mergeable. PR #25845 was withdrawn by the
+  author on the day it was opened (one-open-PR rule for new contributors).
+  A third party fixed the same ordering error in the InternVL graph
+  (PR #30886, merged 2026-10-31), citing #25844.

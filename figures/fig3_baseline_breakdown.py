@@ -18,6 +18,9 @@ import matplotlib.pyplot as plt
 
 import vtp_style as S
 
+# --outdir DIR writes DIR/fig3_baseline_breakdown.pdf instead of overwriting the committed PDF
+OUT = S.out_path("fig3_baseline_breakdown.pdf", __doc__)
+
 S.apply_style()
 
 BARS = [
@@ -56,4 +59,4 @@ ax.set_xlabel(r"Time (ms), TTFT$_{\mathrm{vlm}}$ = encoder + LLM prefill")
 ax.spines["left"].set_visible(False)
 ax.tick_params(axis="y", length=0)
 
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fig3_baseline_breakdown.pdf"))
+fig.savefig(OUT)

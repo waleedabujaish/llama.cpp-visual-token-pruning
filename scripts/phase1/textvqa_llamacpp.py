@@ -30,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from textvqa_sim import vqa_accuracy
+from vqa_scoring import vqa_accuracy
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))

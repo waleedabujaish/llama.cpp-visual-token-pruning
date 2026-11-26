@@ -1,0 +1,1710 @@
+# argv: /usr/bin/time -l /Users/user2/Desktop/visual_pruning/llama.cpp/build-prune/bin/llama-mtmd-cli -m models/llava-v1.5-7b-Q4_K_M.gguf --mmproj /Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf --image /Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/assets/coco_val2017_000000039769.jpg -p Describe the image in detail. -n 32 --temp 0 --seed 42 -t 8 -tb 8 -b 2048 -ub 1024 --perf --chat-template vicuna -v --visual-keep 0.25 --visual-prune-method cls
+# exit: 0
+# wall_s: 6.847
+# --- stdout ---
+
+ The image features two cats lying on a pink couch, both sleeping peacefully. One cat is located on the left side of the couch
+
+
+# --- stderr ---
+0.00.001.913 I cmn  common_init_: fitting params to device memory ...
+0.00.001.917 I cmn  common_init_: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+0.00.001.918 I common_params_fit_impl: getting device memory data for initial parameters:
+0.00.005.388 I llama_model_loader: loaded meta data with 21 key-value pairs and 291 tensors from models/llava-v1.5-7b-Q4_K_M.gguf (version GGUF V3 (latest))
+0.00.005.393 I llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+0.00.005.395 I llama_model_loader: - kv   0:                       general.architecture str              = llama
+0.00.005.395 I llama_model_loader: - kv   1:                               general.name str              = LLaMA v2
+0.00.005.396 I llama_model_loader: - kv   2:                       llama.context_length u32              = 4096
+0.00.005.396 I llama_model_loader: - kv   3:                     llama.embedding_length u32              = 4096
+0.00.005.397 I llama_model_loader: - kv   4:                          llama.block_count u32              = 32
+0.00.005.397 I llama_model_loader: - kv   5:                  llama.feed_forward_length u32              = 11008
+0.00.005.397 I llama_model_loader: - kv   6:                 llama.rope.dimension_count u32              = 128
+0.00.005.398 I llama_model_loader: - kv   7:                 llama.attention.head_count u32              = 32
+0.00.005.398 I llama_model_loader: - kv   8:              llama.attention.head_count_kv u32              = 32
+0.00.005.399 I llama_model_loader: - kv   9:     llama.attention.layer_norm_rms_epsilon f32              = 0.000010
+0.00.005.399 I llama_model_loader: - kv  10:                          general.file_type u32              = 15
+0.00.005.400 I llama_model_loader: - kv  11:                       tokenizer.ggml.model str              = llama
+0.00.007.248 I llama_model_loader: - kv  12:                      tokenizer.ggml.tokens arr[str,32000]   = ["<unk>", "<s>", "</s>", "<0x00>", "<...
+0.00.010.845 I llama_model_loader: - kv  13:                      tokenizer.ggml.scores arr[f32,32000]   = [0.000000, 0.000000, 0.000000, 0.0000...
+0.00.011.377 I llama_model_loader: - kv  14:                  tokenizer.ggml.token_type arr[i32,32000]   = [2, 3, 3, 6, 6, 6, 6, 6, 6, 6, 6, 6, ...
+0.00.011.378 I llama_model_loader: - kv  15:                tokenizer.ggml.bos_token_id u32              = 1
+0.00.011.378 I llama_model_loader: - kv  16:                tokenizer.ggml.eos_token_id u32              = 2
+0.00.011.378 I llama_model_loader: - kv  17:            tokenizer.ggml.padding_token_id u32              = 0
+0.00.011.379 I llama_model_loader: - kv  18:               tokenizer.ggml.add_bos_token bool             = true
+0.00.011.379 I llama_model_loader: - kv  19:               tokenizer.ggml.add_eos_token bool             = false
+0.00.011.379 I llama_model_loader: - kv  20:               general.quantization_version u32              = 2
+0.00.011.380 I llama_model_loader: - type  f32:   65 tensors
+0.00.011.380 I llama_model_loader: - type q4_K:  193 tensors
+0.00.011.380 I llama_model_loader: - type q6_K:   33 tensors
+0.00.011.380 I print_info: file format = GGUF V3 (latest)
+0.00.011.381 I print_info: file type   = Q4_K - Medium
+0.00.011.381 I print_info: file size   = 3.80 GiB (4.84 BPW) 
+0.00.013.476 D init_tokenizer: initializing tokenizer for type 1
+0.00.014.133 I load: 0 unused tokens
+0.00.014.916 D load: control token:      1 '<s>' is not marked as EOG
+0.00.015.342 I load: printing all EOG tokens:
+0.00.015.344 I load:   - 2 ('</s>')
+0.00.015.356 I load: special tokens cache size = 3
+0.00.016.366 I load: token to piece cache size = 0.1684 MB
+0.00.016.370 I print_info: arch                  = llama
+0.00.016.370 I print_info: vocab_only            = 0
+0.00.016.371 I print_info: no_alloc              = 1
+0.00.016.371 I print_info: n_ctx_train           = 4096
+0.00.016.371 I print_info: n_embd_inp            = 4096
+0.00.016.371 I print_info: n_embd                = 4096
+0.00.016.371 I print_info: n_embd_out            = 4096
+0.00.016.371 I print_info: n_layer               = 32
+0.00.016.372 I print_info: n_layer_all           = 32
+0.00.016.374 I print_info: n_head                = 32
+0.00.016.374 I print_info: n_head_kv             = 32
+0.00.016.375 I print_info: n_rot                 = 128
+0.00.016.375 I print_info: n_swa                 = 0
+0.00.016.375 I print_info: is_swa_any            = 0
+0.00.016.375 I print_info: n_embd_head_k         = 128
+0.00.016.375 I print_info: n_embd_head_v         = 128
+0.00.016.376 I print_info: n_gqa                 = 1
+0.00.016.377 I print_info: n_embd_k_gqa          = 4096
+0.00.016.377 I print_info: n_embd_v_gqa          = 4096
+0.00.016.378 I print_info: f_norm_eps            = 0.0e+00
+0.00.016.378 I print_info: f_norm_rms_eps        = 1.0e-05
+0.00.016.378 I print_info: f_clamp_kqv           = 0.0e+00
+0.00.016.378 I print_info: f_max_alibi_bias      = 0.0e+00
+0.00.016.379 I print_info: f_logit_scale         = 0.0e+00
+0.00.016.379 I print_info: f_attn_scale          = 0.0e+00
+0.00.016.379 I print_info: f_attn_value_scale    = 0.0000
+0.00.016.380 I print_info: n_ff                  = 11008
+0.00.016.380 I print_info: n_expert              = 0
+0.00.016.380 I print_info: n_expert_used         = 0
+0.00.016.380 I print_info: n_expert_groups       = 0
+0.00.016.380 I print_info: n_group_used          = 0
+0.00.016.381 I print_info: causal attn           = 1
+0.00.016.381 I print_info: pooling type          = -1
+0.00.016.381 I print_info: rope type             = 0
+0.00.016.381 I print_info: rope scaling          = linear
+0.00.016.381 I print_info: freq_base_train       = 10000.0
+0.00.016.382 I print_info: freq_scale_train      = 1
+0.00.016.382 I print_info: n_ctx_orig_yarn       = 4096
+0.00.016.382 I print_info: rope_yarn_log_mul     = 0.0000
+0.00.016.382 I print_info: rope_finetuned        = unknown
+0.00.016.383 I print_info: model type            = 7B
+0.00.016.383 I print_info: model params          = 6.74 B
+0.00.016.383 I print_info: general.name          = LLaMA v2
+0.00.016.384 I print_info: vocab type            = SPM
+0.00.016.384 I print_info: n_vocab               = 32000
+0.00.016.384 I print_info: n_merges              = 0
+0.00.016.384 I print_info: BOS token             = 1 '<s>'
+0.00.016.384 I print_info: EOS token             = 2 '</s>'
+0.00.016.385 I print_info: UNK token             = 0 '<unk>'
+0.00.016.385 I print_info: PAD token             = 0 '<unk>'
+0.00.016.385 I print_info: LF token              = 13 '<0x0A>'
+0.00.016.385 I print_info: EOG token             = 2 '</s>'
+0.00.016.386 I print_info: max token length      = 48
+0.00.016.386 I load_tensors: loading model tensors, this can take a while... (mmap = false, direct_io = false)
+0.00.016.393 D load_tensors: layer   0 assigned to device CPU, is_swa = 0
+0.00.016.393 D load_tensors: layer   1 assigned to device CPU, is_swa = 0
+0.00.016.393 D load_tensors: layer   2 assigned to device CPU, is_swa = 0
+0.00.016.393 D load_tensors: layer   3 assigned to device CPU, is_swa = 0
+0.00.016.394 D load_tensors: layer   4 assigned to device CPU, is_swa = 0
+0.00.016.394 D load_tensors: layer   5 assigned to device CPU, is_swa = 0
+0.00.016.394 D load_tensors: layer   6 assigned to device CPU, is_swa = 0
+0.00.016.394 D load_tensors: layer   7 assigned to device CPU, is_swa = 0
+0.00.016.394 D load_tensors: layer   8 assigned to device CPU, is_swa = 0
+0.00.016.394 D load_tensors: layer   9 assigned to device CPU, is_swa = 0
+0.00.016.394 D load_tensors: layer  10 assigned to device CPU, is_swa = 0
+0.00.016.395 D load_tensors: layer  11 assigned to device CPU, is_swa = 0
+0.00.016.395 D load_tensors: layer  12 assigned to device CPU, is_swa = 0
+0.00.016.395 D load_tensors: layer  13 assigned to device CPU, is_swa = 0
+0.00.016.395 D load_tensors: layer  14 assigned to device CPU, is_swa = 0
+0.00.016.395 D load_tensors: layer  15 assigned to device CPU, is_swa = 0
+0.00.016.395 D load_tensors: layer  16 assigned to device CPU, is_swa = 0
+0.00.016.395 D load_tensors: layer  17 assigned to device CPU, is_swa = 0
+0.00.016.396 D load_tensors: layer  18 assigned to device CPU, is_swa = 0
+0.00.016.396 D load_tensors: layer  19 assigned to device CPU, is_swa = 0
+0.00.016.396 D load_tensors: layer  20 assigned to device CPU, is_swa = 0
+0.00.016.396 D load_tensors: layer  21 assigned to device CPU, is_swa = 0
+0.00.016.396 D load_tensors: layer  22 assigned to device CPU, is_swa = 0
+0.00.016.396 D load_tensors: layer  23 assigned to device CPU, is_swa = 0
+0.00.016.396 D load_tensors: layer  24 assigned to device CPU, is_swa = 0
+0.00.016.397 D load_tensors: layer  25 assigned to device CPU, is_swa = 0
+0.00.016.397 D load_tensors: layer  26 assigned to device CPU, is_swa = 0
+0.00.016.397 D load_tensors: layer  27 assigned to device CPU, is_swa = 0
+0.00.016.397 D load_tensors: layer  28 assigned to device CPU, is_swa = 0
+0.00.016.397 D load_tensors: layer  29 assigned to device CPU, is_swa = 0
+0.00.016.397 D load_tensors: layer  30 assigned to device CPU, is_swa = 0
+0.00.016.397 D load_tensors: layer  31 assigned to device CPU, is_swa = 0
+0.00.016.398 D load_tensors: layer  32 assigned to device CPU, is_swa = 0
+0.00.016.412 D create_tensor: loading tensor token_embd.weight
+0.00.016.418 D create_tensor: loading tensor output_norm.weight
+0.00.016.424 D create_tensor: loading tensor output.weight
+0.00.016.432 D create_tensor: loading tensor blk.0.attn_norm.weight
+0.00.016.436 D create_tensor: loading tensor blk.0.attn_q.weight
+0.00.016.440 D create_tensor: loading tensor blk.0.attn_k.weight
+0.00.016.444 D create_tensor: loading tensor blk.0.attn_v.weight
+0.00.016.450 D create_tensor: loading tensor blk.0.attn_output.weight
+0.00.016.458 D create_tensor: loading tensor blk.0.ffn_norm.weight
+0.00.016.462 D create_tensor: loading tensor blk.0.ffn_gate.weight
+0.00.016.466 D create_tensor: loading tensor blk.0.ffn_down.weight
+0.00.016.469 D create_tensor: loading tensor blk.0.ffn_up.weight
+0.00.016.478 D create_tensor: loading tensor blk.1.attn_norm.weight
+0.00.016.482 D create_tensor: loading tensor blk.1.attn_q.weight
+0.00.016.485 D create_tensor: loading tensor blk.1.attn_k.weight
+0.00.016.488 D create_tensor: loading tensor blk.1.attn_v.weight
+0.00.016.494 D create_tensor: loading tensor blk.1.attn_output.weight
+0.00.016.499 D create_tensor: loading tensor blk.1.ffn_norm.weight
+0.00.016.503 D create_tensor: loading tensor blk.1.ffn_gate.weight
+0.00.016.506 D create_tensor: loading tensor blk.1.ffn_down.weight
+0.00.016.509 D create_tensor: loading tensor blk.1.ffn_up.weight
+0.00.016.516 D create_tensor: loading tensor blk.2.attn_norm.weight
+0.00.016.523 D create_tensor: loading tensor blk.2.attn_q.weight
+0.00.016.526 D create_tensor: loading tensor blk.2.attn_k.weight
+0.00.016.529 D create_tensor: loading tensor blk.2.attn_v.weight
+0.00.016.540 D create_tensor: loading tensor blk.2.attn_output.weight
+0.00.016.547 D create_tensor: loading tensor blk.2.ffn_norm.weight
+0.00.016.551 D create_tensor: loading tensor blk.2.ffn_gate.weight
+0.00.016.555 D create_tensor: loading tensor blk.2.ffn_down.weight
+0.00.016.558 D create_tensor: loading tensor blk.2.ffn_up.weight
+0.00.016.565 D create_tensor: loading tensor blk.3.attn_norm.weight
+0.00.016.570 D create_tensor: loading tensor blk.3.attn_q.weight
+0.00.016.574 D create_tensor: loading tensor blk.3.attn_k.weight
+0.00.016.578 D create_tensor: loading tensor blk.3.attn_v.weight
+0.00.016.584 D create_tensor: loading tensor blk.3.attn_output.weight
+0.00.016.590 D create_tensor: loading tensor blk.3.ffn_norm.weight
+0.00.016.595 D create_tensor: loading tensor blk.3.ffn_gate.weight
+0.00.016.598 D create_tensor: loading tensor blk.3.ffn_down.weight
+0.00.016.603 D create_tensor: loading tensor blk.3.ffn_up.weight
+0.00.016.610 D create_tensor: loading tensor blk.4.attn_norm.weight
+0.00.016.615 D create_tensor: loading tensor blk.4.attn_q.weight
+0.00.016.620 D create_tensor: loading tensor blk.4.attn_k.weight
+0.00.016.624 D create_tensor: loading tensor blk.4.attn_v.weight
+0.00.016.631 D create_tensor: loading tensor blk.4.attn_output.weight
+0.00.016.637 D create_tensor: loading tensor blk.4.ffn_norm.weight
+0.00.016.642 D create_tensor: loading tensor blk.4.ffn_gate.weight
+0.00.016.646 D create_tensor: loading tensor blk.4.ffn_down.weight
+0.00.016.649 D create_tensor: loading tensor blk.4.ffn_up.weight
+0.00.016.656 D create_tensor: loading tensor blk.5.attn_norm.weight
+0.00.016.661 D create_tensor: loading tensor blk.5.attn_q.weight
+0.00.016.664 D create_tensor: loading tensor blk.5.attn_k.weight
+0.00.016.668 D create_tensor: loading tensor blk.5.attn_v.weight
+0.00.016.674 D create_tensor: loading tensor blk.5.attn_output.weight
+0.00.016.680 D create_tensor: loading tensor blk.5.ffn_norm.weight
+0.00.016.685 D create_tensor: loading tensor blk.5.ffn_gate.weight
+0.00.016.689 D create_tensor: loading tensor blk.5.ffn_down.weight
+0.00.016.693 D create_tensor: loading tensor blk.5.ffn_up.weight
+0.00.016.701 D create_tensor: loading tensor blk.6.attn_norm.weight
+0.00.016.705 D create_tensor: loading tensor blk.6.attn_q.weight
+0.00.016.709 D create_tensor: loading tensor blk.6.attn_k.weight
+0.00.016.714 D create_tensor: loading tensor blk.6.attn_v.weight
+0.00.016.720 D create_tensor: loading tensor blk.6.attn_output.weight
+0.00.016.727 D create_tensor: loading tensor blk.6.ffn_norm.weight
+0.00.016.731 D create_tensor: loading tensor blk.6.ffn_gate.weight
+0.00.016.735 D create_tensor: loading tensor blk.6.ffn_down.weight
+0.00.016.739 D create_tensor: loading tensor blk.6.ffn_up.weight
+0.00.016.748 D create_tensor: loading tensor blk.7.attn_norm.weight
+0.00.016.754 D create_tensor: loading tensor blk.7.attn_q.weight
+0.00.016.761 D create_tensor: loading tensor blk.7.attn_k.weight
+0.00.016.765 D create_tensor: loading tensor blk.7.attn_v.weight
+0.00.016.771 D create_tensor: loading tensor blk.7.attn_output.weight
+0.00.016.778 D create_tensor: loading tensor blk.7.ffn_norm.weight
+0.00.016.782 D create_tensor: loading tensor blk.7.ffn_gate.weight
+0.00.016.786 D create_tensor: loading tensor blk.7.ffn_down.weight
+0.00.016.790 D create_tensor: loading tensor blk.7.ffn_up.weight
+0.00.016.798 D create_tensor: loading tensor blk.8.attn_norm.weight
+0.00.016.803 D create_tensor: loading tensor blk.8.attn_q.weight
+0.00.016.808 D create_tensor: loading tensor blk.8.attn_k.weight
+0.00.016.819 D create_tensor: loading tensor blk.8.attn_v.weight
+0.00.016.833 D create_tensor: loading tensor blk.8.attn_output.weight
+0.00.016.850 D create_tensor: loading tensor blk.8.ffn_norm.weight
+0.00.016.856 D create_tensor: loading tensor blk.8.ffn_gate.weight
+0.00.016.861 D create_tensor: loading tensor blk.8.ffn_down.weight
+0.00.016.867 D create_tensor: loading tensor blk.8.ffn_up.weight
+0.00.016.877 D create_tensor: loading tensor blk.9.attn_norm.weight
+0.00.016.883 D create_tensor: loading tensor blk.9.attn_q.weight
+0.00.016.889 D create_tensor: loading tensor blk.9.attn_k.weight
+0.00.016.895 D create_tensor: loading tensor blk.9.attn_v.weight
+0.00.016.904 D create_tensor: loading tensor blk.9.attn_output.weight
+0.00.016.912 D create_tensor: loading tensor blk.9.ffn_norm.weight
+0.00.016.917 D create_tensor: loading tensor blk.9.ffn_gate.weight
+0.00.016.922 D create_tensor: loading tensor blk.9.ffn_down.weight
+0.00.016.927 D create_tensor: loading tensor blk.9.ffn_up.weight
+0.00.016.938 D create_tensor: loading tensor blk.10.attn_norm.weight
+0.00.016.945 D create_tensor: loading tensor blk.10.attn_q.weight
+0.00.016.949 D create_tensor: loading tensor blk.10.attn_k.weight
+0.00.016.953 D create_tensor: loading tensor blk.10.attn_v.weight
+0.00.016.960 D create_tensor: loading tensor blk.10.attn_output.weight
+0.00.016.968 D create_tensor: loading tensor blk.10.ffn_norm.weight
+0.00.016.972 D create_tensor: loading tensor blk.10.ffn_gate.weight
+0.00.016.977 D create_tensor: loading tensor blk.10.ffn_down.weight
+0.00.016.982 D create_tensor: loading tensor blk.10.ffn_up.weight
+0.00.016.989 D create_tensor: loading tensor blk.11.attn_norm.weight
+0.00.016.995 D create_tensor: loading tensor blk.11.attn_q.weight
+0.00.017.000 D create_tensor: loading tensor blk.11.attn_k.weight
+0.00.017.005 D create_tensor: loading tensor blk.11.attn_v.weight
+0.00.017.012 D create_tensor: loading tensor blk.11.attn_output.weight
+0.00.017.020 D create_tensor: loading tensor blk.11.ffn_norm.weight
+0.00.017.025 D create_tensor: loading tensor blk.11.ffn_gate.weight
+0.00.017.029 D create_tensor: loading tensor blk.11.ffn_down.weight
+0.00.017.034 D create_tensor: loading tensor blk.11.ffn_up.weight
+0.00.017.044 D create_tensor: loading tensor blk.12.attn_norm.weight
+0.00.017.049 D create_tensor: loading tensor blk.12.attn_q.weight
+0.00.017.053 D create_tensor: loading tensor blk.12.attn_k.weight
+0.00.017.058 D create_tensor: loading tensor blk.12.attn_v.weight
+0.00.017.064 D create_tensor: loading tensor blk.12.attn_output.weight
+0.00.017.071 D create_tensor: loading tensor blk.12.ffn_norm.weight
+0.00.017.075 D create_tensor: loading tensor blk.12.ffn_gate.weight
+0.00.017.081 D create_tensor: loading tensor blk.12.ffn_down.weight
+0.00.017.084 D create_tensor: loading tensor blk.12.ffn_up.weight
+0.00.017.094 D create_tensor: loading tensor blk.13.attn_norm.weight
+0.00.017.101 D create_tensor: loading tensor blk.13.attn_q.weight
+0.00.017.105 D create_tensor: loading tensor blk.13.attn_k.weight
+0.00.017.109 D create_tensor: loading tensor blk.13.attn_v.weight
+0.00.017.116 D create_tensor: loading tensor blk.13.attn_output.weight
+0.00.017.122 D create_tensor: loading tensor blk.13.ffn_norm.weight
+0.00.017.127 D create_tensor: loading tensor blk.13.ffn_gate.weight
+0.00.017.131 D create_tensor: loading tensor blk.13.ffn_down.weight
+0.00.017.140 D create_tensor: loading tensor blk.13.ffn_up.weight
+0.00.017.149 D create_tensor: loading tensor blk.14.attn_norm.weight
+0.00.017.156 D create_tensor: loading tensor blk.14.attn_q.weight
+0.00.017.161 D create_tensor: loading tensor blk.14.attn_k.weight
+0.00.017.166 D create_tensor: loading tensor blk.14.attn_v.weight
+0.00.017.173 D create_tensor: loading tensor blk.14.attn_output.weight
+0.00.017.181 D create_tensor: loading tensor blk.14.ffn_norm.weight
+0.00.017.186 D create_tensor: loading tensor blk.14.ffn_gate.weight
+0.00.017.189 D create_tensor: loading tensor blk.14.ffn_down.weight
+0.00.017.194 D create_tensor: loading tensor blk.14.ffn_up.weight
+0.00.017.204 D create_tensor: loading tensor blk.15.attn_norm.weight
+0.00.017.209 D create_tensor: loading tensor blk.15.attn_q.weight
+0.00.017.213 D create_tensor: loading tensor blk.15.attn_k.weight
+0.00.017.219 D create_tensor: loading tensor blk.15.attn_v.weight
+0.00.017.227 D create_tensor: loading tensor blk.15.attn_output.weight
+0.00.017.235 D create_tensor: loading tensor blk.15.ffn_norm.weight
+0.00.017.239 D create_tensor: loading tensor blk.15.ffn_gate.weight
+0.00.017.242 D create_tensor: loading tensor blk.15.ffn_down.weight
+0.00.017.247 D create_tensor: loading tensor blk.15.ffn_up.weight
+0.00.017.255 D create_tensor: loading tensor blk.16.attn_norm.weight
+0.00.017.260 D create_tensor: loading tensor blk.16.attn_q.weight
+0.00.017.264 D create_tensor: loading tensor blk.16.attn_k.weight
+0.00.017.268 D create_tensor: loading tensor blk.16.attn_v.weight
+0.00.017.275 D create_tensor: loading tensor blk.16.attn_output.weight
+0.00.017.282 D create_tensor: loading tensor blk.16.ffn_norm.weight
+0.00.017.287 D create_tensor: loading tensor blk.16.ffn_gate.weight
+0.00.017.291 D create_tensor: loading tensor blk.16.ffn_down.weight
+0.00.017.295 D create_tensor: loading tensor blk.16.ffn_up.weight
+0.00.017.303 D create_tensor: loading tensor blk.17.attn_norm.weight
+0.00.017.308 D create_tensor: loading tensor blk.17.attn_q.weight
+0.00.017.313 D create_tensor: loading tensor blk.17.attn_k.weight
+0.00.017.318 D create_tensor: loading tensor blk.17.attn_v.weight
+0.00.017.326 D create_tensor: loading tensor blk.17.attn_output.weight
+0.00.017.334 D create_tensor: loading tensor blk.17.ffn_norm.weight
+0.00.017.339 D create_tensor: loading tensor blk.17.ffn_gate.weight
+0.00.017.343 D create_tensor: loading tensor blk.17.ffn_down.weight
+0.00.017.347 D create_tensor: loading tensor blk.17.ffn_up.weight
+0.00.017.355 D create_tensor: loading tensor blk.18.attn_norm.weight
+0.00.017.360 D create_tensor: loading tensor blk.18.attn_q.weight
+0.00.017.364 D create_tensor: loading tensor blk.18.attn_k.weight
+0.00.017.370 D create_tensor: loading tensor blk.18.attn_v.weight
+0.00.017.379 D create_tensor: loading tensor blk.18.attn_output.weight
+0.00.017.387 D create_tensor: loading tensor blk.18.ffn_norm.weight
+0.00.017.392 D create_tensor: loading tensor blk.18.ffn_gate.weight
+0.00.017.396 D create_tensor: loading tensor blk.18.ffn_down.weight
+0.00.017.400 D create_tensor: loading tensor blk.18.ffn_up.weight
+0.00.017.408 D create_tensor: loading tensor blk.19.attn_norm.weight
+0.00.017.414 D create_tensor: loading tensor blk.19.attn_q.weight
+0.00.017.418 D create_tensor: loading tensor blk.19.attn_k.weight
+0.00.017.424 D create_tensor: loading tensor blk.19.attn_v.weight
+0.00.017.433 D create_tensor: loading tensor blk.19.attn_output.weight
+0.00.017.441 D create_tensor: loading tensor blk.19.ffn_norm.weight
+0.00.017.446 D create_tensor: loading tensor blk.19.ffn_gate.weight
+0.00.017.450 D create_tensor: loading tensor blk.19.ffn_down.weight
+0.00.017.455 D create_tensor: loading tensor blk.19.ffn_up.weight
+0.00.017.464 D create_tensor: loading tensor blk.20.attn_norm.weight
+0.00.017.469 D create_tensor: loading tensor blk.20.attn_q.weight
+0.00.017.474 D create_tensor: loading tensor blk.20.attn_k.weight
+0.00.017.480 D create_tensor: loading tensor blk.20.attn_v.weight
+0.00.017.488 D create_tensor: loading tensor blk.20.attn_output.weight
+0.00.017.497 D create_tensor: loading tensor blk.20.ffn_norm.weight
+0.00.017.504 D create_tensor: loading tensor blk.20.ffn_gate.weight
+0.00.017.509 D create_tensor: loading tensor blk.20.ffn_down.weight
+0.00.017.513 D create_tensor: loading tensor blk.20.ffn_up.weight
+0.00.017.523 D create_tensor: loading tensor blk.21.attn_norm.weight
+0.00.017.528 D create_tensor: loading tensor blk.21.attn_q.weight
+0.00.017.533 D create_tensor: loading tensor blk.21.attn_k.weight
+0.00.017.538 D create_tensor: loading tensor blk.21.attn_v.weight
+0.00.017.548 D create_tensor: loading tensor blk.21.attn_output.weight
+0.00.017.556 D create_tensor: loading tensor blk.21.ffn_norm.weight
+0.00.017.561 D create_tensor: loading tensor blk.21.ffn_gate.weight
+0.00.017.564 D create_tensor: loading tensor blk.21.ffn_down.weight
+0.00.017.568 D create_tensor: loading tensor blk.21.ffn_up.weight
+0.00.017.576 D create_tensor: loading tensor blk.22.attn_norm.weight
+0.00.017.581 D create_tensor: loading tensor blk.22.attn_q.weight
+0.00.017.585 D create_tensor: loading tensor blk.22.attn_k.weight
+0.00.017.591 D create_tensor: loading tensor blk.22.attn_v.weight
+0.00.017.599 D create_tensor: loading tensor blk.22.attn_output.weight
+0.00.017.608 D create_tensor: loading tensor blk.22.ffn_norm.weight
+0.00.017.613 D create_tensor: loading tensor blk.22.ffn_gate.weight
+0.00.017.617 D create_tensor: loading tensor blk.22.ffn_down.weight
+0.00.017.622 D create_tensor: loading tensor blk.22.ffn_up.weight
+0.00.017.630 D create_tensor: loading tensor blk.23.attn_norm.weight
+0.00.017.636 D create_tensor: loading tensor blk.23.attn_q.weight
+0.00.017.640 D create_tensor: loading tensor blk.23.attn_k.weight
+0.00.017.646 D create_tensor: loading tensor blk.23.attn_v.weight
+0.00.017.656 D create_tensor: loading tensor blk.23.attn_output.weight
+0.00.017.664 D create_tensor: loading tensor blk.23.ffn_norm.weight
+0.00.017.669 D create_tensor: loading tensor blk.23.ffn_gate.weight
+0.00.017.674 D create_tensor: loading tensor blk.23.ffn_down.weight
+0.00.017.678 D create_tensor: loading tensor blk.23.ffn_up.weight
+0.00.017.687 D create_tensor: loading tensor blk.24.attn_norm.weight
+0.00.017.692 D create_tensor: loading tensor blk.24.attn_q.weight
+0.00.017.697 D create_tensor: loading tensor blk.24.attn_k.weight
+0.00.017.702 D create_tensor: loading tensor blk.24.attn_v.weight
+0.00.017.709 D create_tensor: loading tensor blk.24.attn_output.weight
+0.00.017.716 D create_tensor: loading tensor blk.24.ffn_norm.weight
+0.00.017.723 D create_tensor: loading tensor blk.24.ffn_gate.weight
+0.00.017.728 D create_tensor: loading tensor blk.24.ffn_down.weight
+0.00.017.734 D create_tensor: loading tensor blk.24.ffn_up.weight
+0.00.017.745 D create_tensor: loading tensor blk.25.attn_norm.weight
+0.00.017.750 D create_tensor: loading tensor blk.25.attn_q.weight
+0.00.017.754 D create_tensor: loading tensor blk.25.attn_k.weight
+0.00.017.759 D create_tensor: loading tensor blk.25.attn_v.weight
+0.00.017.768 D create_tensor: loading tensor blk.25.attn_output.weight
+0.00.017.776 D create_tensor: loading tensor blk.25.ffn_norm.weight
+0.00.017.781 D create_tensor: loading tensor blk.25.ffn_gate.weight
+0.00.017.786 D create_tensor: loading tensor blk.25.ffn_down.weight
+0.00.017.791 D create_tensor: loading tensor blk.25.ffn_up.weight
+0.00.017.799 D create_tensor: loading tensor blk.26.attn_norm.weight
+0.00.017.805 D create_tensor: loading tensor blk.26.attn_q.weight
+0.00.017.810 D create_tensor: loading tensor blk.26.attn_k.weight
+0.00.017.816 D create_tensor: loading tensor blk.26.attn_v.weight
+0.00.017.827 D create_tensor: loading tensor blk.26.attn_output.weight
+0.00.017.835 D create_tensor: loading tensor blk.26.ffn_norm.weight
+0.00.017.840 D create_tensor: loading tensor blk.26.ffn_gate.weight
+0.00.017.845 D create_tensor: loading tensor blk.26.ffn_down.weight
+0.00.017.849 D create_tensor: loading tensor blk.26.ffn_up.weight
+0.00.017.859 D create_tensor: loading tensor blk.27.attn_norm.weight
+0.00.017.865 D create_tensor: loading tensor blk.27.attn_q.weight
+0.00.017.870 D create_tensor: loading tensor blk.27.attn_k.weight
+0.00.017.876 D create_tensor: loading tensor blk.27.attn_v.weight
+0.00.017.886 D create_tensor: loading tensor blk.27.attn_output.weight
+0.00.017.894 D create_tensor: loading tensor blk.27.ffn_norm.weight
+0.00.017.900 D create_tensor: loading tensor blk.27.ffn_gate.weight
+0.00.017.906 D create_tensor: loading tensor blk.27.ffn_down.weight
+0.00.017.911 D create_tensor: loading tensor blk.27.ffn_up.weight
+0.00.017.922 D create_tensor: loading tensor blk.28.attn_norm.weight
+0.00.017.928 D create_tensor: loading tensor blk.28.attn_q.weight
+0.00.017.934 D create_tensor: loading tensor blk.28.attn_k.weight
+0.00.017.940 D create_tensor: loading tensor blk.28.attn_v.weight
+0.00.017.949 D create_tensor: loading tensor blk.28.attn_output.weight
+0.00.017.959 D create_tensor: loading tensor blk.28.ffn_norm.weight
+0.00.017.966 D create_tensor: loading tensor blk.28.ffn_gate.weight
+0.00.017.972 D create_tensor: loading tensor blk.28.ffn_down.weight
+0.00.017.977 D create_tensor: loading tensor blk.28.ffn_up.weight
+0.00.017.987 D create_tensor: loading tensor blk.29.attn_norm.weight
+0.00.017.993 D create_tensor: loading tensor blk.29.attn_q.weight
+0.00.017.998 D create_tensor: loading tensor blk.29.attn_k.weight
+0.00.018.005 D create_tensor: loading tensor blk.29.attn_v.weight
+0.00.018.016 D create_tensor: loading tensor blk.29.attn_output.weight
+0.00.018.024 D create_tensor: loading tensor blk.29.ffn_norm.weight
+0.00.018.030 D create_tensor: loading tensor blk.29.ffn_gate.weight
+0.00.018.035 D create_tensor: loading tensor blk.29.ffn_down.weight
+0.00.018.040 D create_tensor: loading tensor blk.29.ffn_up.weight
+0.00.018.051 D create_tensor: loading tensor blk.30.attn_norm.weight
+0.00.018.057 D create_tensor: loading tensor blk.30.attn_q.weight
+0.00.018.064 D create_tensor: loading tensor blk.30.attn_k.weight
+0.00.018.069 D create_tensor: loading tensor blk.30.attn_v.weight
+0.00.018.080 D create_tensor: loading tensor blk.30.attn_output.weight
+0.00.018.089 D create_tensor: loading tensor blk.30.ffn_norm.weight
+0.00.018.095 D create_tensor: loading tensor blk.30.ffn_gate.weight
+0.00.018.101 D create_tensor: loading tensor blk.30.ffn_down.weight
+0.00.018.107 D create_tensor: loading tensor blk.30.ffn_up.weight
+0.00.018.118 D create_tensor: loading tensor blk.31.attn_norm.weight
+0.00.018.126 D create_tensor: loading tensor blk.31.attn_q.weight
+0.00.018.133 D create_tensor: loading tensor blk.31.attn_k.weight
+0.00.018.139 D create_tensor: loading tensor blk.31.attn_v.weight
+0.00.018.149 D create_tensor: loading tensor blk.31.attn_output.weight
+0.00.018.158 D create_tensor: loading tensor blk.31.ffn_norm.weight
+0.00.018.166 D create_tensor: loading tensor blk.31.ffn_gate.weight
+0.00.018.173 D create_tensor: loading tensor blk.31.ffn_down.weight
+0.00.018.179 D create_tensor: loading tensor blk.31.ffn_up.weight
+0.00.018.555 D done_getting_tensors: tensor 'token_embd.weight' (q4_K) (and 65 others) cannot be used with preferred buffer type CPU_REPACK, using CPU instead
+0.00.018.580 I load_tensors:          CPU model buffer size =     0.00 MiB
+0.00.018.581 I load_tensors:   CPU_REPACK model buffer size =     0.00 MiB
+0.00.018.610 I llama_context: constructing llama_context
+0.00.018.612 I llama_context: n_seq_max     = 1
+0.00.018.612 I llama_context: n_ctx         = 4096
+0.00.018.612 I llama_context: n_ctx_seq     = 4096
+0.00.018.612 I llama_context: n_batch       = 2048
+0.00.018.612 I llama_context: n_ubatch      = 1024
+0.00.018.612 I llama_context: causal_attn   = 1
+0.00.018.613 I llama_context: flash_attn    = auto
+0.00.018.613 I llama_context: kv_unified    = false
+0.00.018.613 I llama_context: freq_base     = 10000.0
+0.00.018.614 I llama_context: freq_scale    = 1
+0.00.018.614 I llama_context: n_rs_seq      = 0
+0.00.018.614 I llama_context: n_outputs_max = 2048
+0.00.018.619 D set_abort_callback: call
+0.00.018.627 I llama_context:        CPU  output buffer size =     0.12 MiB
+0.00.018.643 D llama_kv_cache: layer   0: dev = CPU
+0.00.018.647 D llama_kv_cache: layer   1: dev = CPU
+0.00.018.647 D llama_kv_cache: layer   2: dev = CPU
+0.00.018.648 D llama_kv_cache: layer   3: dev = CPU
+0.00.018.648 D llama_kv_cache: layer   4: dev = CPU
+0.00.018.651 D llama_kv_cache: layer   5: dev = CPU
+0.00.018.651 D llama_kv_cache: layer   6: dev = CPU
+0.00.018.652 D llama_kv_cache: layer   7: dev = CPU
+0.00.018.652 D llama_kv_cache: layer   8: dev = CPU
+0.00.018.653 D llama_kv_cache: layer   9: dev = CPU
+0.00.018.653 D llama_kv_cache: layer  10: dev = CPU
+0.00.018.654 D llama_kv_cache: layer  11: dev = CPU
+0.00.018.656 D llama_kv_cache: layer  12: dev = CPU
+0.00.018.656 D llama_kv_cache: layer  13: dev = CPU
+0.00.018.657 D llama_kv_cache: layer  14: dev = CPU
+0.00.018.657 D llama_kv_cache: layer  15: dev = CPU
+0.00.018.658 D llama_kv_cache: layer  16: dev = CPU
+0.00.018.659 D llama_kv_cache: layer  17: dev = CPU
+0.00.018.659 D llama_kv_cache: layer  18: dev = CPU
+0.00.018.661 D llama_kv_cache: layer  19: dev = CPU
+0.00.018.661 D llama_kv_cache: layer  20: dev = CPU
+0.00.018.662 D llama_kv_cache: layer  21: dev = CPU
+0.00.018.662 D llama_kv_cache: layer  22: dev = CPU
+0.00.018.663 D llama_kv_cache: layer  23: dev = CPU
+0.00.018.665 D llama_kv_cache: layer  24: dev = CPU
+0.00.018.666 D llama_kv_cache: layer  25: dev = CPU
+0.00.018.666 D llama_kv_cache: layer  26: dev = CPU
+0.00.018.667 D llama_kv_cache: layer  27: dev = CPU
+0.00.018.667 D llama_kv_cache: layer  28: dev = CPU
+0.00.018.667 D llama_kv_cache: layer  29: dev = CPU
+0.00.018.668 D llama_kv_cache: layer  30: dev = CPU
+0.00.018.668 D llama_kv_cache: layer  31: dev = CPU
+0.00.018.670 I llama_kv_cache:        CPU KV buffer size =     0.00 MiB
+0.00.018.671 I llama_kv_cache: size = 2048.00 MiB (  4096 cells,  32 layers,  1/1 seqs), K (f16): 1024.00 MiB, V (f16): 1024.00 MiB
+0.00.018.672 I llama_kv_cache: attn_rot_k = 0, n_embd_head_k_all = 128
+0.00.018.672 I llama_kv_cache: attn_rot_v = 0, n_embd_head_k_all = 128
+0.00.018.672 D llama_context: enumerating backends
+0.00.018.673 D llama_context: backend_ptrs.size() = 2
+0.00.018.673 I sched_reserve: reserving ...
+0.00.018.673 D sched_reserve: max_nodes = 2328
+0.00.018.733 D sched_reserve: reserving full memory module
+0.00.018.735 D sched_reserve: worst-case: n_tokens = 1024, n_seqs = 1, n_outputs = 1
+0.00.018.736 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.00.018.883 I resolve_fused_ops: Flash Attention enabled
+0.00.018.884 I resolve_fused_ops: resolving fused Gated Delta Net support:
+0.00.018.884 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.00.019.008 I resolve_fused_ops: fused Gated Delta Net (autoregressive) enabled
+0.00.019.009 D graph_reserve: reserving a graph for ubatch with n_tokens =   16, n_seqs =  1, n_outputs =   16
+0.00.019.133 I resolve_fused_ops: fused Gated Delta Net (chunked) enabled
+0.00.019.134 I resolve_fused_ops: resolving fused Lightning Indexer support:
+0.00.019.134 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.00.019.254 I resolve_fused_ops: Lightning Indexer enabled
+0.00.019.255 I resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+0.00.019.255 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.00.019.376 I resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+0.00.019.377 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.00.019.500 I resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+0.00.019.501 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.00.019.620 I resolve_fused_ops: fused DeepSeek V4 HC post enabled
+0.00.019.621 D graph_reserve: reserving a graph for ubatch with n_tokens = 1024, n_seqs =  1, n_outputs = 1024
+0.00.019.810 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.00.019.931 D graph_reserve: reserving a graph for ubatch with n_tokens = 1024, n_seqs =  1, n_outputs = 1024
+0.00.020.050 I sched_reserve:        CPU compute buffer size =   201.03 MiB
+0.00.020.051 I sched_reserve:        CPU compute buffer size =   201.03 MiB
+0.00.020.051 I sched_reserve: graph nodes  = 998
+0.00.020.051 I sched_reserve: graph splits = 1
+0.00.020.052 I sched_reserve: reserve took 1.38 ms, sched copies = 1
+0.00.020.085 I common_memory_breakdown_print: | memory breakdown [MiB] | total   free    self   model   context   compute    unaccounted |
+0.00.020.086 I common_memory_breakdown_print: |   - Host               |                 2521 =    71 +    2048 +     402                |
+0.00.020.087 I common_memory_breakdown_print: |   - CPU_REPACK         |                 3819 =  3819 +       0 +       0                |
+0.00.020.389 I common_params_fit_impl: projected to use 2521 MiB of host memory vs. 16384 MiB of total host memory
+0.00.020.390 I common_params_fit_impl: will leave 13862 >= 1024 MiB of system memory, no changes needed
+0.00.020.391 I common_fit_params: successfully fit params to free device memory
+0.00.020.392 I common_fit_params: fitting params to free memory took 0.02 seconds
+0.00.023.439 I llama_model_loader: loaded meta data with 21 key-value pairs and 291 tensors from models/llava-v1.5-7b-Q4_K_M.gguf (version GGUF V3 (latest))
+0.00.023.444 I llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+0.00.023.445 I llama_model_loader: - kv   0:                       general.architecture str              = llama
+0.00.023.445 I llama_model_loader: - kv   1:                               general.name str              = LLaMA v2
+0.00.023.446 I llama_model_loader: - kv   2:                       llama.context_length u32              = 4096
+0.00.023.446 I llama_model_loader: - kv   3:                     llama.embedding_length u32              = 4096
+0.00.023.447 I llama_model_loader: - kv   4:                          llama.block_count u32              = 32
+0.00.023.447 I llama_model_loader: - kv   5:                  llama.feed_forward_length u32              = 11008
+0.00.023.447 I llama_model_loader: - kv   6:                 llama.rope.dimension_count u32              = 128
+0.00.023.448 I llama_model_loader: - kv   7:                 llama.attention.head_count u32              = 32
+0.00.023.448 I llama_model_loader: - kv   8:              llama.attention.head_count_kv u32              = 32
+0.00.023.449 I llama_model_loader: - kv   9:     llama.attention.layer_norm_rms_epsilon f32              = 0.000010
+0.00.023.449 I llama_model_loader: - kv  10:                          general.file_type u32              = 15
+0.00.023.450 I llama_model_loader: - kv  11:                       tokenizer.ggml.model str              = llama
+0.00.025.264 I llama_model_loader: - kv  12:                      tokenizer.ggml.tokens arr[str,32000]   = ["<unk>", "<s>", "</s>", "<0x00>", "<...
+0.00.028.821 I llama_model_loader: - kv  13:                      tokenizer.ggml.scores arr[f32,32000]   = [0.000000, 0.000000, 0.000000, 0.0000...
+0.00.029.368 I llama_model_loader: - kv  14:                  tokenizer.ggml.token_type arr[i32,32000]   = [2, 3, 3, 6, 6, 6, 6, 6, 6, 6, 6, 6, ...
+0.00.029.369 I llama_model_loader: - kv  15:                tokenizer.ggml.bos_token_id u32              = 1
+0.00.029.369 I llama_model_loader: - kv  16:                tokenizer.ggml.eos_token_id u32              = 2
+0.00.029.370 I llama_model_loader: - kv  17:            tokenizer.ggml.padding_token_id u32              = 0
+0.00.029.370 I llama_model_loader: - kv  18:               tokenizer.ggml.add_bos_token bool             = true
+0.00.029.371 I llama_model_loader: - kv  19:               tokenizer.ggml.add_eos_token bool             = false
+0.00.029.371 I llama_model_loader: - kv  20:               general.quantization_version u32              = 2
+0.00.029.371 I llama_model_loader: - type  f32:   65 tensors
+0.00.029.372 I llama_model_loader: - type q4_K:  193 tensors
+0.00.029.372 I llama_model_loader: - type q6_K:   33 tensors
+0.00.029.372 I print_info: file format = GGUF V3 (latest)
+0.00.029.372 I print_info: file type   = Q4_K - Medium
+0.00.029.373 I print_info: file size   = 3.80 GiB (4.84 BPW) 
+0.00.030.954 D init_tokenizer: initializing tokenizer for type 1
+0.00.031.648 I load: 0 unused tokens
+0.00.032.403 D load: control token:      1 '<s>' is not marked as EOG
+0.00.032.850 I load: printing all EOG tokens:
+0.00.032.851 I load:   - 2 ('</s>')
+0.00.032.864 I load: special tokens cache size = 3
+0.00.033.827 I load: token to piece cache size = 0.1684 MB
+0.00.033.829 I print_info: arch                  = llama
+0.00.033.829 I print_info: vocab_only            = 0
+0.00.033.830 I print_info: no_alloc              = 0
+0.00.033.830 I print_info: n_ctx_train           = 4096
+0.00.033.830 I print_info: n_embd_inp            = 4096
+0.00.033.830 I print_info: n_embd                = 4096
+0.00.033.830 I print_info: n_embd_out            = 4096
+0.00.033.830 I print_info: n_layer               = 32
+0.00.033.830 I print_info: n_layer_all           = 32
+0.00.033.832 I print_info: n_head                = 32
+0.00.033.833 I print_info: n_head_kv             = 32
+0.00.033.833 I print_info: n_rot                 = 128
+0.00.033.833 I print_info: n_swa                 = 0
+0.00.033.833 I print_info: is_swa_any            = 0
+0.00.033.834 I print_info: n_embd_head_k         = 128
+0.00.033.834 I print_info: n_embd_head_v         = 128
+0.00.033.834 I print_info: n_gqa                 = 1
+0.00.033.835 I print_info: n_embd_k_gqa          = 4096
+0.00.033.836 I print_info: n_embd_v_gqa          = 4096
+0.00.033.836 I print_info: f_norm_eps            = 0.0e+00
+0.00.033.836 I print_info: f_norm_rms_eps        = 1.0e-05
+0.00.033.837 I print_info: f_clamp_kqv           = 0.0e+00
+0.00.033.837 I print_info: f_max_alibi_bias      = 0.0e+00
+0.00.033.837 I print_info: f_logit_scale         = 0.0e+00
+0.00.033.837 I print_info: f_attn_scale          = 0.0e+00
+0.00.033.837 I print_info: f_attn_value_scale    = 0.0000
+0.00.033.838 I print_info: n_ff                  = 11008
+0.00.033.838 I print_info: n_expert              = 0
+0.00.033.838 I print_info: n_expert_used         = 0
+0.00.033.838 I print_info: n_expert_groups       = 0
+0.00.033.838 I print_info: n_group_used          = 0
+0.00.033.839 I print_info: causal attn           = 1
+0.00.033.839 I print_info: pooling type          = -1
+0.00.033.839 I print_info: rope type             = 0
+0.00.033.839 I print_info: rope scaling          = linear
+0.00.033.839 I print_info: freq_base_train       = 10000.0
+0.00.033.840 I print_info: freq_scale_train      = 1
+0.00.033.840 I print_info: n_ctx_orig_yarn       = 4096
+0.00.033.840 I print_info: rope_yarn_log_mul     = 0.0000
+0.00.033.840 I print_info: rope_finetuned        = unknown
+0.00.033.840 I print_info: model type            = 7B
+0.00.033.841 I print_info: model params          = 6.74 B
+0.00.033.841 I print_info: general.name          = LLaMA v2
+0.00.033.841 I print_info: vocab type            = SPM
+0.00.033.841 I print_info: n_vocab               = 32000
+0.00.033.842 I print_info: n_merges              = 0
+0.00.033.842 I print_info: BOS token             = 1 '<s>'
+0.00.033.842 I print_info: EOS token             = 2 '</s>'
+0.00.033.842 I print_info: UNK token             = 0 '<unk>'
+0.00.033.842 I print_info: PAD token             = 0 '<unk>'
+0.00.033.843 I print_info: LF token              = 13 '<0x0A>'
+0.00.033.843 I print_info: EOG token             = 2 '</s>'
+0.00.033.843 I print_info: max token length      = 48
+0.00.033.843 I load_tensors: loading model tensors, this can take a while... (mmap = true, direct_io = false)
+0.00.033.845 D load_tensors: layer   0 assigned to device CPU, is_swa = 0
+0.00.033.845 D load_tensors: layer   1 assigned to device CPU, is_swa = 0
+0.00.033.845 D load_tensors: layer   2 assigned to device CPU, is_swa = 0
+0.00.033.845 D load_tensors: layer   3 assigned to device CPU, is_swa = 0
+0.00.033.846 D load_tensors: layer   4 assigned to device CPU, is_swa = 0
+0.00.033.846 D load_tensors: layer   5 assigned to device CPU, is_swa = 0
+0.00.033.846 D load_tensors: layer   6 assigned to device CPU, is_swa = 0
+0.00.033.846 D load_tensors: layer   7 assigned to device CPU, is_swa = 0
+0.00.033.846 D load_tensors: layer   8 assigned to device CPU, is_swa = 0
+0.00.033.848 D load_tensors: layer   9 assigned to device CPU, is_swa = 0
+0.00.033.848 D load_tensors: layer  10 assigned to device CPU, is_swa = 0
+0.00.033.849 D load_tensors: layer  11 assigned to device CPU, is_swa = 0
+0.00.033.849 D load_tensors: layer  12 assigned to device CPU, is_swa = 0
+0.00.033.849 D load_tensors: layer  13 assigned to device CPU, is_swa = 0
+0.00.033.849 D load_tensors: layer  14 assigned to device CPU, is_swa = 0
+0.00.033.849 D load_tensors: layer  15 assigned to device CPU, is_swa = 0
+0.00.033.849 D load_tensors: layer  16 assigned to device CPU, is_swa = 0
+0.00.033.849 D load_tensors: layer  17 assigned to device CPU, is_swa = 0
+0.00.033.851 D load_tensors: layer  18 assigned to device CPU, is_swa = 0
+0.00.033.852 D load_tensors: layer  19 assigned to device CPU, is_swa = 0
+0.00.033.852 D load_tensors: layer  20 assigned to device CPU, is_swa = 0
+0.00.033.852 D load_tensors: layer  21 assigned to device CPU, is_swa = 0
+0.00.033.852 D load_tensors: layer  22 assigned to device CPU, is_swa = 0
+0.00.033.852 D load_tensors: layer  23 assigned to device CPU, is_swa = 0
+0.00.033.852 D load_tensors: layer  24 assigned to device CPU, is_swa = 0
+0.00.033.853 D load_tensors: layer  25 assigned to device CPU, is_swa = 0
+0.00.033.853 D load_tensors: layer  26 assigned to device CPU, is_swa = 0
+0.00.033.853 D load_tensors: layer  27 assigned to device CPU, is_swa = 0
+0.00.033.853 D load_tensors: layer  28 assigned to device CPU, is_swa = 0
+0.00.033.853 D load_tensors: layer  29 assigned to device CPU, is_swa = 0
+0.00.033.855 D load_tensors: layer  30 assigned to device CPU, is_swa = 0
+0.00.033.855 D load_tensors: layer  31 assigned to device CPU, is_swa = 0
+0.00.033.855 D load_tensors: layer  32 assigned to device CPU, is_swa = 0
+0.00.033.865 D create_tensor: loading tensor token_embd.weight
+0.00.033.873 D create_tensor: loading tensor output_norm.weight
+0.00.033.877 D create_tensor: loading tensor output.weight
+0.00.033.885 D create_tensor: loading tensor blk.0.attn_norm.weight
+0.00.033.890 D create_tensor: loading tensor blk.0.attn_q.weight
+0.00.033.893 D create_tensor: loading tensor blk.0.attn_k.weight
+0.00.033.897 D create_tensor: loading tensor blk.0.attn_v.weight
+0.00.033.902 D create_tensor: loading tensor blk.0.attn_output.weight
+0.00.033.909 D create_tensor: loading tensor blk.0.ffn_norm.weight
+0.00.033.913 D create_tensor: loading tensor blk.0.ffn_gate.weight
+0.00.033.917 D create_tensor: loading tensor blk.0.ffn_down.weight
+0.00.033.920 D create_tensor: loading tensor blk.0.ffn_up.weight
+0.00.033.927 D create_tensor: loading tensor blk.1.attn_norm.weight
+0.00.033.931 D create_tensor: loading tensor blk.1.attn_q.weight
+0.00.033.934 D create_tensor: loading tensor blk.1.attn_k.weight
+0.00.033.938 D create_tensor: loading tensor blk.1.attn_v.weight
+0.00.033.944 D create_tensor: loading tensor blk.1.attn_output.weight
+0.00.033.950 D create_tensor: loading tensor blk.1.ffn_norm.weight
+0.00.033.954 D create_tensor: loading tensor blk.1.ffn_gate.weight
+0.00.033.957 D create_tensor: loading tensor blk.1.ffn_down.weight
+0.00.033.965 D create_tensor: loading tensor blk.1.ffn_up.weight
+0.00.033.972 D create_tensor: loading tensor blk.2.attn_norm.weight
+0.00.033.975 D create_tensor: loading tensor blk.2.attn_q.weight
+0.00.033.978 D create_tensor: loading tensor blk.2.attn_k.weight
+0.00.033.981 D create_tensor: loading tensor blk.2.attn_v.weight
+0.00.033.987 D create_tensor: loading tensor blk.2.attn_output.weight
+0.00.033.995 D create_tensor: loading tensor blk.2.ffn_norm.weight
+0.00.033.999 D create_tensor: loading tensor blk.2.ffn_gate.weight
+0.00.034.002 D create_tensor: loading tensor blk.2.ffn_down.weight
+0.00.034.005 D create_tensor: loading tensor blk.2.ffn_up.weight
+0.00.034.012 D create_tensor: loading tensor blk.3.attn_norm.weight
+0.00.034.016 D create_tensor: loading tensor blk.3.attn_q.weight
+0.00.034.019 D create_tensor: loading tensor blk.3.attn_k.weight
+0.00.034.022 D create_tensor: loading tensor blk.3.attn_v.weight
+0.00.034.028 D create_tensor: loading tensor blk.3.attn_output.weight
+0.00.034.034 D create_tensor: loading tensor blk.3.ffn_norm.weight
+0.00.034.037 D create_tensor: loading tensor blk.3.ffn_gate.weight
+0.00.034.040 D create_tensor: loading tensor blk.3.ffn_down.weight
+0.00.034.044 D create_tensor: loading tensor blk.3.ffn_up.weight
+0.00.034.051 D create_tensor: loading tensor blk.4.attn_norm.weight
+0.00.034.056 D create_tensor: loading tensor blk.4.attn_q.weight
+0.00.034.060 D create_tensor: loading tensor blk.4.attn_k.weight
+0.00.034.064 D create_tensor: loading tensor blk.4.attn_v.weight
+0.00.034.070 D create_tensor: loading tensor blk.4.attn_output.weight
+0.00.034.076 D create_tensor: loading tensor blk.4.ffn_norm.weight
+0.00.034.080 D create_tensor: loading tensor blk.4.ffn_gate.weight
+0.00.034.084 D create_tensor: loading tensor blk.4.ffn_down.weight
+0.00.034.089 D create_tensor: loading tensor blk.4.ffn_up.weight
+0.00.034.098 D create_tensor: loading tensor blk.5.attn_norm.weight
+0.00.034.104 D create_tensor: loading tensor blk.5.attn_q.weight
+0.00.034.108 D create_tensor: loading tensor blk.5.attn_k.weight
+0.00.034.112 D create_tensor: loading tensor blk.5.attn_v.weight
+0.00.034.117 D create_tensor: loading tensor blk.5.attn_output.weight
+0.00.034.123 D create_tensor: loading tensor blk.5.ffn_norm.weight
+0.00.034.128 D create_tensor: loading tensor blk.5.ffn_gate.weight
+0.00.034.132 D create_tensor: loading tensor blk.5.ffn_down.weight
+0.00.034.136 D create_tensor: loading tensor blk.5.ffn_up.weight
+0.00.034.144 D create_tensor: loading tensor blk.6.attn_norm.weight
+0.00.034.148 D create_tensor: loading tensor blk.6.attn_q.weight
+0.00.034.152 D create_tensor: loading tensor blk.6.attn_k.weight
+0.00.034.157 D create_tensor: loading tensor blk.6.attn_v.weight
+0.00.034.163 D create_tensor: loading tensor blk.6.attn_output.weight
+0.00.034.170 D create_tensor: loading tensor blk.6.ffn_norm.weight
+0.00.034.174 D create_tensor: loading tensor blk.6.ffn_gate.weight
+0.00.034.179 D create_tensor: loading tensor blk.6.ffn_down.weight
+0.00.034.183 D create_tensor: loading tensor blk.6.ffn_up.weight
+0.00.034.191 D create_tensor: loading tensor blk.7.attn_norm.weight
+0.00.034.196 D create_tensor: loading tensor blk.7.attn_q.weight
+0.00.034.200 D create_tensor: loading tensor blk.7.attn_k.weight
+0.00.034.206 D create_tensor: loading tensor blk.7.attn_v.weight
+0.00.034.215 D create_tensor: loading tensor blk.7.attn_output.weight
+0.00.034.225 D create_tensor: loading tensor blk.7.ffn_norm.weight
+0.00.034.229 D create_tensor: loading tensor blk.7.ffn_gate.weight
+0.00.034.233 D create_tensor: loading tensor blk.7.ffn_down.weight
+0.00.034.237 D create_tensor: loading tensor blk.7.ffn_up.weight
+0.00.034.244 D create_tensor: loading tensor blk.8.attn_norm.weight
+0.00.034.249 D create_tensor: loading tensor blk.8.attn_q.weight
+0.00.034.253 D create_tensor: loading tensor blk.8.attn_k.weight
+0.00.034.258 D create_tensor: loading tensor blk.8.attn_v.weight
+0.00.034.265 D create_tensor: loading tensor blk.8.attn_output.weight
+0.00.034.273 D create_tensor: loading tensor blk.8.ffn_norm.weight
+0.00.034.278 D create_tensor: loading tensor blk.8.ffn_gate.weight
+0.00.034.282 D create_tensor: loading tensor blk.8.ffn_down.weight
+0.00.034.286 D create_tensor: loading tensor blk.8.ffn_up.weight
+0.00.034.294 D create_tensor: loading tensor blk.9.attn_norm.weight
+0.00.034.299 D create_tensor: loading tensor blk.9.attn_q.weight
+0.00.034.303 D create_tensor: loading tensor blk.9.attn_k.weight
+0.00.034.307 D create_tensor: loading tensor blk.9.attn_v.weight
+0.00.034.314 D create_tensor: loading tensor blk.9.attn_output.weight
+0.00.034.321 D create_tensor: loading tensor blk.9.ffn_norm.weight
+0.00.034.326 D create_tensor: loading tensor blk.9.ffn_gate.weight
+0.00.034.329 D create_tensor: loading tensor blk.9.ffn_down.weight
+0.00.034.333 D create_tensor: loading tensor blk.9.ffn_up.weight
+0.00.034.341 D create_tensor: loading tensor blk.10.attn_norm.weight
+0.00.034.346 D create_tensor: loading tensor blk.10.attn_q.weight
+0.00.034.350 D create_tensor: loading tensor blk.10.attn_k.weight
+0.00.034.355 D create_tensor: loading tensor blk.10.attn_v.weight
+0.00.034.363 D create_tensor: loading tensor blk.10.attn_output.weight
+0.00.034.371 D create_tensor: loading tensor blk.10.ffn_norm.weight
+0.00.034.376 D create_tensor: loading tensor blk.10.ffn_gate.weight
+0.00.034.380 D create_tensor: loading tensor blk.10.ffn_down.weight
+0.00.034.384 D create_tensor: loading tensor blk.10.ffn_up.weight
+0.00.034.391 D create_tensor: loading tensor blk.11.attn_norm.weight
+0.00.034.396 D create_tensor: loading tensor blk.11.attn_q.weight
+0.00.034.405 D create_tensor: loading tensor blk.11.attn_k.weight
+0.00.034.410 D create_tensor: loading tensor blk.11.attn_v.weight
+0.00.034.417 D create_tensor: loading tensor blk.11.attn_output.weight
+0.00.034.424 D create_tensor: loading tensor blk.11.ffn_norm.weight
+0.00.034.429 D create_tensor: loading tensor blk.11.ffn_gate.weight
+0.00.034.433 D create_tensor: loading tensor blk.11.ffn_down.weight
+0.00.034.437 D create_tensor: loading tensor blk.11.ffn_up.weight
+0.00.034.445 D create_tensor: loading tensor blk.12.attn_norm.weight
+0.00.034.450 D create_tensor: loading tensor blk.12.attn_q.weight
+0.00.034.454 D create_tensor: loading tensor blk.12.attn_k.weight
+0.00.034.458 D create_tensor: loading tensor blk.12.attn_v.weight
+0.00.034.464 D create_tensor: loading tensor blk.12.attn_output.weight
+0.00.034.470 D create_tensor: loading tensor blk.12.ffn_norm.weight
+0.00.034.475 D create_tensor: loading tensor blk.12.ffn_gate.weight
+0.00.034.479 D create_tensor: loading tensor blk.12.ffn_down.weight
+0.00.034.484 D create_tensor: loading tensor blk.12.ffn_up.weight
+0.00.034.493 D create_tensor: loading tensor blk.13.attn_norm.weight
+0.00.034.499 D create_tensor: loading tensor blk.13.attn_q.weight
+0.00.034.503 D create_tensor: loading tensor blk.13.attn_k.weight
+0.00.034.510 D create_tensor: loading tensor blk.13.attn_v.weight
+0.00.034.517 D create_tensor: loading tensor blk.13.attn_output.weight
+0.00.034.525 D create_tensor: loading tensor blk.13.ffn_norm.weight
+0.00.034.530 D create_tensor: loading tensor blk.13.ffn_gate.weight
+0.00.034.534 D create_tensor: loading tensor blk.13.ffn_down.weight
+0.00.034.538 D create_tensor: loading tensor blk.13.ffn_up.weight
+0.00.034.546 D create_tensor: loading tensor blk.14.attn_norm.weight
+0.00.034.551 D create_tensor: loading tensor blk.14.attn_q.weight
+0.00.034.556 D create_tensor: loading tensor blk.14.attn_k.weight
+0.00.034.561 D create_tensor: loading tensor blk.14.attn_v.weight
+0.00.034.568 D create_tensor: loading tensor blk.14.attn_output.weight
+0.00.034.575 D create_tensor: loading tensor blk.14.ffn_norm.weight
+0.00.034.579 D create_tensor: loading tensor blk.14.ffn_gate.weight
+0.00.034.584 D create_tensor: loading tensor blk.14.ffn_down.weight
+0.00.034.588 D create_tensor: loading tensor blk.14.ffn_up.weight
+0.00.034.597 D create_tensor: loading tensor blk.15.attn_norm.weight
+0.00.034.602 D create_tensor: loading tensor blk.15.attn_q.weight
+0.00.034.606 D create_tensor: loading tensor blk.15.attn_k.weight
+0.00.034.610 D create_tensor: loading tensor blk.15.attn_v.weight
+0.00.034.618 D create_tensor: loading tensor blk.15.attn_output.weight
+0.00.034.625 D create_tensor: loading tensor blk.15.ffn_norm.weight
+0.00.034.629 D create_tensor: loading tensor blk.15.ffn_gate.weight
+0.00.034.633 D create_tensor: loading tensor blk.15.ffn_down.weight
+0.00.034.637 D create_tensor: loading tensor blk.15.ffn_up.weight
+0.00.034.646 D create_tensor: loading tensor blk.16.attn_norm.weight
+0.00.034.651 D create_tensor: loading tensor blk.16.attn_q.weight
+0.00.034.655 D create_tensor: loading tensor blk.16.attn_k.weight
+0.00.034.661 D create_tensor: loading tensor blk.16.attn_v.weight
+0.00.034.670 D create_tensor: loading tensor blk.16.attn_output.weight
+0.00.034.679 D create_tensor: loading tensor blk.16.ffn_norm.weight
+0.00.034.684 D create_tensor: loading tensor blk.16.ffn_gate.weight
+0.00.034.695 D create_tensor: loading tensor blk.16.ffn_down.weight
+0.00.034.700 D create_tensor: loading tensor blk.16.ffn_up.weight
+0.00.034.709 D create_tensor: loading tensor blk.17.attn_norm.weight
+0.00.034.715 D create_tensor: loading tensor blk.17.attn_q.weight
+0.00.034.722 D create_tensor: loading tensor blk.17.attn_k.weight
+0.00.034.727 D create_tensor: loading tensor blk.17.attn_v.weight
+0.00.034.739 D create_tensor: loading tensor blk.17.attn_output.weight
+0.00.034.748 D create_tensor: loading tensor blk.17.ffn_norm.weight
+0.00.034.753 D create_tensor: loading tensor blk.17.ffn_gate.weight
+0.00.034.758 D create_tensor: loading tensor blk.17.ffn_down.weight
+0.00.034.763 D create_tensor: loading tensor blk.17.ffn_up.weight
+0.00.034.772 D create_tensor: loading tensor blk.18.attn_norm.weight
+0.00.034.777 D create_tensor: loading tensor blk.18.attn_q.weight
+0.00.034.781 D create_tensor: loading tensor blk.18.attn_k.weight
+0.00.034.787 D create_tensor: loading tensor blk.18.attn_v.weight
+0.00.034.795 D create_tensor: loading tensor blk.18.attn_output.weight
+0.00.034.804 D create_tensor: loading tensor blk.18.ffn_norm.weight
+0.00.034.810 D create_tensor: loading tensor blk.18.ffn_gate.weight
+0.00.034.816 D create_tensor: loading tensor blk.18.ffn_down.weight
+0.00.034.820 D create_tensor: loading tensor blk.18.ffn_up.weight
+0.00.034.830 D create_tensor: loading tensor blk.19.attn_norm.weight
+0.00.034.836 D create_tensor: loading tensor blk.19.attn_q.weight
+0.00.034.840 D create_tensor: loading tensor blk.19.attn_k.weight
+0.00.034.846 D create_tensor: loading tensor blk.19.attn_v.weight
+0.00.034.855 D create_tensor: loading tensor blk.19.attn_output.weight
+0.00.034.864 D create_tensor: loading tensor blk.19.ffn_norm.weight
+0.00.034.869 D create_tensor: loading tensor blk.19.ffn_gate.weight
+0.00.034.872 D create_tensor: loading tensor blk.19.ffn_down.weight
+0.00.034.877 D create_tensor: loading tensor blk.19.ffn_up.weight
+0.00.034.887 D create_tensor: loading tensor blk.20.attn_norm.weight
+0.00.034.892 D create_tensor: loading tensor blk.20.attn_q.weight
+0.00.034.897 D create_tensor: loading tensor blk.20.attn_k.weight
+0.00.034.901 D create_tensor: loading tensor blk.20.attn_v.weight
+0.00.034.908 D create_tensor: loading tensor blk.20.attn_output.weight
+0.00.034.916 D create_tensor: loading tensor blk.20.ffn_norm.weight
+0.00.034.921 D create_tensor: loading tensor blk.20.ffn_gate.weight
+0.00.034.931 D create_tensor: loading tensor blk.20.ffn_down.weight
+0.00.034.939 D create_tensor: loading tensor blk.20.ffn_up.weight
+0.00.034.949 D create_tensor: loading tensor blk.21.attn_norm.weight
+0.00.034.956 D create_tensor: loading tensor blk.21.attn_q.weight
+0.00.034.961 D create_tensor: loading tensor blk.21.attn_k.weight
+0.00.034.966 D create_tensor: loading tensor blk.21.attn_v.weight
+0.00.034.975 D create_tensor: loading tensor blk.21.attn_output.weight
+0.00.034.983 D create_tensor: loading tensor blk.21.ffn_norm.weight
+0.00.034.988 D create_tensor: loading tensor blk.21.ffn_gate.weight
+0.00.034.993 D create_tensor: loading tensor blk.21.ffn_down.weight
+0.00.034.998 D create_tensor: loading tensor blk.21.ffn_up.weight
+0.00.035.006 D create_tensor: loading tensor blk.22.attn_norm.weight
+0.00.035.013 D create_tensor: loading tensor blk.22.attn_q.weight
+0.00.035.018 D create_tensor: loading tensor blk.22.attn_k.weight
+0.00.035.023 D create_tensor: loading tensor blk.22.attn_v.weight
+0.00.035.032 D create_tensor: loading tensor blk.22.attn_output.weight
+0.00.035.041 D create_tensor: loading tensor blk.22.ffn_norm.weight
+0.00.035.046 D create_tensor: loading tensor blk.22.ffn_gate.weight
+0.00.035.057 D create_tensor: loading tensor blk.22.ffn_down.weight
+0.00.035.066 D create_tensor: loading tensor blk.22.ffn_up.weight
+0.00.035.076 D create_tensor: loading tensor blk.23.attn_norm.weight
+0.00.035.083 D create_tensor: loading tensor blk.23.attn_q.weight
+0.00.035.089 D create_tensor: loading tensor blk.23.attn_k.weight
+0.00.035.094 D create_tensor: loading tensor blk.23.attn_v.weight
+0.00.035.102 D create_tensor: loading tensor blk.23.attn_output.weight
+0.00.035.110 D create_tensor: loading tensor blk.23.ffn_norm.weight
+0.00.035.115 D create_tensor: loading tensor blk.23.ffn_gate.weight
+0.00.035.122 D create_tensor: loading tensor blk.23.ffn_down.weight
+0.00.035.127 D create_tensor: loading tensor blk.23.ffn_up.weight
+0.00.035.135 D create_tensor: loading tensor blk.24.attn_norm.weight
+0.00.035.141 D create_tensor: loading tensor blk.24.attn_q.weight
+0.00.035.145 D create_tensor: loading tensor blk.24.attn_k.weight
+0.00.035.151 D create_tensor: loading tensor blk.24.attn_v.weight
+0.00.035.161 D create_tensor: loading tensor blk.24.attn_output.weight
+0.00.035.169 D create_tensor: loading tensor blk.24.ffn_norm.weight
+0.00.035.175 D create_tensor: loading tensor blk.24.ffn_gate.weight
+0.00.035.179 D create_tensor: loading tensor blk.24.ffn_down.weight
+0.00.035.184 D create_tensor: loading tensor blk.24.ffn_up.weight
+0.00.035.192 D create_tensor: loading tensor blk.25.attn_norm.weight
+0.00.035.198 D create_tensor: loading tensor blk.25.attn_q.weight
+0.00.035.203 D create_tensor: loading tensor blk.25.attn_k.weight
+0.00.035.209 D create_tensor: loading tensor blk.25.attn_v.weight
+0.00.035.220 D create_tensor: loading tensor blk.25.attn_output.weight
+0.00.035.228 D create_tensor: loading tensor blk.25.ffn_norm.weight
+0.00.035.233 D create_tensor: loading tensor blk.25.ffn_gate.weight
+0.00.035.238 D create_tensor: loading tensor blk.25.ffn_down.weight
+0.00.035.242 D create_tensor: loading tensor blk.25.ffn_up.weight
+0.00.035.251 D create_tensor: loading tensor blk.26.attn_norm.weight
+0.00.035.256 D create_tensor: loading tensor blk.26.attn_q.weight
+0.00.035.261 D create_tensor: loading tensor blk.26.attn_k.weight
+0.00.035.267 D create_tensor: loading tensor blk.26.attn_v.weight
+0.00.035.277 D create_tensor: loading tensor blk.26.attn_output.weight
+0.00.035.285 D create_tensor: loading tensor blk.26.ffn_norm.weight
+0.00.035.290 D create_tensor: loading tensor blk.26.ffn_gate.weight
+0.00.035.296 D create_tensor: loading tensor blk.26.ffn_down.weight
+0.00.035.301 D create_tensor: loading tensor blk.26.ffn_up.weight
+0.00.035.309 D create_tensor: loading tensor blk.27.attn_norm.weight
+0.00.035.315 D create_tensor: loading tensor blk.27.attn_q.weight
+0.00.035.320 D create_tensor: loading tensor blk.27.attn_k.weight
+0.00.035.326 D create_tensor: loading tensor blk.27.attn_v.weight
+0.00.035.336 D create_tensor: loading tensor blk.27.attn_output.weight
+0.00.035.344 D create_tensor: loading tensor blk.27.ffn_norm.weight
+0.00.035.349 D create_tensor: loading tensor blk.27.ffn_gate.weight
+0.00.035.353 D create_tensor: loading tensor blk.27.ffn_down.weight
+0.00.035.357 D create_tensor: loading tensor blk.27.ffn_up.weight
+0.00.035.367 D create_tensor: loading tensor blk.28.attn_norm.weight
+0.00.035.373 D create_tensor: loading tensor blk.28.attn_q.weight
+0.00.035.378 D create_tensor: loading tensor blk.28.attn_k.weight
+0.00.035.383 D create_tensor: loading tensor blk.28.attn_v.weight
+0.00.035.392 D create_tensor: loading tensor blk.28.attn_output.weight
+0.00.035.400 D create_tensor: loading tensor blk.28.ffn_norm.weight
+0.00.035.405 D create_tensor: loading tensor blk.28.ffn_gate.weight
+0.00.035.410 D create_tensor: loading tensor blk.28.ffn_down.weight
+0.00.035.417 D create_tensor: loading tensor blk.28.ffn_up.weight
+0.00.035.429 D create_tensor: loading tensor blk.29.attn_norm.weight
+0.00.035.435 D create_tensor: loading tensor blk.29.attn_q.weight
+0.00.035.442 D create_tensor: loading tensor blk.29.attn_k.weight
+0.00.035.447 D create_tensor: loading tensor blk.29.attn_v.weight
+0.00.035.458 D create_tensor: loading tensor blk.29.attn_output.weight
+0.00.035.467 D create_tensor: loading tensor blk.29.ffn_norm.weight
+0.00.035.474 D create_tensor: loading tensor blk.29.ffn_gate.weight
+0.00.035.480 D create_tensor: loading tensor blk.29.ffn_down.weight
+0.00.035.486 D create_tensor: loading tensor blk.29.ffn_up.weight
+0.00.035.497 D create_tensor: loading tensor blk.30.attn_norm.weight
+0.00.035.503 D create_tensor: loading tensor blk.30.attn_q.weight
+0.00.035.509 D create_tensor: loading tensor blk.30.attn_k.weight
+0.00.035.514 D create_tensor: loading tensor blk.30.attn_v.weight
+0.00.035.526 D create_tensor: loading tensor blk.30.attn_output.weight
+0.00.035.534 D create_tensor: loading tensor blk.30.ffn_norm.weight
+0.00.035.540 D create_tensor: loading tensor blk.30.ffn_gate.weight
+0.00.035.545 D create_tensor: loading tensor blk.30.ffn_down.weight
+0.00.035.552 D create_tensor: loading tensor blk.30.ffn_up.weight
+0.00.035.564 D create_tensor: loading tensor blk.31.attn_norm.weight
+0.00.035.572 D create_tensor: loading tensor blk.31.attn_q.weight
+0.00.035.578 D create_tensor: loading tensor blk.31.attn_k.weight
+0.00.035.583 D create_tensor: loading tensor blk.31.attn_v.weight
+0.00.035.595 D create_tensor: loading tensor blk.31.attn_output.weight
+0.00.035.605 D create_tensor: loading tensor blk.31.ffn_norm.weight
+0.00.035.612 D create_tensor: loading tensor blk.31.ffn_gate.weight
+0.00.035.620 D create_tensor: loading tensor blk.31.ffn_down.weight
+0.00.035.627 D create_tensor: loading tensor blk.31.ffn_up.weight
+0.00.035.998 D done_getting_tensors: tensor 'token_embd.weight' (q4_K) (and 65 others) cannot be used with preferred buffer type CPU_REPACK, using CPU instead
+0.00.135.193 I load_tensors:   CPU_Mapped model buffer size =  3788.70 MiB
+0.00.135.195 I load_tensors:   CPU_REPACK model buffer size =  3819.91 MiB
+.0.00.135.467 D repack: repack tensor output.weight with q6_K_8x8
+.0.00.166.146 D repack: repack tensor blk.0.attn_q.weight with q4_K_8x8
+0.00.169.219 D repack: repack tensor blk.0.attn_k.weight with q4_K_8x8
+0.00.172.084 D repack: repack tensor blk.0.attn_v.weight with q6_K_8x8
+.0.00.176.318 D repack: repack tensor blk.0.attn_output.weight with q4_K_8x8
+0.00.179.153 D repack: repack tensor blk.0.ffn_gate.weight with q4_K_8x8
+.0.00.186.766 D repack: repack tensor blk.0.ffn_down.weight with q6_K_8x8
+.0.00.196.930 D repack: repack tensor blk.0.ffn_up.weight with q4_K_8x8
+0.00.203.983 D repack: repack tensor blk.1.attn_q.weight with q4_K_8x8
+0.00.206.689 D repack: repack tensor blk.1.attn_k.weight with q4_K_8x8
+.0.00.209.402 D repack: repack tensor blk.1.attn_v.weight with q6_K_8x8
+0.00.213.345 D repack: repack tensor blk.1.attn_output.weight with q4_K_8x8
+0.00.216.017 D repack: repack tensor blk.1.ffn_gate.weight with q4_K_8x8
+.0.00.223.780 D repack: repack tensor blk.1.ffn_down.weight with q6_K_8x8
+.0.00.234.753 D repack: repack tensor blk.1.ffn_up.weight with q4_K_8x8
+0.00.242.119 D repack: repack tensor blk.2.attn_q.weight with q4_K_8x8
+.0.00.244.796 D repack: repack tensor blk.2.attn_k.weight with q4_K_8x8
+0.00.247.487 D repack: repack tensor blk.2.attn_v.weight with q6_K_8x8
+0.00.251.433 D repack: repack tensor blk.2.attn_output.weight with q4_K_8x8
+0.00.254.105 D repack: repack tensor blk.2.ffn_gate.weight with q4_K_8x8
+.0.00.261.264 D repack: repack tensor blk.2.ffn_down.weight with q6_K_8x8
+.0.00.271.225 D repack: repack tensor blk.2.ffn_up.weight with q4_K_8x8
+.0.00.278.540 D repack: repack tensor blk.3.attn_q.weight with q4_K_8x8
+0.00.281.402 D repack: repack tensor blk.3.attn_k.weight with q4_K_8x8
+0.00.284.278 D repack: repack tensor blk.3.attn_v.weight with q6_K_8x8
+0.00.288.469 D repack: repack tensor blk.3.attn_output.weight with q4_K_8x8
+.0.00.291.320 D repack: repack tensor blk.3.ffn_gate.weight with q4_K_8x8
+0.00.298.858 D repack: repack tensor blk.3.ffn_down.weight with q6_K_8x8
+.0.00.308.819 D repack: repack tensor blk.3.ffn_up.weight with q4_K_8x8
+.0.00.315.845 D repack: repack tensor blk.4.attn_q.weight with q4_K_8x8
+0.00.318.499 D repack: repack tensor blk.4.attn_k.weight with q4_K_8x8
+0.00.321.141 D repack: repack tensor blk.4.attn_v.weight with q4_K_8x8
+0.00.323.855 D repack: repack tensor blk.4.attn_output.weight with q4_K_8x8
+.0.00.326.461 D repack: repack tensor blk.4.ffn_gate.weight with q4_K_8x8
+0.00.333.489 D repack: repack tensor blk.4.ffn_down.weight with q4_K_8x8
+.0.00.340.504 D repack: repack tensor blk.4.ffn_up.weight with q4_K_8x8
+0.00.347.647 D repack: repack tensor blk.5.attn_q.weight with q4_K_8x8
+.0.00.350.507 D repack: repack tensor blk.5.attn_k.weight with q4_K_8x8
+0.00.353.326 D repack: repack tensor blk.5.attn_v.weight with q4_K_8x8
+0.00.356.174 D repack: repack tensor blk.5.attn_output.weight with q4_K_8x8
+0.00.358.994 D repack: repack tensor blk.5.ffn_gate.weight with q4_K_8x8
+.0.00.366.560 D repack: repack tensor blk.5.ffn_down.weight with q4_K_8x8
+.0.00.373.337 D repack: repack tensor blk.5.ffn_up.weight with q4_K_8x8
+0.00.380.397 D repack: repack tensor blk.6.attn_q.weight with q4_K_8x8
+.0.00.383.099 D repack: repack tensor blk.6.attn_k.weight with q4_K_8x8
+0.00.385.729 D repack: repack tensor blk.6.attn_v.weight with q6_K_8x8
+0.00.389.650 D repack: repack tensor blk.6.attn_output.weight with q4_K_8x8
+0.00.392.345 D repack: repack tensor blk.6.ffn_gate.weight with q4_K_8x8
+.0.00.399.447 D repack: repack tensor blk.6.ffn_down.weight with q6_K_8x8
+.0.00.410.363 D repack: repack tensor blk.6.ffn_up.weight with q4_K_8x8
+0.00.418.003 D repack: repack tensor blk.7.attn_q.weight with q4_K_8x8
+.0.00.420.891 D repack: repack tensor blk.7.attn_k.weight with q4_K_8x8
+0.00.423.697 D repack: repack tensor blk.7.attn_v.weight with q4_K_8x8
+0.00.426.530 D repack: repack tensor blk.7.attn_output.weight with q4_K_8x8
+0.00.429.204 D repack: repack tensor blk.7.ffn_gate.weight with q4_K_8x8
+.0.00.436.287 D repack: repack tensor blk.7.ffn_down.weight with q4_K_8x8
+.0.00.443.143 D repack: repack tensor blk.7.ffn_up.weight with q4_K_8x8
+0.00.450.214 D repack: repack tensor blk.8.attn_q.weight with q4_K_8x8
+0.00.452.875 D repack: repack tensor blk.8.attn_k.weight with q4_K_8x8
+.0.00.455.526 D repack: repack tensor blk.8.attn_v.weight with q4_K_8x8
+0.00.458.173 D repack: repack tensor blk.8.attn_output.weight with q4_K_8x8
+0.00.460.835 D repack: repack tensor blk.8.ffn_gate.weight with q4_K_8x8
+.0.00.468.047 D repack: repack tensor blk.8.ffn_down.weight with q4_K_8x8
+0.00.475.505 D repack: repack tensor blk.8.ffn_up.weight with q4_K_8x8
+.0.00.483.097 D repack: repack tensor blk.9.attn_q.weight with q4_K_8x8
+0.00.485.723 D repack: repack tensor blk.9.attn_k.weight with q4_K_8x8
+0.00.488.315 D repack: repack tensor blk.9.attn_v.weight with q6_K_8x8
+.0.00.492.138 D repack: repack tensor blk.9.attn_output.weight with q4_K_8x8
+0.00.494.745 D repack: repack tensor blk.9.ffn_gate.weight with q4_K_8x8
+.0.00.501.777 D repack: repack tensor blk.9.ffn_down.weight with q6_K_8x8
+.0.00.511.621 D repack: repack tensor blk.9.ffn_up.weight with q4_K_8x8
+0.00.518.819 D repack: repack tensor blk.10.attn_q.weight with q4_K_8x8
+0.00.521.676 D repack: repack tensor blk.10.attn_k.weight with q4_K_8x8
+.0.00.524.511 D repack: repack tensor blk.10.attn_v.weight with q4_K_8x8
+0.00.527.385 D repack: repack tensor blk.10.attn_output.weight with q4_K_8x8
+0.00.530.234 D repack: repack tensor blk.10.ffn_gate.weight with q4_K_8x8
+.0.00.537.779 D repack: repack tensor blk.10.ffn_down.weight with q4_K_8x8
+0.00.544.639 D repack: repack tensor blk.10.ffn_up.weight with q4_K_8x8
+.0.00.552.197 D repack: repack tensor blk.11.attn_q.weight with q4_K_8x8
+0.00.555.097 D repack: repack tensor blk.11.attn_k.weight with q4_K_8x8
+0.00.557.967 D repack: repack tensor blk.11.attn_v.weight with q4_K_8x8
+.0.00.560.808 D repack: repack tensor blk.11.attn_output.weight with q4_K_8x8
+0.00.563.674 D repack: repack tensor blk.11.ffn_gate.weight with q4_K_8x8
+.0.00.571.111 D repack: repack tensor blk.11.ffn_down.weight with q4_K_8x8
+0.00.578.410 D repack: repack tensor blk.11.ffn_up.weight with q4_K_8x8
+.0.00.585.945 D repack: repack tensor blk.12.attn_q.weight with q4_K_8x8
+0.00.588.686 D repack: repack tensor blk.12.attn_k.weight with q4_K_8x8
+0.00.591.440 D repack: repack tensor blk.12.attn_v.weight with q6_K_8x8
+.0.00.595.378 D repack: repack tensor blk.12.attn_output.weight with q4_K_8x8
+0.00.598.174 D repack: repack tensor blk.12.ffn_gate.weight with q4_K_8x8
+0.00.606.082 D repack: repack tensor blk.12.ffn_down.weight with q6_K_8x8
+.0.00.617.147 D repack: repack tensor blk.12.ffn_up.weight with q4_K_8x8
+.0.00.624.832 D repack: repack tensor blk.13.attn_q.weight with q4_K_8x8
+0.00.627.691 D repack: repack tensor blk.13.attn_k.weight with q4_K_8x8
+0.00.630.531 D repack: repack tensor blk.13.attn_v.weight with q4_K_8x8
+.0.00.633.377 D repack: repack tensor blk.13.attn_output.weight with q4_K_8x8
+0.00.636.239 D repack: repack tensor blk.13.ffn_gate.weight with q4_K_8x8
+.0.00.643.368 D repack: repack tensor blk.13.ffn_down.weight with q4_K_8x8
+0.00.650.180 D repack: repack tensor blk.13.ffn_up.weight with q4_K_8x8
+.0.00.657.143 D repack: repack tensor blk.14.attn_q.weight with q4_K_8x8
+0.00.659.726 D repack: repack tensor blk.14.attn_k.weight with q4_K_8x8
+0.00.662.349 D repack: repack tensor blk.14.attn_v.weight with q4_K_8x8
+0.00.664.944 D repack: repack tensor blk.14.attn_output.weight with q4_K_8x8
+.0.00.667.557 D repack: repack tensor blk.14.ffn_gate.weight with q4_K_8x8
+0.00.674.627 D repack: repack tensor blk.14.ffn_down.weight with q4_K_8x8
+.0.00.681.488 D repack: repack tensor blk.14.ffn_up.weight with q4_K_8x8
+.0.00.688.703 D repack: repack tensor blk.15.attn_q.weight with q4_K_8x8
+0.00.691.584 D repack: repack tensor blk.15.attn_k.weight with q4_K_8x8
+0.00.694.515 D repack: repack tensor blk.15.attn_v.weight with q6_K_8x8
+0.00.698.884 D repack: repack tensor blk.15.attn_output.weight with q4_K_8x8
+.0.00.701.774 D repack: repack tensor blk.15.ffn_gate.weight with q4_K_8x8
+0.00.709.408 D repack: repack tensor blk.15.ffn_down.weight with q6_K_8x8
+.0.00.719.743 D repack: repack tensor blk.15.ffn_up.weight with q4_K_8x8
+.0.00.727.024 D repack: repack tensor blk.16.attn_q.weight with q4_K_8x8
+0.00.729.733 D repack: repack tensor blk.16.attn_k.weight with q4_K_8x8
+0.00.732.443 D repack: repack tensor blk.16.attn_v.weight with q4_K_8x8
+0.00.735.092 D repack: repack tensor blk.16.attn_output.weight with q4_K_8x8
+.0.00.737.784 D repack: repack tensor blk.16.ffn_gate.weight with q4_K_8x8
+0.00.744.931 D repack: repack tensor blk.16.ffn_down.weight with q4_K_8x8
+.0.00.751.960 D repack: repack tensor blk.16.ffn_up.weight with q4_K_8x8
+.0.00.759.155 D repack: repack tensor blk.17.attn_q.weight with q4_K_8x8
+0.00.761.820 D repack: repack tensor blk.17.attn_k.weight with q4_K_8x8
+0.00.764.500 D repack: repack tensor blk.17.attn_v.weight with q4_K_8x8
+0.00.767.201 D repack: repack tensor blk.17.attn_output.weight with q4_K_8x8
+0.00.770.105 D repack: repack tensor blk.17.ffn_gate.weight with q4_K_8x8
+.0.00.777.895 D repack: repack tensor blk.17.ffn_down.weight with q4_K_8x8
+.0.00.785.506 D repack: repack tensor blk.17.ffn_up.weight with q4_K_8x8
+0.00.792.827 D repack: repack tensor blk.18.attn_q.weight with q4_K_8x8
+.0.00.795.619 D repack: repack tensor blk.18.attn_k.weight with q4_K_8x8
+0.00.798.366 D repack: repack tensor blk.18.attn_v.weight with q6_K_8x8
+0.00.802.247 D repack: repack tensor blk.18.attn_output.weight with q4_K_8x8
+0.00.804.912 D repack: repack tensor blk.18.ffn_gate.weight with q4_K_8x8
+.0.00.812.057 D repack: repack tensor blk.18.ffn_down.weight with q6_K_8x8
+.0.00.822.102 D repack: repack tensor blk.18.ffn_up.weight with q4_K_8x8
+0.00.829.226 D repack: repack tensor blk.19.attn_q.weight with q4_K_8x8
+.0.00.831.903 D repack: repack tensor blk.19.attn_k.weight with q4_K_8x8
+0.00.834.563 D repack: repack tensor blk.19.attn_v.weight with q4_K_8x8
+0.00.837.247 D repack: repack tensor blk.19.attn_output.weight with q4_K_8x8
+0.00.839.895 D repack: repack tensor blk.19.ffn_gate.weight with q4_K_8x8
+.0.00.847.052 D repack: repack tensor blk.19.ffn_down.weight with q4_K_8x8
+.0.00.853.869 D repack: repack tensor blk.19.ffn_up.weight with q4_K_8x8
+0.00.860.990 D repack: repack tensor blk.20.attn_q.weight with q4_K_8x8
+.0.00.863.688 D repack: repack tensor blk.20.attn_k.weight with q4_K_8x8
+0.00.866.347 D repack: repack tensor blk.20.attn_v.weight with q4_K_8x8
+0.00.868.970 D repack: repack tensor blk.20.attn_output.weight with q4_K_8x8
+0.00.871.582 D repack: repack tensor blk.20.ffn_gate.weight with q4_K_8x8
+.0.00.878.709 D repack: repack tensor blk.20.ffn_down.weight with q4_K_8x8
+0.00.885.479 D repack: repack tensor blk.20.ffn_up.weight with q4_K_8x8
+.0.00.892.507 D repack: repack tensor blk.21.attn_q.weight with q4_K_8x8
+0.00.895.119 D repack: repack tensor blk.21.attn_k.weight with q4_K_8x8
+.0.00.897.951 D repack: repack tensor blk.21.attn_v.weight with q6_K_8x8
+0.00.901.780 D repack: repack tensor blk.21.attn_output.weight with q4_K_8x8
+0.00.904.419 D repack: repack tensor blk.21.ffn_gate.weight with q4_K_8x8
+.0.00.911.573 D repack: repack tensor blk.21.ffn_down.weight with q6_K_8x8
+.0.00.921.539 D repack: repack tensor blk.21.ffn_up.weight with q4_K_8x8
+0.00.928.609 D repack: repack tensor blk.22.attn_q.weight with q4_K_8x8
+0.00.931.282 D repack: repack tensor blk.22.attn_k.weight with q4_K_8x8
+.0.00.933.959 D repack: repack tensor blk.22.attn_v.weight with q4_K_8x8
+0.00.936.607 D repack: repack tensor blk.22.attn_output.weight with q4_K_8x8
+0.00.939.337 D repack: repack tensor blk.22.ffn_gate.weight with q4_K_8x8
+.0.00.946.437 D repack: repack tensor blk.22.ffn_down.weight with q4_K_8x8
+0.00.953.261 D repack: repack tensor blk.22.ffn_up.weight with q4_K_8x8
+.0.00.960.351 D repack: repack tensor blk.23.attn_q.weight with q4_K_8x8
+0.00.962.992 D repack: repack tensor blk.23.attn_k.weight with q4_K_8x8
+.0.00.965.608 D repack: repack tensor blk.23.attn_v.weight with q4_K_8x8
+0.00.968.246 D repack: repack tensor blk.23.attn_output.weight with q4_K_8x8
+0.00.970.860 D repack: repack tensor blk.23.ffn_gate.weight with q4_K_8x8
+.0.00.977.881 D repack: repack tensor blk.23.ffn_down.weight with q4_K_8x8
+0.00.985.823 D repack: repack tensor blk.23.ffn_up.weight with q4_K_8x8
+.0.00.993.158 D repack: repack tensor blk.24.attn_q.weight with q4_K_8x8
+0.00.995.827 D repack: repack tensor blk.24.attn_k.weight with q4_K_8x8
+0.00.998.544 D repack: repack tensor blk.24.attn_v.weight with q6_K_8x8
+.0.01.002.501 D repack: repack tensor blk.24.attn_output.weight with q4_K_8x8
+0.01.005.149 D repack: repack tensor blk.24.ffn_gate.weight with q4_K_8x8
+0.01.012.277 D repack: repack tensor blk.24.ffn_down.weight with q6_K_8x8
+.0.01.022.222 D repack: repack tensor blk.24.ffn_up.weight with q4_K_8x8
+.0.01.029.248 D repack: repack tensor blk.25.attn_q.weight with q4_K_8x8
+0.01.031.912 D repack: repack tensor blk.25.attn_k.weight with q4_K_8x8
+0.01.034.536 D repack: repack tensor blk.25.attn_v.weight with q4_K_8x8
+.0.01.037.147 D repack: repack tensor blk.25.attn_output.weight with q4_K_8x8
+0.01.039.755 D repack: repack tensor blk.25.ffn_gate.weight with q4_K_8x8
+.0.01.046.926 D repack: repack tensor blk.25.ffn_down.weight with q4_K_8x8
+0.01.053.795 D repack: repack tensor blk.25.ffn_up.weight with q4_K_8x8
+.0.01.060.808 D repack: repack tensor blk.26.attn_q.weight with q4_K_8x8
+0.01.063.433 D repack: repack tensor blk.26.attn_k.weight with q4_K_8x8
+0.01.066.047 D repack: repack tensor blk.26.attn_v.weight with q4_K_8x8
+0.01.068.642 D repack: repack tensor blk.26.attn_output.weight with q4_K_8x8
+.0.01.071.291 D repack: repack tensor blk.26.ffn_gate.weight with q4_K_8x8
+0.01.078.460 D repack: repack tensor blk.26.ffn_down.weight with q4_K_8x8
+.0.01.085.262 D repack: repack tensor blk.26.ffn_up.weight with q4_K_8x8
+.0.01.092.358 D repack: repack tensor blk.27.attn_q.weight with q4_K_8x8
+0.01.095.023 D repack: repack tensor blk.27.attn_k.weight with q4_K_8x8
+0.01.097.685 D repack: repack tensor blk.27.attn_v.weight with q6_K_8x8
+0.01.101.533 D repack: repack tensor blk.27.attn_output.weight with q4_K_8x8
+.0.01.104.142 D repack: repack tensor blk.27.ffn_gate.weight with q4_K_8x8
+0.01.111.191 D repack: repack tensor blk.27.ffn_down.weight with q6_K_8x8
+.0.01.121.167 D repack: repack tensor blk.27.ffn_up.weight with q4_K_8x8
+.0.01.128.192 D repack: repack tensor blk.28.attn_q.weight with q4_K_8x8
+0.01.130.861 D repack: repack tensor blk.28.attn_k.weight with q4_K_8x8
+0.01.133.518 D repack: repack tensor blk.28.attn_v.weight with q6_K_8x8
+.0.01.137.392 D repack: repack tensor blk.28.attn_output.weight with q4_K_8x8
+0.01.140.008 D repack: repack tensor blk.28.ffn_gate.weight with q4_K_8x8
+0.01.147.125 D repack: repack tensor blk.28.ffn_down.weight with q6_K_8x8
+.0.01.157.017 D repack: repack tensor blk.28.ffn_up.weight with q4_K_8x8
+.0.01.164.085 D repack: repack tensor blk.29.attn_q.weight with q4_K_8x8
+0.01.166.711 D repack: repack tensor blk.29.attn_k.weight with q4_K_8x8
+0.01.169.350 D repack: repack tensor blk.29.attn_v.weight with q6_K_8x8
+.0.01.173.236 D repack: repack tensor blk.29.attn_output.weight with q4_K_8x8
+0.01.175.909 D repack: repack tensor blk.29.ffn_gate.weight with q4_K_8x8
+.0.01.183.243 D repack: repack tensor blk.29.ffn_down.weight with q6_K_8x8
+.0.01.193.652 D repack: repack tensor blk.29.ffn_up.weight with q4_K_8x8
+0.01.201.061 D repack: repack tensor blk.30.attn_q.weight with q4_K_8x8
+0.01.203.787 D repack: repack tensor blk.30.attn_k.weight with q4_K_8x8
+.0.01.206.528 D repack: repack tensor blk.30.attn_v.weight with q6_K_8x8
+0.01.210.567 D repack: repack tensor blk.30.attn_output.weight with q4_K_8x8
+0.01.213.320 D repack: repack tensor blk.30.ffn_gate.weight with q4_K_8x8
+.0.01.221.006 D repack: repack tensor blk.30.ffn_down.weight with q6_K_8x8
+.0.01.232.071 D repack: repack tensor blk.30.ffn_up.weight with q4_K_8x8
+0.01.240.259 D repack: repack tensor blk.31.attn_q.weight with q4_K_8x8
+.0.01.243.261 D repack: repack tensor blk.31.attn_k.weight with q4_K_8x8
+0.01.246.193 D repack: repack tensor blk.31.attn_v.weight with q6_K_8x8
+0.01.250.670 D repack: repack tensor blk.31.attn_output.weight with q4_K_8x8
+0.01.253.744 D repack: repack tensor blk.31.ffn_gate.weight with q4_K_8x8
+.0.01.261.898 D repack: repack tensor blk.31.ffn_down.weight with q6_K_8x8
+.0.01.274.886 D repack: repack tensor blk.31.ffn_up.weight with q4_K_8x8
+.
+0.01.284.679 I cmn  common_init_: added </s> logit bias = -inf
+0.01.285.283 I llama_context: constructing llama_context
+0.01.285.285 I llama_context: n_seq_max     = 1
+0.01.285.285 I llama_context: n_ctx         = 4096
+0.01.285.285 I llama_context: n_ctx_seq     = 4096
+0.01.285.286 I llama_context: n_batch       = 2048
+0.01.285.286 I llama_context: n_ubatch      = 1024
+0.01.285.286 I llama_context: causal_attn   = 1
+0.01.285.286 I llama_context: flash_attn    = auto
+0.01.285.287 I llama_context: kv_unified    = false
+0.01.285.287 I llama_context: freq_base     = 10000.0
+0.01.285.287 I llama_context: freq_scale    = 1
+0.01.285.287 I llama_context: n_rs_seq      = 0
+0.01.285.288 I llama_context: n_outputs_max = 2048
+0.01.285.679 D set_abort_callback: call
+0.01.285.795 I llama_context:        CPU  output buffer size =     0.12 MiB
+0.01.285.914 D llama_kv_cache: layer   0: dev = CPU
+0.01.286.023 D llama_kv_cache: layer   1: dev = CPU
+0.01.286.025 D llama_kv_cache: layer   2: dev = CPU
+0.01.286.026 D llama_kv_cache: layer   3: dev = CPU
+0.01.286.026 D llama_kv_cache: layer   4: dev = CPU
+0.01.286.027 D llama_kv_cache: layer   5: dev = CPU
+0.01.286.027 D llama_kv_cache: layer   6: dev = CPU
+0.01.286.028 D llama_kv_cache: layer   7: dev = CPU
+0.01.286.028 D llama_kv_cache: layer   8: dev = CPU
+0.01.286.029 D llama_kv_cache: layer   9: dev = CPU
+0.01.286.030 D llama_kv_cache: layer  10: dev = CPU
+0.01.286.030 D llama_kv_cache: layer  11: dev = CPU
+0.01.286.032 D llama_kv_cache: layer  12: dev = CPU
+0.01.286.033 D llama_kv_cache: layer  13: dev = CPU
+0.01.286.033 D llama_kv_cache: layer  14: dev = CPU
+0.01.286.034 D llama_kv_cache: layer  15: dev = CPU
+0.01.286.034 D llama_kv_cache: layer  16: dev = CPU
+0.01.286.037 D llama_kv_cache: layer  17: dev = CPU
+0.01.286.037 D llama_kv_cache: layer  18: dev = CPU
+0.01.286.038 D llama_kv_cache: layer  19: dev = CPU
+0.01.286.038 D llama_kv_cache: layer  20: dev = CPU
+0.01.286.038 D llama_kv_cache: layer  21: dev = CPU
+0.01.286.039 D llama_kv_cache: layer  22: dev = CPU
+0.01.286.040 D llama_kv_cache: layer  23: dev = CPU
+0.01.286.040 D llama_kv_cache: layer  24: dev = CPU
+0.01.286.041 D llama_kv_cache: layer  25: dev = CPU
+0.01.286.041 D llama_kv_cache: layer  26: dev = CPU
+0.01.286.042 D llama_kv_cache: layer  27: dev = CPU
+0.01.286.042 D llama_kv_cache: layer  28: dev = CPU
+0.01.286.043 D llama_kv_cache: layer  29: dev = CPU
+0.01.286.043 D llama_kv_cache: layer  30: dev = CPU
+0.01.286.044 D llama_kv_cache: layer  31: dev = CPU
+0.01.286.051 I llama_kv_cache:        CPU KV buffer size =  2048.00 MiB
+0.01.481.201 I llama_kv_cache: size = 2048.00 MiB (  4096 cells,  32 layers,  1/1 seqs), K (f16): 1024.00 MiB, V (f16): 1024.00 MiB
+0.01.481.204 I llama_kv_cache: attn_rot_k = 0, n_embd_head_k_all = 128
+0.01.481.204 I llama_kv_cache: attn_rot_v = 0, n_embd_head_k_all = 128
+0.01.481.205 D llama_context: enumerating backends
+0.01.481.208 D llama_context: backend_ptrs.size() = 2
+0.01.481.213 I sched_reserve: reserving ...
+0.01.481.214 D sched_reserve: max_nodes = 2328
+0.01.485.228 D sched_reserve: reserving full memory module
+0.01.485.233 D sched_reserve: worst-case: n_tokens = 1024, n_seqs = 1, n_outputs = 1
+0.01.485.234 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.01.485.400 I resolve_fused_ops: Flash Attention enabled
+0.01.485.401 I resolve_fused_ops: resolving fused Gated Delta Net support:
+0.01.485.402 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.01.485.521 I resolve_fused_ops: fused Gated Delta Net (autoregressive) enabled
+0.01.485.522 D graph_reserve: reserving a graph for ubatch with n_tokens =   16, n_seqs =  1, n_outputs =   16
+0.01.485.641 I resolve_fused_ops: fused Gated Delta Net (chunked) enabled
+0.01.485.641 I resolve_fused_ops: resolving fused Lightning Indexer support:
+0.01.485.642 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.01.485.759 I resolve_fused_ops: Lightning Indexer enabled
+0.01.485.759 I resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+0.01.485.760 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.01.485.880 I resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+0.01.485.881 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.01.485.999 I resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+0.01.485.999 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.01.486.116 I resolve_fused_ops: fused DeepSeek V4 HC post enabled
+0.01.486.117 D graph_reserve: reserving a graph for ubatch with n_tokens = 1024, n_seqs =  1, n_outputs = 1024
+0.01.486.312 D graph_reserve: reserving a graph for ubatch with n_tokens =    1, n_seqs =  1, n_outputs =    1
+0.01.486.474 D graph_reserve: reserving a graph for ubatch with n_tokens = 1024, n_seqs =  1, n_outputs = 1024
+0.01.486.634 I sched_reserve:        CPU compute buffer size =   201.03 MiB
+0.01.486.638 I sched_reserve: graph nodes  = 998
+0.01.486.638 I sched_reserve: graph splits = 1
+0.01.486.639 I sched_reserve: reserve took 5.42 ms, sched copies = 1
+0.01.486.644 D set_adapters_lora: adapters = 0x0
+0.01.486.644 D adapters_lora_are_same: adapters = 0x0
+0.01.486.645 I cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+0.02.156.266 I mtmd_cli_context: chat template example:
+You are a helpful assistant
+
+USER: Hello
+ASSISTANT: Hi there</s>
+USER: How are you?
+ASSISTANT:
+0.02.156.696 I clip_model_loader: model name:   openai/clip-vit-large-patch14-336
+0.02.156.697 I clip_model_loader: description:  image encoder for LLaVA
+0.02.156.697 I clip_model_loader: GGUF version: 3
+0.02.156.698 I clip_model_loader: alignment:    32
+0.02.156.699 I clip_model_loader: n_tensors:    377
+0.02.156.699 I clip_model_loader: n_kv:         19
+0.02.156.699 I 
+0.02.156.700 I clip_model_loader: has vision encoder
+0.02.156.703 D clip_model_loader: tensor[0]: n_dims = 2, name = mm.0.weight, tensor_size=8388608, offset=0, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.704 D clip_model_loader: tensor[1]: n_dims = 1, name = mm.0.bias, tensor_size=16384, offset=8388608, shape:[4096, 1, 1, 1], type = f32
+0.02.156.705 D clip_model_loader: tensor[2]: n_dims = 2, name = mm.2.weight, tensor_size=33554432, offset=8404992, shape:[4096, 4096, 1, 1], type = f16
+0.02.156.705 D clip_model_loader: tensor[3]: n_dims = 1, name = mm.2.bias, tensor_size=16384, offset=41959424, shape:[4096, 1, 1, 1], type = f32
+0.02.156.706 D clip_model_loader: tensor[4]: n_dims = 1, name = v.class_embd, tensor_size=4096, offset=41975808, shape:[1024, 1, 1, 1], type = f32
+0.02.156.708 D clip_model_loader: tensor[5]: n_dims = 4, name = v.patch_embd.weight, tensor_size=1204224, offset=41979904, shape:[14, 14, 3, 1024], type = f16
+0.02.156.709 D clip_model_loader: tensor[6]: n_dims = 2, name = v.position_embd.weight, tensor_size=1181696, offset=43184128, shape:[1024, 577, 1, 1], type = f16
+0.02.156.710 D clip_model_loader: tensor[7]: n_dims = 1, name = v.pre_ln.weight, tensor_size=4096, offset=44365824, shape:[1024, 1, 1, 1], type = f32
+0.02.156.711 D clip_model_loader: tensor[8]: n_dims = 1, name = v.pre_ln.bias, tensor_size=4096, offset=44369920, shape:[1024, 1, 1, 1], type = f32
+0.02.156.712 D clip_model_loader: tensor[9]: n_dims = 2, name = v.blk.0.attn_k.weight, tensor_size=2097152, offset=44374016, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.712 D clip_model_loader: tensor[10]: n_dims = 1, name = v.blk.0.attn_k.bias, tensor_size=4096, offset=46471168, shape:[1024, 1, 1, 1], type = f32
+0.02.156.713 D clip_model_loader: tensor[11]: n_dims = 2, name = v.blk.0.attn_v.weight, tensor_size=2097152, offset=46475264, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.713 D clip_model_loader: tensor[12]: n_dims = 1, name = v.blk.0.attn_v.bias, tensor_size=4096, offset=48572416, shape:[1024, 1, 1, 1], type = f32
+0.02.156.714 D clip_model_loader: tensor[13]: n_dims = 2, name = v.blk.0.attn_q.weight, tensor_size=2097152, offset=48576512, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.715 D clip_model_loader: tensor[14]: n_dims = 1, name = v.blk.0.attn_q.bias, tensor_size=4096, offset=50673664, shape:[1024, 1, 1, 1], type = f32
+0.02.156.715 D clip_model_loader: tensor[15]: n_dims = 2, name = v.blk.0.attn_out.weight, tensor_size=2097152, offset=50677760, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.716 D clip_model_loader: tensor[16]: n_dims = 1, name = v.blk.0.attn_out.bias, tensor_size=4096, offset=52774912, shape:[1024, 1, 1, 1], type = f32
+0.02.156.717 D clip_model_loader: tensor[17]: n_dims = 1, name = v.blk.0.ln1.weight, tensor_size=4096, offset=52779008, shape:[1024, 1, 1, 1], type = f32
+0.02.156.717 D clip_model_loader: tensor[18]: n_dims = 1, name = v.blk.0.ln1.bias, tensor_size=4096, offset=52783104, shape:[1024, 1, 1, 1], type = f32
+0.02.156.718 D clip_model_loader: tensor[19]: n_dims = 2, name = v.blk.0.ffn_down.weight, tensor_size=8388608, offset=52787200, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.719 D clip_model_loader: tensor[20]: n_dims = 1, name = v.blk.0.ffn_down.bias, tensor_size=16384, offset=61175808, shape:[4096, 1, 1, 1], type = f32
+0.02.156.720 D clip_model_loader: tensor[21]: n_dims = 2, name = v.blk.0.ffn_up.weight, tensor_size=8388608, offset=61192192, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.720 D clip_model_loader: tensor[22]: n_dims = 1, name = v.blk.0.ffn_up.bias, tensor_size=4096, offset=69580800, shape:[1024, 1, 1, 1], type = f32
+0.02.156.721 D clip_model_loader: tensor[23]: n_dims = 1, name = v.blk.0.ln2.weight, tensor_size=4096, offset=69584896, shape:[1024, 1, 1, 1], type = f32
+0.02.156.721 D clip_model_loader: tensor[24]: n_dims = 1, name = v.blk.0.ln2.bias, tensor_size=4096, offset=69588992, shape:[1024, 1, 1, 1], type = f32
+0.02.156.722 D clip_model_loader: tensor[25]: n_dims = 2, name = v.blk.1.attn_k.weight, tensor_size=2097152, offset=69593088, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.722 D clip_model_loader: tensor[26]: n_dims = 1, name = v.blk.1.attn_k.bias, tensor_size=4096, offset=71690240, shape:[1024, 1, 1, 1], type = f32
+0.02.156.723 D clip_model_loader: tensor[27]: n_dims = 2, name = v.blk.1.attn_v.weight, tensor_size=2097152, offset=71694336, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.724 D clip_model_loader: tensor[28]: n_dims = 1, name = v.blk.1.attn_v.bias, tensor_size=4096, offset=73791488, shape:[1024, 1, 1, 1], type = f32
+0.02.156.724 D clip_model_loader: tensor[29]: n_dims = 2, name = v.blk.1.attn_q.weight, tensor_size=2097152, offset=73795584, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.725 D clip_model_loader: tensor[30]: n_dims = 1, name = v.blk.1.attn_q.bias, tensor_size=4096, offset=75892736, shape:[1024, 1, 1, 1], type = f32
+0.02.156.725 D clip_model_loader: tensor[31]: n_dims = 2, name = v.blk.1.attn_out.weight, tensor_size=2097152, offset=75896832, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.726 D clip_model_loader: tensor[32]: n_dims = 1, name = v.blk.1.attn_out.bias, tensor_size=4096, offset=77993984, shape:[1024, 1, 1, 1], type = f32
+0.02.156.727 D clip_model_loader: tensor[33]: n_dims = 1, name = v.blk.1.ln1.weight, tensor_size=4096, offset=77998080, shape:[1024, 1, 1, 1], type = f32
+0.02.156.727 D clip_model_loader: tensor[34]: n_dims = 1, name = v.blk.1.ln1.bias, tensor_size=4096, offset=78002176, shape:[1024, 1, 1, 1], type = f32
+0.02.156.728 D clip_model_loader: tensor[35]: n_dims = 2, name = v.blk.1.ffn_down.weight, tensor_size=8388608, offset=78006272, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.729 D clip_model_loader: tensor[36]: n_dims = 1, name = v.blk.1.ffn_down.bias, tensor_size=16384, offset=86394880, shape:[4096, 1, 1, 1], type = f32
+0.02.156.729 D clip_model_loader: tensor[37]: n_dims = 2, name = v.blk.1.ffn_up.weight, tensor_size=8388608, offset=86411264, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.730 D clip_model_loader: tensor[38]: n_dims = 1, name = v.blk.1.ffn_up.bias, tensor_size=4096, offset=94799872, shape:[1024, 1, 1, 1], type = f32
+0.02.156.730 D clip_model_loader: tensor[39]: n_dims = 1, name = v.blk.1.ln2.weight, tensor_size=4096, offset=94803968, shape:[1024, 1, 1, 1], type = f32
+0.02.156.731 D clip_model_loader: tensor[40]: n_dims = 1, name = v.blk.1.ln2.bias, tensor_size=4096, offset=94808064, shape:[1024, 1, 1, 1], type = f32
+0.02.156.731 D clip_model_loader: tensor[41]: n_dims = 2, name = v.blk.2.attn_k.weight, tensor_size=2097152, offset=94812160, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.732 D clip_model_loader: tensor[42]: n_dims = 1, name = v.blk.2.attn_k.bias, tensor_size=4096, offset=96909312, shape:[1024, 1, 1, 1], type = f32
+0.02.156.733 D clip_model_loader: tensor[43]: n_dims = 2, name = v.blk.2.attn_v.weight, tensor_size=2097152, offset=96913408, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.733 D clip_model_loader: tensor[44]: n_dims = 1, name = v.blk.2.attn_v.bias, tensor_size=4096, offset=99010560, shape:[1024, 1, 1, 1], type = f32
+0.02.156.734 D clip_model_loader: tensor[45]: n_dims = 2, name = v.blk.2.attn_q.weight, tensor_size=2097152, offset=99014656, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.735 D clip_model_loader: tensor[46]: n_dims = 1, name = v.blk.2.attn_q.bias, tensor_size=4096, offset=101111808, shape:[1024, 1, 1, 1], type = f32
+0.02.156.735 D clip_model_loader: tensor[47]: n_dims = 2, name = v.blk.2.attn_out.weight, tensor_size=2097152, offset=101115904, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.736 D clip_model_loader: tensor[48]: n_dims = 1, name = v.blk.2.attn_out.bias, tensor_size=4096, offset=103213056, shape:[1024, 1, 1, 1], type = f32
+0.02.156.737 D clip_model_loader: tensor[49]: n_dims = 1, name = v.blk.2.ln1.weight, tensor_size=4096, offset=103217152, shape:[1024, 1, 1, 1], type = f32
+0.02.156.737 D clip_model_loader: tensor[50]: n_dims = 1, name = v.blk.2.ln1.bias, tensor_size=4096, offset=103221248, shape:[1024, 1, 1, 1], type = f32
+0.02.156.738 D clip_model_loader: tensor[51]: n_dims = 2, name = v.blk.2.ffn_down.weight, tensor_size=8388608, offset=103225344, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.739 D clip_model_loader: tensor[52]: n_dims = 1, name = v.blk.2.ffn_down.bias, tensor_size=16384, offset=111613952, shape:[4096, 1, 1, 1], type = f32
+0.02.156.739 D clip_model_loader: tensor[53]: n_dims = 2, name = v.blk.2.ffn_up.weight, tensor_size=8388608, offset=111630336, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.740 D clip_model_loader: tensor[54]: n_dims = 1, name = v.blk.2.ffn_up.bias, tensor_size=4096, offset=120018944, shape:[1024, 1, 1, 1], type = f32
+0.02.156.741 D clip_model_loader: tensor[55]: n_dims = 1, name = v.blk.2.ln2.weight, tensor_size=4096, offset=120023040, shape:[1024, 1, 1, 1], type = f32
+0.02.156.741 D clip_model_loader: tensor[56]: n_dims = 1, name = v.blk.2.ln2.bias, tensor_size=4096, offset=120027136, shape:[1024, 1, 1, 1], type = f32
+0.02.156.742 D clip_model_loader: tensor[57]: n_dims = 2, name = v.blk.3.attn_k.weight, tensor_size=2097152, offset=120031232, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.743 D clip_model_loader: tensor[58]: n_dims = 1, name = v.blk.3.attn_k.bias, tensor_size=4096, offset=122128384, shape:[1024, 1, 1, 1], type = f32
+0.02.156.743 D clip_model_loader: tensor[59]: n_dims = 2, name = v.blk.3.attn_v.weight, tensor_size=2097152, offset=122132480, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.744 D clip_model_loader: tensor[60]: n_dims = 1, name = v.blk.3.attn_v.bias, tensor_size=4096, offset=124229632, shape:[1024, 1, 1, 1], type = f32
+0.02.156.745 D clip_model_loader: tensor[61]: n_dims = 2, name = v.blk.3.attn_q.weight, tensor_size=2097152, offset=124233728, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.745 D clip_model_loader: tensor[62]: n_dims = 1, name = v.blk.3.attn_q.bias, tensor_size=4096, offset=126330880, shape:[1024, 1, 1, 1], type = f32
+0.02.156.746 D clip_model_loader: tensor[63]: n_dims = 2, name = v.blk.3.attn_out.weight, tensor_size=2097152, offset=126334976, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.747 D clip_model_loader: tensor[64]: n_dims = 1, name = v.blk.3.attn_out.bias, tensor_size=4096, offset=128432128, shape:[1024, 1, 1, 1], type = f32
+0.02.156.747 D clip_model_loader: tensor[65]: n_dims = 1, name = v.blk.3.ln1.weight, tensor_size=4096, offset=128436224, shape:[1024, 1, 1, 1], type = f32
+0.02.156.748 D clip_model_loader: tensor[66]: n_dims = 1, name = v.blk.3.ln1.bias, tensor_size=4096, offset=128440320, shape:[1024, 1, 1, 1], type = f32
+0.02.156.749 D clip_model_loader: tensor[67]: n_dims = 2, name = v.blk.3.ffn_down.weight, tensor_size=8388608, offset=128444416, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.749 D clip_model_loader: tensor[68]: n_dims = 1, name = v.blk.3.ffn_down.bias, tensor_size=16384, offset=136833024, shape:[4096, 1, 1, 1], type = f32
+0.02.156.751 D clip_model_loader: tensor[69]: n_dims = 2, name = v.blk.3.ffn_up.weight, tensor_size=8388608, offset=136849408, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.751 D clip_model_loader: tensor[70]: n_dims = 1, name = v.blk.3.ffn_up.bias, tensor_size=4096, offset=145238016, shape:[1024, 1, 1, 1], type = f32
+0.02.156.752 D clip_model_loader: tensor[71]: n_dims = 1, name = v.blk.3.ln2.weight, tensor_size=4096, offset=145242112, shape:[1024, 1, 1, 1], type = f32
+0.02.156.753 D clip_model_loader: tensor[72]: n_dims = 1, name = v.blk.3.ln2.bias, tensor_size=4096, offset=145246208, shape:[1024, 1, 1, 1], type = f32
+0.02.156.753 D clip_model_loader: tensor[73]: n_dims = 2, name = v.blk.4.attn_k.weight, tensor_size=2097152, offset=145250304, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.754 D clip_model_loader: tensor[74]: n_dims = 1, name = v.blk.4.attn_k.bias, tensor_size=4096, offset=147347456, shape:[1024, 1, 1, 1], type = f32
+0.02.156.755 D clip_model_loader: tensor[75]: n_dims = 2, name = v.blk.4.attn_v.weight, tensor_size=2097152, offset=147351552, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.755 D clip_model_loader: tensor[76]: n_dims = 1, name = v.blk.4.attn_v.bias, tensor_size=4096, offset=149448704, shape:[1024, 1, 1, 1], type = f32
+0.02.156.756 D clip_model_loader: tensor[77]: n_dims = 2, name = v.blk.4.attn_q.weight, tensor_size=2097152, offset=149452800, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.757 D clip_model_loader: tensor[78]: n_dims = 1, name = v.blk.4.attn_q.bias, tensor_size=4096, offset=151549952, shape:[1024, 1, 1, 1], type = f32
+0.02.156.757 D clip_model_loader: tensor[79]: n_dims = 2, name = v.blk.4.attn_out.weight, tensor_size=2097152, offset=151554048, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.758 D clip_model_loader: tensor[80]: n_dims = 1, name = v.blk.4.attn_out.bias, tensor_size=4096, offset=153651200, shape:[1024, 1, 1, 1], type = f32
+0.02.156.759 D clip_model_loader: tensor[81]: n_dims = 1, name = v.blk.4.ln1.weight, tensor_size=4096, offset=153655296, shape:[1024, 1, 1, 1], type = f32
+0.02.156.760 D clip_model_loader: tensor[82]: n_dims = 1, name = v.blk.4.ln1.bias, tensor_size=4096, offset=153659392, shape:[1024, 1, 1, 1], type = f32
+0.02.156.760 D clip_model_loader: tensor[83]: n_dims = 2, name = v.blk.4.ffn_down.weight, tensor_size=8388608, offset=153663488, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.761 D clip_model_loader: tensor[84]: n_dims = 1, name = v.blk.4.ffn_down.bias, tensor_size=16384, offset=162052096, shape:[4096, 1, 1, 1], type = f32
+0.02.156.762 D clip_model_loader: tensor[85]: n_dims = 2, name = v.blk.4.ffn_up.weight, tensor_size=8388608, offset=162068480, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.762 D clip_model_loader: tensor[86]: n_dims = 1, name = v.blk.4.ffn_up.bias, tensor_size=4096, offset=170457088, shape:[1024, 1, 1, 1], type = f32
+0.02.156.763 D clip_model_loader: tensor[87]: n_dims = 1, name = v.blk.4.ln2.weight, tensor_size=4096, offset=170461184, shape:[1024, 1, 1, 1], type = f32
+0.02.156.764 D clip_model_loader: tensor[88]: n_dims = 1, name = v.blk.4.ln2.bias, tensor_size=4096, offset=170465280, shape:[1024, 1, 1, 1], type = f32
+0.02.156.765 D clip_model_loader: tensor[89]: n_dims = 2, name = v.blk.5.attn_k.weight, tensor_size=2097152, offset=170469376, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.765 D clip_model_loader: tensor[90]: n_dims = 1, name = v.blk.5.attn_k.bias, tensor_size=4096, offset=172566528, shape:[1024, 1, 1, 1], type = f32
+0.02.156.766 D clip_model_loader: tensor[91]: n_dims = 2, name = v.blk.5.attn_v.weight, tensor_size=2097152, offset=172570624, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.767 D clip_model_loader: tensor[92]: n_dims = 1, name = v.blk.5.attn_v.bias, tensor_size=4096, offset=174667776, shape:[1024, 1, 1, 1], type = f32
+0.02.156.767 D clip_model_loader: tensor[93]: n_dims = 2, name = v.blk.5.attn_q.weight, tensor_size=2097152, offset=174671872, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.768 D clip_model_loader: tensor[94]: n_dims = 1, name = v.blk.5.attn_q.bias, tensor_size=4096, offset=176769024, shape:[1024, 1, 1, 1], type = f32
+0.02.156.769 D clip_model_loader: tensor[95]: n_dims = 2, name = v.blk.5.attn_out.weight, tensor_size=2097152, offset=176773120, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.770 D clip_model_loader: tensor[96]: n_dims = 1, name = v.blk.5.attn_out.bias, tensor_size=4096, offset=178870272, shape:[1024, 1, 1, 1], type = f32
+0.02.156.770 D clip_model_loader: tensor[97]: n_dims = 1, name = v.blk.5.ln1.weight, tensor_size=4096, offset=178874368, shape:[1024, 1, 1, 1], type = f32
+0.02.156.771 D clip_model_loader: tensor[98]: n_dims = 1, name = v.blk.5.ln1.bias, tensor_size=4096, offset=178878464, shape:[1024, 1, 1, 1], type = f32
+0.02.156.772 D clip_model_loader: tensor[99]: n_dims = 2, name = v.blk.5.ffn_down.weight, tensor_size=8388608, offset=178882560, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.773 D clip_model_loader: tensor[100]: n_dims = 1, name = v.blk.5.ffn_down.bias, tensor_size=16384, offset=187271168, shape:[4096, 1, 1, 1], type = f32
+0.02.156.773 D clip_model_loader: tensor[101]: n_dims = 2, name = v.blk.5.ffn_up.weight, tensor_size=8388608, offset=187287552, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.774 D clip_model_loader: tensor[102]: n_dims = 1, name = v.blk.5.ffn_up.bias, tensor_size=4096, offset=195676160, shape:[1024, 1, 1, 1], type = f32
+0.02.156.775 D clip_model_loader: tensor[103]: n_dims = 1, name = v.blk.5.ln2.weight, tensor_size=4096, offset=195680256, shape:[1024, 1, 1, 1], type = f32
+0.02.156.775 D clip_model_loader: tensor[104]: n_dims = 1, name = v.blk.5.ln2.bias, tensor_size=4096, offset=195684352, shape:[1024, 1, 1, 1], type = f32
+0.02.156.776 D clip_model_loader: tensor[105]: n_dims = 2, name = v.blk.6.attn_k.weight, tensor_size=2097152, offset=195688448, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.777 D clip_model_loader: tensor[106]: n_dims = 1, name = v.blk.6.attn_k.bias, tensor_size=4096, offset=197785600, shape:[1024, 1, 1, 1], type = f32
+0.02.156.778 D clip_model_loader: tensor[107]: n_dims = 2, name = v.blk.6.attn_v.weight, tensor_size=2097152, offset=197789696, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.778 D clip_model_loader: tensor[108]: n_dims = 1, name = v.blk.6.attn_v.bias, tensor_size=4096, offset=199886848, shape:[1024, 1, 1, 1], type = f32
+0.02.156.779 D clip_model_loader: tensor[109]: n_dims = 2, name = v.blk.6.attn_q.weight, tensor_size=2097152, offset=199890944, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.780 D clip_model_loader: tensor[110]: n_dims = 1, name = v.blk.6.attn_q.bias, tensor_size=4096, offset=201988096, shape:[1024, 1, 1, 1], type = f32
+0.02.156.781 D clip_model_loader: tensor[111]: n_dims = 2, name = v.blk.6.attn_out.weight, tensor_size=2097152, offset=201992192, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.781 D clip_model_loader: tensor[112]: n_dims = 1, name = v.blk.6.attn_out.bias, tensor_size=4096, offset=204089344, shape:[1024, 1, 1, 1], type = f32
+0.02.156.782 D clip_model_loader: tensor[113]: n_dims = 1, name = v.blk.6.ln1.weight, tensor_size=4096, offset=204093440, shape:[1024, 1, 1, 1], type = f32
+0.02.156.783 D clip_model_loader: tensor[114]: n_dims = 1, name = v.blk.6.ln1.bias, tensor_size=4096, offset=204097536, shape:[1024, 1, 1, 1], type = f32
+0.02.156.784 D clip_model_loader: tensor[115]: n_dims = 2, name = v.blk.6.ffn_down.weight, tensor_size=8388608, offset=204101632, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.785 D clip_model_loader: tensor[116]: n_dims = 1, name = v.blk.6.ffn_down.bias, tensor_size=16384, offset=212490240, shape:[4096, 1, 1, 1], type = f32
+0.02.156.785 D clip_model_loader: tensor[117]: n_dims = 2, name = v.blk.6.ffn_up.weight, tensor_size=8388608, offset=212506624, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.786 D clip_model_loader: tensor[118]: n_dims = 1, name = v.blk.6.ffn_up.bias, tensor_size=4096, offset=220895232, shape:[1024, 1, 1, 1], type = f32
+0.02.156.787 D clip_model_loader: tensor[119]: n_dims = 1, name = v.blk.6.ln2.weight, tensor_size=4096, offset=220899328, shape:[1024, 1, 1, 1], type = f32
+0.02.156.788 D clip_model_loader: tensor[120]: n_dims = 1, name = v.blk.6.ln2.bias, tensor_size=4096, offset=220903424, shape:[1024, 1, 1, 1], type = f32
+0.02.156.789 D clip_model_loader: tensor[121]: n_dims = 2, name = v.blk.7.attn_k.weight, tensor_size=2097152, offset=220907520, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.789 D clip_model_loader: tensor[122]: n_dims = 1, name = v.blk.7.attn_k.bias, tensor_size=4096, offset=223004672, shape:[1024, 1, 1, 1], type = f32
+0.02.156.790 D clip_model_loader: tensor[123]: n_dims = 2, name = v.blk.7.attn_v.weight, tensor_size=2097152, offset=223008768, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.791 D clip_model_loader: tensor[124]: n_dims = 1, name = v.blk.7.attn_v.bias, tensor_size=4096, offset=225105920, shape:[1024, 1, 1, 1], type = f32
+0.02.156.792 D clip_model_loader: tensor[125]: n_dims = 2, name = v.blk.7.attn_q.weight, tensor_size=2097152, offset=225110016, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.792 D clip_model_loader: tensor[126]: n_dims = 1, name = v.blk.7.attn_q.bias, tensor_size=4096, offset=227207168, shape:[1024, 1, 1, 1], type = f32
+0.02.156.793 D clip_model_loader: tensor[127]: n_dims = 2, name = v.blk.7.attn_out.weight, tensor_size=2097152, offset=227211264, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.794 D clip_model_loader: tensor[128]: n_dims = 1, name = v.blk.7.attn_out.bias, tensor_size=4096, offset=229308416, shape:[1024, 1, 1, 1], type = f32
+0.02.156.795 D clip_model_loader: tensor[129]: n_dims = 1, name = v.blk.7.ln1.weight, tensor_size=4096, offset=229312512, shape:[1024, 1, 1, 1], type = f32
+0.02.156.796 D clip_model_loader: tensor[130]: n_dims = 1, name = v.blk.7.ln1.bias, tensor_size=4096, offset=229316608, shape:[1024, 1, 1, 1], type = f32
+0.02.156.796 D clip_model_loader: tensor[131]: n_dims = 2, name = v.blk.7.ffn_down.weight, tensor_size=8388608, offset=229320704, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.797 D clip_model_loader: tensor[132]: n_dims = 1, name = v.blk.7.ffn_down.bias, tensor_size=16384, offset=237709312, shape:[4096, 1, 1, 1], type = f32
+0.02.156.798 D clip_model_loader: tensor[133]: n_dims = 2, name = v.blk.7.ffn_up.weight, tensor_size=8388608, offset=237725696, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.799 D clip_model_loader: tensor[134]: n_dims = 1, name = v.blk.7.ffn_up.bias, tensor_size=4096, offset=246114304, shape:[1024, 1, 1, 1], type = f32
+0.02.156.800 D clip_model_loader: tensor[135]: n_dims = 1, name = v.blk.7.ln2.weight, tensor_size=4096, offset=246118400, shape:[1024, 1, 1, 1], type = f32
+0.02.156.800 D clip_model_loader: tensor[136]: n_dims = 1, name = v.blk.7.ln2.bias, tensor_size=4096, offset=246122496, shape:[1024, 1, 1, 1], type = f32
+0.02.156.801 D clip_model_loader: tensor[137]: n_dims = 2, name = v.blk.8.attn_k.weight, tensor_size=2097152, offset=246126592, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.802 D clip_model_loader: tensor[138]: n_dims = 1, name = v.blk.8.attn_k.bias, tensor_size=4096, offset=248223744, shape:[1024, 1, 1, 1], type = f32
+0.02.156.803 D clip_model_loader: tensor[139]: n_dims = 2, name = v.blk.8.attn_v.weight, tensor_size=2097152, offset=248227840, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.804 D clip_model_loader: tensor[140]: n_dims = 1, name = v.blk.8.attn_v.bias, tensor_size=4096, offset=250324992, shape:[1024, 1, 1, 1], type = f32
+0.02.156.804 D clip_model_loader: tensor[141]: n_dims = 2, name = v.blk.8.attn_q.weight, tensor_size=2097152, offset=250329088, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.805 D clip_model_loader: tensor[142]: n_dims = 1, name = v.blk.8.attn_q.bias, tensor_size=4096, offset=252426240, shape:[1024, 1, 1, 1], type = f32
+0.02.156.806 D clip_model_loader: tensor[143]: n_dims = 2, name = v.blk.8.attn_out.weight, tensor_size=2097152, offset=252430336, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.807 D clip_model_loader: tensor[144]: n_dims = 1, name = v.blk.8.attn_out.bias, tensor_size=4096, offset=254527488, shape:[1024, 1, 1, 1], type = f32
+0.02.156.808 D clip_model_loader: tensor[145]: n_dims = 1, name = v.blk.8.ln1.weight, tensor_size=4096, offset=254531584, shape:[1024, 1, 1, 1], type = f32
+0.02.156.808 D clip_model_loader: tensor[146]: n_dims = 1, name = v.blk.8.ln1.bias, tensor_size=4096, offset=254535680, shape:[1024, 1, 1, 1], type = f32
+0.02.156.809 D clip_model_loader: tensor[147]: n_dims = 2, name = v.blk.8.ffn_down.weight, tensor_size=8388608, offset=254539776, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.810 D clip_model_loader: tensor[148]: n_dims = 1, name = v.blk.8.ffn_down.bias, tensor_size=16384, offset=262928384, shape:[4096, 1, 1, 1], type = f32
+0.02.156.811 D clip_model_loader: tensor[149]: n_dims = 2, name = v.blk.8.ffn_up.weight, tensor_size=8388608, offset=262944768, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.812 D clip_model_loader: tensor[150]: n_dims = 1, name = v.blk.8.ffn_up.bias, tensor_size=4096, offset=271333376, shape:[1024, 1, 1, 1], type = f32
+0.02.156.812 D clip_model_loader: tensor[151]: n_dims = 1, name = v.blk.8.ln2.weight, tensor_size=4096, offset=271337472, shape:[1024, 1, 1, 1], type = f32
+0.02.156.813 D clip_model_loader: tensor[152]: n_dims = 1, name = v.blk.8.ln2.bias, tensor_size=4096, offset=271341568, shape:[1024, 1, 1, 1], type = f32
+0.02.156.814 D clip_model_loader: tensor[153]: n_dims = 2, name = v.blk.9.attn_k.weight, tensor_size=2097152, offset=271345664, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.815 D clip_model_loader: tensor[154]: n_dims = 1, name = v.blk.9.attn_k.bias, tensor_size=4096, offset=273442816, shape:[1024, 1, 1, 1], type = f32
+0.02.156.816 D clip_model_loader: tensor[155]: n_dims = 2, name = v.blk.9.attn_v.weight, tensor_size=2097152, offset=273446912, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.816 D clip_model_loader: tensor[156]: n_dims = 1, name = v.blk.9.attn_v.bias, tensor_size=4096, offset=275544064, shape:[1024, 1, 1, 1], type = f32
+0.02.156.817 D clip_model_loader: tensor[157]: n_dims = 2, name = v.blk.9.attn_q.weight, tensor_size=2097152, offset=275548160, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.818 D clip_model_loader: tensor[158]: n_dims = 1, name = v.blk.9.attn_q.bias, tensor_size=4096, offset=277645312, shape:[1024, 1, 1, 1], type = f32
+0.02.156.819 D clip_model_loader: tensor[159]: n_dims = 2, name = v.blk.9.attn_out.weight, tensor_size=2097152, offset=277649408, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.820 D clip_model_loader: tensor[160]: n_dims = 1, name = v.blk.9.attn_out.bias, tensor_size=4096, offset=279746560, shape:[1024, 1, 1, 1], type = f32
+0.02.156.820 D clip_model_loader: tensor[161]: n_dims = 1, name = v.blk.9.ln1.weight, tensor_size=4096, offset=279750656, shape:[1024, 1, 1, 1], type = f32
+0.02.156.821 D clip_model_loader: tensor[162]: n_dims = 1, name = v.blk.9.ln1.bias, tensor_size=4096, offset=279754752, shape:[1024, 1, 1, 1], type = f32
+0.02.156.822 D clip_model_loader: tensor[163]: n_dims = 2, name = v.blk.9.ffn_down.weight, tensor_size=8388608, offset=279758848, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.823 D clip_model_loader: tensor[164]: n_dims = 1, name = v.blk.9.ffn_down.bias, tensor_size=16384, offset=288147456, shape:[4096, 1, 1, 1], type = f32
+0.02.156.824 D clip_model_loader: tensor[165]: n_dims = 2, name = v.blk.9.ffn_up.weight, tensor_size=8388608, offset=288163840, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.825 D clip_model_loader: tensor[166]: n_dims = 1, name = v.blk.9.ffn_up.bias, tensor_size=4096, offset=296552448, shape:[1024, 1, 1, 1], type = f32
+0.02.156.826 D clip_model_loader: tensor[167]: n_dims = 1, name = v.blk.9.ln2.weight, tensor_size=4096, offset=296556544, shape:[1024, 1, 1, 1], type = f32
+0.02.156.827 D clip_model_loader: tensor[168]: n_dims = 1, name = v.blk.9.ln2.bias, tensor_size=4096, offset=296560640, shape:[1024, 1, 1, 1], type = f32
+0.02.156.827 D clip_model_loader: tensor[169]: n_dims = 2, name = v.blk.10.attn_k.weight, tensor_size=2097152, offset=296564736, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.828 D clip_model_loader: tensor[170]: n_dims = 1, name = v.blk.10.attn_k.bias, tensor_size=4096, offset=298661888, shape:[1024, 1, 1, 1], type = f32
+0.02.156.829 D clip_model_loader: tensor[171]: n_dims = 2, name = v.blk.10.attn_v.weight, tensor_size=2097152, offset=298665984, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.830 D clip_model_loader: tensor[172]: n_dims = 1, name = v.blk.10.attn_v.bias, tensor_size=4096, offset=300763136, shape:[1024, 1, 1, 1], type = f32
+0.02.156.831 D clip_model_loader: tensor[173]: n_dims = 2, name = v.blk.10.attn_q.weight, tensor_size=2097152, offset=300767232, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.832 D clip_model_loader: tensor[174]: n_dims = 1, name = v.blk.10.attn_q.bias, tensor_size=4096, offset=302864384, shape:[1024, 1, 1, 1], type = f32
+0.02.156.833 D clip_model_loader: tensor[175]: n_dims = 2, name = v.blk.10.attn_out.weight, tensor_size=2097152, offset=302868480, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.834 D clip_model_loader: tensor[176]: n_dims = 1, name = v.blk.10.attn_out.bias, tensor_size=4096, offset=304965632, shape:[1024, 1, 1, 1], type = f32
+0.02.156.835 D clip_model_loader: tensor[177]: n_dims = 1, name = v.blk.10.ln1.weight, tensor_size=4096, offset=304969728, shape:[1024, 1, 1, 1], type = f32
+0.02.156.835 D clip_model_loader: tensor[178]: n_dims = 1, name = v.blk.10.ln1.bias, tensor_size=4096, offset=304973824, shape:[1024, 1, 1, 1], type = f32
+0.02.156.836 D clip_model_loader: tensor[179]: n_dims = 2, name = v.blk.10.ffn_down.weight, tensor_size=8388608, offset=304977920, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.837 D clip_model_loader: tensor[180]: n_dims = 1, name = v.blk.10.ffn_down.bias, tensor_size=16384, offset=313366528, shape:[4096, 1, 1, 1], type = f32
+0.02.156.838 D clip_model_loader: tensor[181]: n_dims = 2, name = v.blk.10.ffn_up.weight, tensor_size=8388608, offset=313382912, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.839 D clip_model_loader: tensor[182]: n_dims = 1, name = v.blk.10.ffn_up.bias, tensor_size=4096, offset=321771520, shape:[1024, 1, 1, 1], type = f32
+0.02.156.840 D clip_model_loader: tensor[183]: n_dims = 1, name = v.blk.10.ln2.weight, tensor_size=4096, offset=321775616, shape:[1024, 1, 1, 1], type = f32
+0.02.156.841 D clip_model_loader: tensor[184]: n_dims = 1, name = v.blk.10.ln2.bias, tensor_size=4096, offset=321779712, shape:[1024, 1, 1, 1], type = f32
+0.02.156.842 D clip_model_loader: tensor[185]: n_dims = 2, name = v.blk.11.attn_k.weight, tensor_size=2097152, offset=321783808, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.842 D clip_model_loader: tensor[186]: n_dims = 1, name = v.blk.11.attn_k.bias, tensor_size=4096, offset=323880960, shape:[1024, 1, 1, 1], type = f32
+0.02.156.843 D clip_model_loader: tensor[187]: n_dims = 2, name = v.blk.11.attn_v.weight, tensor_size=2097152, offset=323885056, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.844 D clip_model_loader: tensor[188]: n_dims = 1, name = v.blk.11.attn_v.bias, tensor_size=4096, offset=325982208, shape:[1024, 1, 1, 1], type = f32
+0.02.156.845 D clip_model_loader: tensor[189]: n_dims = 2, name = v.blk.11.attn_q.weight, tensor_size=2097152, offset=325986304, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.846 D clip_model_loader: tensor[190]: n_dims = 1, name = v.blk.11.attn_q.bias, tensor_size=4096, offset=328083456, shape:[1024, 1, 1, 1], type = f32
+0.02.156.847 D clip_model_loader: tensor[191]: n_dims = 2, name = v.blk.11.attn_out.weight, tensor_size=2097152, offset=328087552, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.848 D clip_model_loader: tensor[192]: n_dims = 1, name = v.blk.11.attn_out.bias, tensor_size=4096, offset=330184704, shape:[1024, 1, 1, 1], type = f32
+0.02.156.849 D clip_model_loader: tensor[193]: n_dims = 1, name = v.blk.11.ln1.weight, tensor_size=4096, offset=330188800, shape:[1024, 1, 1, 1], type = f32
+0.02.156.850 D clip_model_loader: tensor[194]: n_dims = 1, name = v.blk.11.ln1.bias, tensor_size=4096, offset=330192896, shape:[1024, 1, 1, 1], type = f32
+0.02.156.851 D clip_model_loader: tensor[195]: n_dims = 2, name = v.blk.11.ffn_down.weight, tensor_size=8388608, offset=330196992, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.852 D clip_model_loader: tensor[196]: n_dims = 1, name = v.blk.11.ffn_down.bias, tensor_size=16384, offset=338585600, shape:[4096, 1, 1, 1], type = f32
+0.02.156.853 D clip_model_loader: tensor[197]: n_dims = 2, name = v.blk.11.ffn_up.weight, tensor_size=8388608, offset=338601984, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.854 D clip_model_loader: tensor[198]: n_dims = 1, name = v.blk.11.ffn_up.bias, tensor_size=4096, offset=346990592, shape:[1024, 1, 1, 1], type = f32
+0.02.156.855 D clip_model_loader: tensor[199]: n_dims = 1, name = v.blk.11.ln2.weight, tensor_size=4096, offset=346994688, shape:[1024, 1, 1, 1], type = f32
+0.02.156.856 D clip_model_loader: tensor[200]: n_dims = 1, name = v.blk.11.ln2.bias, tensor_size=4096, offset=346998784, shape:[1024, 1, 1, 1], type = f32
+0.02.156.857 D clip_model_loader: tensor[201]: n_dims = 2, name = v.blk.12.attn_k.weight, tensor_size=2097152, offset=347002880, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.858 D clip_model_loader: tensor[202]: n_dims = 1, name = v.blk.12.attn_k.bias, tensor_size=4096, offset=349100032, shape:[1024, 1, 1, 1], type = f32
+0.02.156.858 D clip_model_loader: tensor[203]: n_dims = 2, name = v.blk.12.attn_v.weight, tensor_size=2097152, offset=349104128, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.859 D clip_model_loader: tensor[204]: n_dims = 1, name = v.blk.12.attn_v.bias, tensor_size=4096, offset=351201280, shape:[1024, 1, 1, 1], type = f32
+0.02.156.860 D clip_model_loader: tensor[205]: n_dims = 2, name = v.blk.12.attn_q.weight, tensor_size=2097152, offset=351205376, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.861 D clip_model_loader: tensor[206]: n_dims = 1, name = v.blk.12.attn_q.bias, tensor_size=4096, offset=353302528, shape:[1024, 1, 1, 1], type = f32
+0.02.156.862 D clip_model_loader: tensor[207]: n_dims = 2, name = v.blk.12.attn_out.weight, tensor_size=2097152, offset=353306624, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.863 D clip_model_loader: tensor[208]: n_dims = 1, name = v.blk.12.attn_out.bias, tensor_size=4096, offset=355403776, shape:[1024, 1, 1, 1], type = f32
+0.02.156.864 D clip_model_loader: tensor[209]: n_dims = 1, name = v.blk.12.ln1.weight, tensor_size=4096, offset=355407872, shape:[1024, 1, 1, 1], type = f32
+0.02.156.865 D clip_model_loader: tensor[210]: n_dims = 1, name = v.blk.12.ln1.bias, tensor_size=4096, offset=355411968, shape:[1024, 1, 1, 1], type = f32
+0.02.156.866 D clip_model_loader: tensor[211]: n_dims = 2, name = v.blk.12.ffn_down.weight, tensor_size=8388608, offset=355416064, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.867 D clip_model_loader: tensor[212]: n_dims = 1, name = v.blk.12.ffn_down.bias, tensor_size=16384, offset=363804672, shape:[4096, 1, 1, 1], type = f32
+0.02.156.868 D clip_model_loader: tensor[213]: n_dims = 2, name = v.blk.12.ffn_up.weight, tensor_size=8388608, offset=363821056, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.869 D clip_model_loader: tensor[214]: n_dims = 1, name = v.blk.12.ffn_up.bias, tensor_size=4096, offset=372209664, shape:[1024, 1, 1, 1], type = f32
+0.02.156.870 D clip_model_loader: tensor[215]: n_dims = 1, name = v.blk.12.ln2.weight, tensor_size=4096, offset=372213760, shape:[1024, 1, 1, 1], type = f32
+0.02.156.870 D clip_model_loader: tensor[216]: n_dims = 1, name = v.blk.12.ln2.bias, tensor_size=4096, offset=372217856, shape:[1024, 1, 1, 1], type = f32
+0.02.156.871 D clip_model_loader: tensor[217]: n_dims = 2, name = v.blk.13.attn_k.weight, tensor_size=2097152, offset=372221952, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.872 D clip_model_loader: tensor[218]: n_dims = 1, name = v.blk.13.attn_k.bias, tensor_size=4096, offset=374319104, shape:[1024, 1, 1, 1], type = f32
+0.02.156.873 D clip_model_loader: tensor[219]: n_dims = 2, name = v.blk.13.attn_v.weight, tensor_size=2097152, offset=374323200, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.874 D clip_model_loader: tensor[220]: n_dims = 1, name = v.blk.13.attn_v.bias, tensor_size=4096, offset=376420352, shape:[1024, 1, 1, 1], type = f32
+0.02.156.875 D clip_model_loader: tensor[221]: n_dims = 2, name = v.blk.13.attn_q.weight, tensor_size=2097152, offset=376424448, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.876 D clip_model_loader: tensor[222]: n_dims = 1, name = v.blk.13.attn_q.bias, tensor_size=4096, offset=378521600, shape:[1024, 1, 1, 1], type = f32
+0.02.156.877 D clip_model_loader: tensor[223]: n_dims = 2, name = v.blk.13.attn_out.weight, tensor_size=2097152, offset=378525696, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.878 D clip_model_loader: tensor[224]: n_dims = 1, name = v.blk.13.attn_out.bias, tensor_size=4096, offset=380622848, shape:[1024, 1, 1, 1], type = f32
+0.02.156.879 D clip_model_loader: tensor[225]: n_dims = 1, name = v.blk.13.ln1.weight, tensor_size=4096, offset=380626944, shape:[1024, 1, 1, 1], type = f32
+0.02.156.880 D clip_model_loader: tensor[226]: n_dims = 1, name = v.blk.13.ln1.bias, tensor_size=4096, offset=380631040, shape:[1024, 1, 1, 1], type = f32
+0.02.156.881 D clip_model_loader: tensor[227]: n_dims = 2, name = v.blk.13.ffn_down.weight, tensor_size=8388608, offset=380635136, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.882 D clip_model_loader: tensor[228]: n_dims = 1, name = v.blk.13.ffn_down.bias, tensor_size=16384, offset=389023744, shape:[4096, 1, 1, 1], type = f32
+0.02.156.883 D clip_model_loader: tensor[229]: n_dims = 2, name = v.blk.13.ffn_up.weight, tensor_size=8388608, offset=389040128, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.884 D clip_model_loader: tensor[230]: n_dims = 1, name = v.blk.13.ffn_up.bias, tensor_size=4096, offset=397428736, shape:[1024, 1, 1, 1], type = f32
+0.02.156.884 D clip_model_loader: tensor[231]: n_dims = 1, name = v.blk.13.ln2.weight, tensor_size=4096, offset=397432832, shape:[1024, 1, 1, 1], type = f32
+0.02.156.885 D clip_model_loader: tensor[232]: n_dims = 1, name = v.blk.13.ln2.bias, tensor_size=4096, offset=397436928, shape:[1024, 1, 1, 1], type = f32
+0.02.156.886 D clip_model_loader: tensor[233]: n_dims = 2, name = v.blk.14.attn_k.weight, tensor_size=2097152, offset=397441024, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.887 D clip_model_loader: tensor[234]: n_dims = 1, name = v.blk.14.attn_k.bias, tensor_size=4096, offset=399538176, shape:[1024, 1, 1, 1], type = f32
+0.02.156.888 D clip_model_loader: tensor[235]: n_dims = 2, name = v.blk.14.attn_v.weight, tensor_size=2097152, offset=399542272, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.889 D clip_model_loader: tensor[236]: n_dims = 1, name = v.blk.14.attn_v.bias, tensor_size=4096, offset=401639424, shape:[1024, 1, 1, 1], type = f32
+0.02.156.890 D clip_model_loader: tensor[237]: n_dims = 2, name = v.blk.14.attn_q.weight, tensor_size=2097152, offset=401643520, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.891 D clip_model_loader: tensor[238]: n_dims = 1, name = v.blk.14.attn_q.bias, tensor_size=4096, offset=403740672, shape:[1024, 1, 1, 1], type = f32
+0.02.156.892 D clip_model_loader: tensor[239]: n_dims = 2, name = v.blk.14.attn_out.weight, tensor_size=2097152, offset=403744768, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.893 D clip_model_loader: tensor[240]: n_dims = 1, name = v.blk.14.attn_out.bias, tensor_size=4096, offset=405841920, shape:[1024, 1, 1, 1], type = f32
+0.02.156.894 D clip_model_loader: tensor[241]: n_dims = 1, name = v.blk.14.ln1.weight, tensor_size=4096, offset=405846016, shape:[1024, 1, 1, 1], type = f32
+0.02.156.895 D clip_model_loader: tensor[242]: n_dims = 1, name = v.blk.14.ln1.bias, tensor_size=4096, offset=405850112, shape:[1024, 1, 1, 1], type = f32
+0.02.156.896 D clip_model_loader: tensor[243]: n_dims = 2, name = v.blk.14.ffn_down.weight, tensor_size=8388608, offset=405854208, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.897 D clip_model_loader: tensor[244]: n_dims = 1, name = v.blk.14.ffn_down.bias, tensor_size=16384, offset=414242816, shape:[4096, 1, 1, 1], type = f32
+0.02.156.898 D clip_model_loader: tensor[245]: n_dims = 2, name = v.blk.14.ffn_up.weight, tensor_size=8388608, offset=414259200, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.899 D clip_model_loader: tensor[246]: n_dims = 1, name = v.blk.14.ffn_up.bias, tensor_size=4096, offset=422647808, shape:[1024, 1, 1, 1], type = f32
+0.02.156.900 D clip_model_loader: tensor[247]: n_dims = 1, name = v.blk.14.ln2.weight, tensor_size=4096, offset=422651904, shape:[1024, 1, 1, 1], type = f32
+0.02.156.901 D clip_model_loader: tensor[248]: n_dims = 1, name = v.blk.14.ln2.bias, tensor_size=4096, offset=422656000, shape:[1024, 1, 1, 1], type = f32
+0.02.156.902 D clip_model_loader: tensor[249]: n_dims = 2, name = v.blk.15.attn_k.weight, tensor_size=2097152, offset=422660096, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.903 D clip_model_loader: tensor[250]: n_dims = 1, name = v.blk.15.attn_k.bias, tensor_size=4096, offset=424757248, shape:[1024, 1, 1, 1], type = f32
+0.02.156.904 D clip_model_loader: tensor[251]: n_dims = 2, name = v.blk.15.attn_v.weight, tensor_size=2097152, offset=424761344, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.905 D clip_model_loader: tensor[252]: n_dims = 1, name = v.blk.15.attn_v.bias, tensor_size=4096, offset=426858496, shape:[1024, 1, 1, 1], type = f32
+0.02.156.906 D clip_model_loader: tensor[253]: n_dims = 2, name = v.blk.15.attn_q.weight, tensor_size=2097152, offset=426862592, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.907 D clip_model_loader: tensor[254]: n_dims = 1, name = v.blk.15.attn_q.bias, tensor_size=4096, offset=428959744, shape:[1024, 1, 1, 1], type = f32
+0.02.156.908 D clip_model_loader: tensor[255]: n_dims = 2, name = v.blk.15.attn_out.weight, tensor_size=2097152, offset=428963840, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.909 D clip_model_loader: tensor[256]: n_dims = 1, name = v.blk.15.attn_out.bias, tensor_size=4096, offset=431060992, shape:[1024, 1, 1, 1], type = f32
+0.02.156.910 D clip_model_loader: tensor[257]: n_dims = 1, name = v.blk.15.ln1.weight, tensor_size=4096, offset=431065088, shape:[1024, 1, 1, 1], type = f32
+0.02.156.911 D clip_model_loader: tensor[258]: n_dims = 1, name = v.blk.15.ln1.bias, tensor_size=4096, offset=431069184, shape:[1024, 1, 1, 1], type = f32
+0.02.156.912 D clip_model_loader: tensor[259]: n_dims = 2, name = v.blk.15.ffn_down.weight, tensor_size=8388608, offset=431073280, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.913 D clip_model_loader: tensor[260]: n_dims = 1, name = v.blk.15.ffn_down.bias, tensor_size=16384, offset=439461888, shape:[4096, 1, 1, 1], type = f32
+0.02.156.915 D clip_model_loader: tensor[261]: n_dims = 2, name = v.blk.15.ffn_up.weight, tensor_size=8388608, offset=439478272, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.916 D clip_model_loader: tensor[262]: n_dims = 1, name = v.blk.15.ffn_up.bias, tensor_size=4096, offset=447866880, shape:[1024, 1, 1, 1], type = f32
+0.02.156.917 D clip_model_loader: tensor[263]: n_dims = 1, name = v.blk.15.ln2.weight, tensor_size=4096, offset=447870976, shape:[1024, 1, 1, 1], type = f32
+0.02.156.918 D clip_model_loader: tensor[264]: n_dims = 1, name = v.blk.15.ln2.bias, tensor_size=4096, offset=447875072, shape:[1024, 1, 1, 1], type = f32
+0.02.156.919 D clip_model_loader: tensor[265]: n_dims = 2, name = v.blk.16.attn_k.weight, tensor_size=2097152, offset=447879168, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.920 D clip_model_loader: tensor[266]: n_dims = 1, name = v.blk.16.attn_k.bias, tensor_size=4096, offset=449976320, shape:[1024, 1, 1, 1], type = f32
+0.02.156.921 D clip_model_loader: tensor[267]: n_dims = 2, name = v.blk.16.attn_v.weight, tensor_size=2097152, offset=449980416, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.922 D clip_model_loader: tensor[268]: n_dims = 1, name = v.blk.16.attn_v.bias, tensor_size=4096, offset=452077568, shape:[1024, 1, 1, 1], type = f32
+0.02.156.923 D clip_model_loader: tensor[269]: n_dims = 2, name = v.blk.16.attn_q.weight, tensor_size=2097152, offset=452081664, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.924 D clip_model_loader: tensor[270]: n_dims = 1, name = v.blk.16.attn_q.bias, tensor_size=4096, offset=454178816, shape:[1024, 1, 1, 1], type = f32
+0.02.156.925 D clip_model_loader: tensor[271]: n_dims = 2, name = v.blk.16.attn_out.weight, tensor_size=2097152, offset=454182912, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.926 D clip_model_loader: tensor[272]: n_dims = 1, name = v.blk.16.attn_out.bias, tensor_size=4096, offset=456280064, shape:[1024, 1, 1, 1], type = f32
+0.02.156.927 D clip_model_loader: tensor[273]: n_dims = 1, name = v.blk.16.ln1.weight, tensor_size=4096, offset=456284160, shape:[1024, 1, 1, 1], type = f32
+0.02.156.928 D clip_model_loader: tensor[274]: n_dims = 1, name = v.blk.16.ln1.bias, tensor_size=4096, offset=456288256, shape:[1024, 1, 1, 1], type = f32
+0.02.156.929 D clip_model_loader: tensor[275]: n_dims = 2, name = v.blk.16.ffn_down.weight, tensor_size=8388608, offset=456292352, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.930 D clip_model_loader: tensor[276]: n_dims = 1, name = v.blk.16.ffn_down.bias, tensor_size=16384, offset=464680960, shape:[4096, 1, 1, 1], type = f32
+0.02.156.931 D clip_model_loader: tensor[277]: n_dims = 2, name = v.blk.16.ffn_up.weight, tensor_size=8388608, offset=464697344, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.932 D clip_model_loader: tensor[278]: n_dims = 1, name = v.blk.16.ffn_up.bias, tensor_size=4096, offset=473085952, shape:[1024, 1, 1, 1], type = f32
+0.02.156.933 D clip_model_loader: tensor[279]: n_dims = 1, name = v.blk.16.ln2.weight, tensor_size=4096, offset=473090048, shape:[1024, 1, 1, 1], type = f32
+0.02.156.934 D clip_model_loader: tensor[280]: n_dims = 1, name = v.blk.16.ln2.bias, tensor_size=4096, offset=473094144, shape:[1024, 1, 1, 1], type = f32
+0.02.156.935 D clip_model_loader: tensor[281]: n_dims = 2, name = v.blk.17.attn_k.weight, tensor_size=2097152, offset=473098240, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.937 D clip_model_loader: tensor[282]: n_dims = 1, name = v.blk.17.attn_k.bias, tensor_size=4096, offset=475195392, shape:[1024, 1, 1, 1], type = f32
+0.02.156.938 D clip_model_loader: tensor[283]: n_dims = 2, name = v.blk.17.attn_v.weight, tensor_size=2097152, offset=475199488, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.939 D clip_model_loader: tensor[284]: n_dims = 1, name = v.blk.17.attn_v.bias, tensor_size=4096, offset=477296640, shape:[1024, 1, 1, 1], type = f32
+0.02.156.940 D clip_model_loader: tensor[285]: n_dims = 2, name = v.blk.17.attn_q.weight, tensor_size=2097152, offset=477300736, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.942 D clip_model_loader: tensor[286]: n_dims = 1, name = v.blk.17.attn_q.bias, tensor_size=4096, offset=479397888, shape:[1024, 1, 1, 1], type = f32
+0.02.156.943 D clip_model_loader: tensor[287]: n_dims = 2, name = v.blk.17.attn_out.weight, tensor_size=2097152, offset=479401984, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.944 D clip_model_loader: tensor[288]: n_dims = 1, name = v.blk.17.attn_out.bias, tensor_size=4096, offset=481499136, shape:[1024, 1, 1, 1], type = f32
+0.02.156.945 D clip_model_loader: tensor[289]: n_dims = 1, name = v.blk.17.ln1.weight, tensor_size=4096, offset=481503232, shape:[1024, 1, 1, 1], type = f32
+0.02.156.946 D clip_model_loader: tensor[290]: n_dims = 1, name = v.blk.17.ln1.bias, tensor_size=4096, offset=481507328, shape:[1024, 1, 1, 1], type = f32
+0.02.156.947 D clip_model_loader: tensor[291]: n_dims = 2, name = v.blk.17.ffn_down.weight, tensor_size=8388608, offset=481511424, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.948 D clip_model_loader: tensor[292]: n_dims = 1, name = v.blk.17.ffn_down.bias, tensor_size=16384, offset=489900032, shape:[4096, 1, 1, 1], type = f32
+0.02.156.949 D clip_model_loader: tensor[293]: n_dims = 2, name = v.blk.17.ffn_up.weight, tensor_size=8388608, offset=489916416, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.950 D clip_model_loader: tensor[294]: n_dims = 1, name = v.blk.17.ffn_up.bias, tensor_size=4096, offset=498305024, shape:[1024, 1, 1, 1], type = f32
+0.02.156.951 D clip_model_loader: tensor[295]: n_dims = 1, name = v.blk.17.ln2.weight, tensor_size=4096, offset=498309120, shape:[1024, 1, 1, 1], type = f32
+0.02.156.953 D clip_model_loader: tensor[296]: n_dims = 1, name = v.blk.17.ln2.bias, tensor_size=4096, offset=498313216, shape:[1024, 1, 1, 1], type = f32
+0.02.156.954 D clip_model_loader: tensor[297]: n_dims = 2, name = v.blk.18.attn_k.weight, tensor_size=2097152, offset=498317312, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.955 D clip_model_loader: tensor[298]: n_dims = 1, name = v.blk.18.attn_k.bias, tensor_size=4096, offset=500414464, shape:[1024, 1, 1, 1], type = f32
+0.02.156.956 D clip_model_loader: tensor[299]: n_dims = 2, name = v.blk.18.attn_v.weight, tensor_size=2097152, offset=500418560, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.957 D clip_model_loader: tensor[300]: n_dims = 1, name = v.blk.18.attn_v.bias, tensor_size=4096, offset=502515712, shape:[1024, 1, 1, 1], type = f32
+0.02.156.958 D clip_model_loader: tensor[301]: n_dims = 2, name = v.blk.18.attn_q.weight, tensor_size=2097152, offset=502519808, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.959 D clip_model_loader: tensor[302]: n_dims = 1, name = v.blk.18.attn_q.bias, tensor_size=4096, offset=504616960, shape:[1024, 1, 1, 1], type = f32
+0.02.156.960 D clip_model_loader: tensor[303]: n_dims = 2, name = v.blk.18.attn_out.weight, tensor_size=2097152, offset=504621056, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.961 D clip_model_loader: tensor[304]: n_dims = 1, name = v.blk.18.attn_out.bias, tensor_size=4096, offset=506718208, shape:[1024, 1, 1, 1], type = f32
+0.02.156.962 D clip_model_loader: tensor[305]: n_dims = 1, name = v.blk.18.ln1.weight, tensor_size=4096, offset=506722304, shape:[1024, 1, 1, 1], type = f32
+0.02.156.963 D clip_model_loader: tensor[306]: n_dims = 1, name = v.blk.18.ln1.bias, tensor_size=4096, offset=506726400, shape:[1024, 1, 1, 1], type = f32
+0.02.156.964 D clip_model_loader: tensor[307]: n_dims = 2, name = v.blk.18.ffn_down.weight, tensor_size=8388608, offset=506730496, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.966 D clip_model_loader: tensor[308]: n_dims = 1, name = v.blk.18.ffn_down.bias, tensor_size=16384, offset=515119104, shape:[4096, 1, 1, 1], type = f32
+0.02.156.967 D clip_model_loader: tensor[309]: n_dims = 2, name = v.blk.18.ffn_up.weight, tensor_size=8388608, offset=515135488, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.968 D clip_model_loader: tensor[310]: n_dims = 1, name = v.blk.18.ffn_up.bias, tensor_size=4096, offset=523524096, shape:[1024, 1, 1, 1], type = f32
+0.02.156.969 D clip_model_loader: tensor[311]: n_dims = 1, name = v.blk.18.ln2.weight, tensor_size=4096, offset=523528192, shape:[1024, 1, 1, 1], type = f32
+0.02.156.970 D clip_model_loader: tensor[312]: n_dims = 1, name = v.blk.18.ln2.bias, tensor_size=4096, offset=523532288, shape:[1024, 1, 1, 1], type = f32
+0.02.156.971 D clip_model_loader: tensor[313]: n_dims = 2, name = v.blk.19.attn_k.weight, tensor_size=2097152, offset=523536384, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.972 D clip_model_loader: tensor[314]: n_dims = 1, name = v.blk.19.attn_k.bias, tensor_size=4096, offset=525633536, shape:[1024, 1, 1, 1], type = f32
+0.02.156.973 D clip_model_loader: tensor[315]: n_dims = 2, name = v.blk.19.attn_v.weight, tensor_size=2097152, offset=525637632, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.975 D clip_model_loader: tensor[316]: n_dims = 1, name = v.blk.19.attn_v.bias, tensor_size=4096, offset=527734784, shape:[1024, 1, 1, 1], type = f32
+0.02.156.976 D clip_model_loader: tensor[317]: n_dims = 2, name = v.blk.19.attn_q.weight, tensor_size=2097152, offset=527738880, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.977 D clip_model_loader: tensor[318]: n_dims = 1, name = v.blk.19.attn_q.bias, tensor_size=4096, offset=529836032, shape:[1024, 1, 1, 1], type = f32
+0.02.156.978 D clip_model_loader: tensor[319]: n_dims = 2, name = v.blk.19.attn_out.weight, tensor_size=2097152, offset=529840128, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.979 D clip_model_loader: tensor[320]: n_dims = 1, name = v.blk.19.attn_out.bias, tensor_size=4096, offset=531937280, shape:[1024, 1, 1, 1], type = f32
+0.02.156.980 D clip_model_loader: tensor[321]: n_dims = 1, name = v.blk.19.ln1.weight, tensor_size=4096, offset=531941376, shape:[1024, 1, 1, 1], type = f32
+0.02.156.981 D clip_model_loader: tensor[322]: n_dims = 1, name = v.blk.19.ln1.bias, tensor_size=4096, offset=531945472, shape:[1024, 1, 1, 1], type = f32
+0.02.156.982 D clip_model_loader: tensor[323]: n_dims = 2, name = v.blk.19.ffn_down.weight, tensor_size=8388608, offset=531949568, shape:[1024, 4096, 1, 1], type = f16
+0.02.156.984 D clip_model_loader: tensor[324]: n_dims = 1, name = v.blk.19.ffn_down.bias, tensor_size=16384, offset=540338176, shape:[4096, 1, 1, 1], type = f32
+0.02.156.985 D clip_model_loader: tensor[325]: n_dims = 2, name = v.blk.19.ffn_up.weight, tensor_size=8388608, offset=540354560, shape:[4096, 1024, 1, 1], type = f16
+0.02.156.987 D clip_model_loader: tensor[326]: n_dims = 1, name = v.blk.19.ffn_up.bias, tensor_size=4096, offset=548743168, shape:[1024, 1, 1, 1], type = f32
+0.02.156.988 D clip_model_loader: tensor[327]: n_dims = 1, name = v.blk.19.ln2.weight, tensor_size=4096, offset=548747264, shape:[1024, 1, 1, 1], type = f32
+0.02.156.989 D clip_model_loader: tensor[328]: n_dims = 1, name = v.blk.19.ln2.bias, tensor_size=4096, offset=548751360, shape:[1024, 1, 1, 1], type = f32
+0.02.156.990 D clip_model_loader: tensor[329]: n_dims = 2, name = v.blk.20.attn_k.weight, tensor_size=2097152, offset=548755456, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.991 D clip_model_loader: tensor[330]: n_dims = 1, name = v.blk.20.attn_k.bias, tensor_size=4096, offset=550852608, shape:[1024, 1, 1, 1], type = f32
+0.02.156.992 D clip_model_loader: tensor[331]: n_dims = 2, name = v.blk.20.attn_v.weight, tensor_size=2097152, offset=550856704, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.993 D clip_model_loader: tensor[332]: n_dims = 1, name = v.blk.20.attn_v.bias, tensor_size=4096, offset=552953856, shape:[1024, 1, 1, 1], type = f32
+0.02.156.995 D clip_model_loader: tensor[333]: n_dims = 2, name = v.blk.20.attn_q.weight, tensor_size=2097152, offset=552957952, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.996 D clip_model_loader: tensor[334]: n_dims = 1, name = v.blk.20.attn_q.bias, tensor_size=4096, offset=555055104, shape:[1024, 1, 1, 1], type = f32
+0.02.156.997 D clip_model_loader: tensor[335]: n_dims = 2, name = v.blk.20.attn_out.weight, tensor_size=2097152, offset=555059200, shape:[1024, 1024, 1, 1], type = f16
+0.02.156.998 D clip_model_loader: tensor[336]: n_dims = 1, name = v.blk.20.attn_out.bias, tensor_size=4096, offset=557156352, shape:[1024, 1, 1, 1], type = f32
+0.02.156.999 D clip_model_loader: tensor[337]: n_dims = 1, name = v.blk.20.ln1.weight, tensor_size=4096, offset=557160448, shape:[1024, 1, 1, 1], type = f32
+0.02.157.000 D clip_model_loader: tensor[338]: n_dims = 1, name = v.blk.20.ln1.bias, tensor_size=4096, offset=557164544, shape:[1024, 1, 1, 1], type = f32
+0.02.157.002 D clip_model_loader: tensor[339]: n_dims = 2, name = v.blk.20.ffn_down.weight, tensor_size=8388608, offset=557168640, shape:[1024, 4096, 1, 1], type = f16
+0.02.157.003 D clip_model_loader: tensor[340]: n_dims = 1, name = v.blk.20.ffn_down.bias, tensor_size=16384, offset=565557248, shape:[4096, 1, 1, 1], type = f32
+0.02.157.004 D clip_model_loader: tensor[341]: n_dims = 2, name = v.blk.20.ffn_up.weight, tensor_size=8388608, offset=565573632, shape:[4096, 1024, 1, 1], type = f16
+0.02.157.005 D clip_model_loader: tensor[342]: n_dims = 1, name = v.blk.20.ffn_up.bias, tensor_size=4096, offset=573962240, shape:[1024, 1, 1, 1], type = f32
+0.02.157.006 D clip_model_loader: tensor[343]: n_dims = 1, name = v.blk.20.ln2.weight, tensor_size=4096, offset=573966336, shape:[1024, 1, 1, 1], type = f32
+0.02.157.007 D clip_model_loader: tensor[344]: n_dims = 1, name = v.blk.20.ln2.bias, tensor_size=4096, offset=573970432, shape:[1024, 1, 1, 1], type = f32
+0.02.157.008 D clip_model_loader: tensor[345]: n_dims = 2, name = v.blk.21.attn_k.weight, tensor_size=2097152, offset=573974528, shape:[1024, 1024, 1, 1], type = f16
+0.02.157.010 D clip_model_loader: tensor[346]: n_dims = 1, name = v.blk.21.attn_k.bias, tensor_size=4096, offset=576071680, shape:[1024, 1, 1, 1], type = f32
+0.02.157.011 D clip_model_loader: tensor[347]: n_dims = 2, name = v.blk.21.attn_v.weight, tensor_size=2097152, offset=576075776, shape:[1024, 1024, 1, 1], type = f16
+0.02.157.012 D clip_model_loader: tensor[348]: n_dims = 1, name = v.blk.21.attn_v.bias, tensor_size=4096, offset=578172928, shape:[1024, 1, 1, 1], type = f32
+0.02.157.013 D clip_model_loader: tensor[349]: n_dims = 2, name = v.blk.21.attn_q.weight, tensor_size=2097152, offset=578177024, shape:[1024, 1024, 1, 1], type = f16
+0.02.157.014 D clip_model_loader: tensor[350]: n_dims = 1, name = v.blk.21.attn_q.bias, tensor_size=4096, offset=580274176, shape:[1024, 1, 1, 1], type = f32
+0.02.157.015 D clip_model_loader: tensor[351]: n_dims = 2, name = v.blk.21.attn_out.weight, tensor_size=2097152, offset=580278272, shape:[1024, 1024, 1, 1], type = f16
+0.02.157.017 D clip_model_loader: tensor[352]: n_dims = 1, name = v.blk.21.attn_out.bias, tensor_size=4096, offset=582375424, shape:[1024, 1, 1, 1], type = f32
+0.02.157.018 D clip_model_loader: tensor[353]: n_dims = 1, name = v.blk.21.ln1.weight, tensor_size=4096, offset=582379520, shape:[1024, 1, 1, 1], type = f32
+0.02.157.019 D clip_model_loader: tensor[354]: n_dims = 1, name = v.blk.21.ln1.bias, tensor_size=4096, offset=582383616, shape:[1024, 1, 1, 1], type = f32
+0.02.157.020 D clip_model_loader: tensor[355]: n_dims = 2, name = v.blk.21.ffn_down.weight, tensor_size=8388608, offset=582387712, shape:[1024, 4096, 1, 1], type = f16
+0.02.157.021 D clip_model_loader: tensor[356]: n_dims = 1, name = v.blk.21.ffn_down.bias, tensor_size=16384, offset=590776320, shape:[4096, 1, 1, 1], type = f32
+0.02.157.023 D clip_model_loader: tensor[357]: n_dims = 2, name = v.blk.21.ffn_up.weight, tensor_size=8388608, offset=590792704, shape:[4096, 1024, 1, 1], type = f16
+0.02.157.024 D clip_model_loader: tensor[358]: n_dims = 1, name = v.blk.21.ffn_up.bias, tensor_size=4096, offset=599181312, shape:[1024, 1, 1, 1], type = f32
+0.02.157.025 D clip_model_loader: tensor[359]: n_dims = 1, name = v.blk.21.ln2.weight, tensor_size=4096, offset=599185408, shape:[1024, 1, 1, 1], type = f32
+0.02.157.026 D clip_model_loader: tensor[360]: n_dims = 1, name = v.blk.21.ln2.bias, tensor_size=4096, offset=599189504, shape:[1024, 1, 1, 1], type = f32
+0.02.157.027 D clip_model_loader: tensor[361]: n_dims = 2, name = v.blk.22.attn_k.weight, tensor_size=2097152, offset=599193600, shape:[1024, 1024, 1, 1], type = f16
+0.02.157.029 D clip_model_loader: tensor[362]: n_dims = 1, name = v.blk.22.attn_k.bias, tensor_size=4096, offset=601290752, shape:[1024, 1, 1, 1], type = f32
+0.02.157.030 D clip_model_loader: tensor[363]: n_dims = 2, name = v.blk.22.attn_v.weight, tensor_size=2097152, offset=601294848, shape:[1024, 1024, 1, 1], type = f16
+0.02.157.031 D clip_model_loader: tensor[364]: n_dims = 1, name = v.blk.22.attn_v.bias, tensor_size=4096, offset=603392000, shape:[1024, 1, 1, 1], type = f32
+0.02.157.032 D clip_model_loader: tensor[365]: n_dims = 2, name = v.blk.22.attn_q.weight, tensor_size=2097152, offset=603396096, shape:[1024, 1024, 1, 1], type = f16
+0.02.157.033 D clip_model_loader: tensor[366]: n_dims = 1, name = v.blk.22.attn_q.bias, tensor_size=4096, offset=605493248, shape:[1024, 1, 1, 1], type = f32
+0.02.157.035 D clip_model_loader: tensor[367]: n_dims = 2, name = v.blk.22.attn_out.weight, tensor_size=2097152, offset=605497344, shape:[1024, 1024, 1, 1], type = f16
+0.02.157.036 D clip_model_loader: tensor[368]: n_dims = 1, name = v.blk.22.attn_out.bias, tensor_size=4096, offset=607594496, shape:[1024, 1, 1, 1], type = f32
+0.02.157.037 D clip_model_loader: tensor[369]: n_dims = 1, name = v.blk.22.ln1.weight, tensor_size=4096, offset=607598592, shape:[1024, 1, 1, 1], type = f32
+0.02.157.038 D clip_model_loader: tensor[370]: n_dims = 1, name = v.blk.22.ln1.bias, tensor_size=4096, offset=607602688, shape:[1024, 1, 1, 1], type = f32
+0.02.157.040 D clip_model_loader: tensor[371]: n_dims = 2, name = v.blk.22.ffn_down.weight, tensor_size=8388608, offset=607606784, shape:[1024, 4096, 1, 1], type = f16
+0.02.157.041 D clip_model_loader: tensor[372]: n_dims = 1, name = v.blk.22.ffn_down.bias, tensor_size=16384, offset=615995392, shape:[4096, 1, 1, 1], type = f32
+0.02.157.042 D clip_model_loader: tensor[373]: n_dims = 2, name = v.blk.22.ffn_up.weight, tensor_size=8388608, offset=616011776, shape:[4096, 1024, 1, 1], type = f16
+0.02.157.043 D clip_model_loader: tensor[374]: n_dims = 1, name = v.blk.22.ffn_up.bias, tensor_size=4096, offset=624400384, shape:[1024, 1, 1, 1], type = f32
+0.02.157.044 D clip_model_loader: tensor[375]: n_dims = 1, name = v.blk.22.ln2.weight, tensor_size=4096, offset=624404480, shape:[1024, 1, 1, 1], type = f32
+0.02.157.045 D clip_model_loader: tensor[376]: n_dims = 1, name = v.blk.22.ln2.bias, tensor_size=4096, offset=624408576, shape:[1024, 1, 1, 1], type = f32
+0.02.157.062 I clip_ctx: CLIP using CPU backend
+0.02.157.084 I load_hparams: projector:          mlp
+0.02.157.084 I load_hparams: n_embd:             1024
+0.02.157.084 I load_hparams: n_head:             16
+0.02.157.084 I load_hparams: n_ff:               4096
+0.02.157.084 I load_hparams: n_layer:            23
+0.02.157.085 I load_hparams: ffn_op:             gelu_quick
+0.02.157.085 I load_hparams: projection_dim:     768
+0.02.157.085 I 
+--- vision hparams ---
+0.02.157.085 I load_hparams: image_size:         336
+0.02.157.085 I load_hparams: patch_size:         14
+0.02.157.085 I load_hparams: has_llava_proj:     1
+0.02.157.086 I load_hparams: minicpmv_version:   0
+0.02.157.086 I load_hparams: n_merge:            1
+0.02.157.086 I load_hparams: n_wa_pattern: 0
+0.02.157.086 I 
+0.02.157.087 I load_hparams: model size:         595.49 MiB
+0.02.157.087 I load_hparams: metadata size:      0.13 MiB
+0.02.157.165 W load_tensors: ffn up/down are swapped
+0.02.378.401 D load_tensors: loaded 377 tensors from /Users/user2/Desktop/visual_pruning/llama.cpp-visual-token-pruning/models/llava-v1.5-7b-mmproj-model-f16.gguf
+0.02.378.725 I get_dummy_batch: warmup with image size = 336 x 336
+0.02.378.865 I get_dummy_batch: warmup with image size = 336 x 336
+0.02.379.284 I reserve_compute_meta:        CPU compute buffer size =    18.03 MiB
+0.02.379.289 I reserve_compute_meta: graph splits = 1, nodes = 752
+0.02.379.332 I warmup: flash attention is enabled
+0.02.379.853 I main: loading model: models/llava-v1.5-7b-Q4_K_M.gguf
+0.02.380.800 W WARN: This is an experimental CLI for testing multimodal capability.
+0.02.380.801 W       For normal use cases, please use the standard llama-cli
+0.02.383.783 D chat_add_and_format: new_msg.role='user', new_msg.content='<__media__>Describe the image in detail.'
+0.02.383.809 D formatted_chat.prompt: USER: <__media__>Describe the image in detail.
+ASSISTANT:
+0.02.383.814 D add_text: USER: 
+0.02.388.721 D add_media: preproc_out has 1 entries, grid_x = 0, grid_y = 0, has_overview = 0
+0.02.388.729 D image_tokens->nx = 144
+0.02.388.729 D image_tokens->ny = 1
+0.02.388.729 D batch_f32 size = 1
+0.02.388.730 D add_text: Describe the image in detail.
+ASSISTANT:
+0.02.824.902 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)
+0.02.824.932 D mtmd_batch_encode_impl: encoding batch with 1 entries and total 144 tokens
+0.02.825.318 D clip_image_batch_encode: copying image 1/1 to input buffer (nx=336, ny=336)
+0.03.747.169 D clip_image_batch_encode: output embedding shape [4096, 144, 1]
+0.03.747.311 I mtmd batch encoding done in 923 ms
+0.03.747.315 I decoding image batch 1/1, n_tokens_batch = 144
+0.05.410.775 I image decoded (batch 1/1) in 1663 ms
+0.06.778.097 I llama_perf_context_print:        load time =    2126.59 ms
+0.06.778.098 I llama_perf_context_print: prompt eval time =    3212.84 ms /   161 tokens (   19.96 ms per token,    50.11 tokens per second)
+0.06.778.098 I llama_perf_context_print:        eval time =    1138.71 ms /    31 runs   (   36.73 ms per token,    27.22 tokens per second)
+0.06.778.099 I llama_perf_context_print:       total time =    4622.13 ms /   192 tokens
+0.06.778.099 I llama_perf_context_print:    graphs reused =         31
+0.06.778.109 D ~llama_context:        CPU compute buffer size is 201.0273 MiB, matches expectation of 201.0273 MiB
+0.06.778.110 D ~llama_context:        CPU compute buffer size is   0.0000 MiB, matches expectation of   0.0000 MiB
+        6.84 real        33.45 user         5.42 sys
+          8381841408  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1028685  page reclaims
+                 245  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  82  voluntary context switches
+               36181  involuntary context switches
+        436088925967  instructions retired
+        129270152840  cycles elapsed
+          6866542824  peak memory footprint
+

@@ -21,6 +21,9 @@ import matplotlib.pyplot as plt
 
 import vtp_style as S
 
+# --outdir DIR writes DIR/fig7_h2_panels.pdf instead of overwriting the committed PDF
+OUT = S.out_path("fig7_h2_panels.pdf", __doc__)
+
 S.apply_style()
 
 KEEPS = [0.1] + S.KEEP_EXT  # 0.1 anchors the still-tight regime on both platforms
@@ -51,4 +54,4 @@ for ax, (key, tag) in zip(axes, PANELS):
 axes[0].set_ylabel(r"TTFT$_{\mathrm{vlm}}$ (ms)")
 fig.tight_layout(w_pad=1.6)
 
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fig7_h2_panels.pdf"))
+fig.savefig(OUT)
