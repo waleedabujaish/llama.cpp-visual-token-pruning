@@ -3703,3 +3703,13 @@ Reduced E7, run inside P18: that build (no pruning code) at keep 1.0 only, fresh
 and on Metal (5 runs + warm-up), and llama-bench single calls of 9, 128, 129, 257 tokens on Metal
 and of 5, 12, 94 tokens on the CPU. Predictions M1 and M2 of Amendment 18 are tested on these cells
 unchanged (M1: first decode call above 400 ms in the CPU cell; M2: 128→129 step above 50 ms).
+
+### Provenance table (written 2026-11-27 01:25)
+
+`scripts/provenance_table.py` lists every latency cell of the analysis (162 rows): configuration
+key, keep, K, result file, start time, session (July platform; M5 S1–S4 by time window; P17), the
+position in a randomized session where a session file records it (69 rows), the encoder time used
+for prefill, power source, timed runs, and where the paper uses it. Output
+`results/20261127-012342_provenance_table.{csv,md}`. The file `results/20261127-012314_provenance_table.*`
+is a first version with wrong session labels for July M4, wrong power fields for warm rows and no
+positions for warm rows; it is kept and superseded.
