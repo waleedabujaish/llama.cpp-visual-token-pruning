@@ -35,6 +35,7 @@ PAPER_USE = {
     "p17_metal_sync": "timer validation (P17): fresh, sync on", "p17_metal_nosync": "timer validation (P17): fresh, sync off",
     "p17_m5cpu_long": "second prompt length (P17), CPU", "p17_metal_long_sync": "second prompt length (P17), Metal",
     "p17_m5cpu_short": "second prompt length (P17), same-session CPU reference",
+    "p18_metal_sync": "timer validation repeat (P18): fresh, sync on", "p18_metal_nosync": "timer validation repeat (P18): fresh, sync off",
 }
 PAPER_USE_WARM = {
     "m5_cpu_Q4_K_M_p11": "Table 3 (warm server, M5 CPU)",
@@ -123,6 +124,10 @@ def main():
     for arm, key in (("sync", "p17_metal_sync"), ("nosync", "p17_metal_nosync")):
         if e2.get(arm):
             add(key, "fresh", e2[arm], "logged in the same run")
+    e2b = (fin.get("e2_p18") or {}).get("fresh") or {}
+    for arm, key in (("sync", "p18_metal_sync"), ("nosync", "p18_metal_nosync")):
+        if e2b.get(arm):
+            add(key, "fresh", e2b[arm], "logged in the same run")
     e5 = fin.get("e5") or {}
     for name, key in (("cpu", "p17_m5cpu_long"), ("metal_sync", "p17_metal_long_sync")):
         if e5.get(name):
