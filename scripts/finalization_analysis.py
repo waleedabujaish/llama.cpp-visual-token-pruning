@@ -124,11 +124,11 @@ def gates():
 
 
 # --------------------------------------------------------------------- E2
-def e2():
+def e2(P="p17"):
     first, later, src = enc_alone("m5metal")
-    sync = FA.cold_sweep("p17_metal_sync", KEEPS)
-    nos = FA.cold_sweep("p17_metal_nosync", KEEPS)
-    nos_corr = FA.cold_sweep("p17_metal_nosync", KEEPS, enc_alone=first)
+    sync = FA.cold_sweep(f"{P}_metal_sync", KEEPS)
+    nos = FA.cold_sweep(f"{P}_metal_nosync", KEEPS)
+    nos_corr = FA.cold_sweep(f"{P}_metal_nosync", KEEPS, enc_alone=first)
     if not (sync and nos and nos_corr):
         return None
     per_keep = []
@@ -143,12 +143,12 @@ def e2():
                          "prefill_nosync_logged_ms": rn["prefill_ms_mean"],
                          "prefill_sync_minus_corrected_ms": rs["prefill_ms_mean"] - rc["prefill_ms_mean"],
                          "speedup_prefill_sync": rs["speedup_prefill"], "speedup_ttft_sync": rs["speedup_ttft"]})
-    warm = {"metal_sync": warm_client("p17_warm_metal_sync", KEEPS),
-            "metal_nosync": warm_client("p17_warm_metal_nosync", KEEPS),
-            "cpu_nosync": warm_client("p17_warm_m5cpu", [1.0, 0.25, 0.05])}
+    warm = {"metal_sync": warm_client(f"{P}_warm_metal_sync", KEEPS),
+            "metal_nosync": warm_client(f"{P}_warm_metal_nosync", KEEPS),
+            "cpu_nosync": warm_client(f"{P}_warm_m5cpu", [1.0, 0.25, 0.05])}
     warm_fits = {}
-    for name, pre in (("metal_sync", "p17_warm_metal_sync"), ("metal_nosync", "p17_warm_metal_nosync"),
-                      ("metal_nosync_corrected", "p17_warm_metal_nosync")):
+    for name, pre in (("metal_sync", f"{P}_warm_metal_sync"), ("metal_nosync", f"{P}_warm_metal_nosync"),
+                      ("metal_nosync_corrected", f"{P}_warm_metal_nosync")):
         ws = FA.warm_sweep(pre, KEEPS, enc_alone=later if name.endswith("corrected") else None)
         warm_fits[name] = ws
     for r in warm["metal_sync"] or []:
@@ -303,6 +303,27 @@ def e1():
                       f"({FA.RESAMPLES} resamples, seed {FA.SEED}) over questions and over images"}
 
 
+# --------------------------------------------------------------------- E7
+def e7():
+    out = {}
+    for name in ("m5cpu", "metal"):
+        c = cell(f"p18_master_{name}", 1.0)
+        if c is None:
+            return None
+        out[f"master_{name}_keep1"] = c
+    fc = FA.first_call_section("p18_master_m5cpu", [1.0])
+    out["master_cpu_first_call"] = fc
+    for name in ("m5cpu", "m5metal"):
+        f = latest(f"*_p18_master_bench_{name}.json")
+        if f:
+            d = json.loads(Path(f).read_text())
+            out[f"master_bench_{name}"] = {"rows": {r["n_prompt"]: r["prefill_ms_mean"] for r in d["rows"]}, "source": FA.rel(f)}
+    p11 = {"cpu": FA.cold_sweep("p11_m5cpu_Q4_K_M", KEEPS), "metal": FA.cold_sweep("p11_metal", KEEPS)}
+    out["pinned_fourth_session_keep1"] = {k: {"ttft_ms": v["rows"][0]["ttft_ms_mean"], "prefill_ms": v["rows"][0]["prefill_ms_mean"],
+                                              "encode_ms": v["rows"][0]["encode_ms_mean"]} for k, v in p11.items() if v}
+    return out
+
+
 # ------------------------------------------------------------ predictions
 def verdicts(res):
     v = []
@@ -370,6 +391,42 @@ def verdicts(res):
             x = b[f"old_vs_new_metal_keep{k}"]
             add(f"old-vs-new keep{k}", "TTFT within 3% (old vs new build, Metal, no sync)",
                 round(x["ttft_new_over_old_minus_1_pct"], 2), abs(x["ttft_new_over_old_minus_1_pct"]) <= 3)
+    e2b = res.get("e2_p18")
+    if e2b:
+        pk = e2b["fresh_per_keep"]
+        add("P18 E2-1", "fresh Metal, sync on: logged encoder within 10 ms of first-encode-alone at every keep",
+            [round(p["encoder_sync_minus_alone_first_ms"], 1) for p in pk],
+            all(abs(p["encoder_sync_minus_alone_first_ms"]) <= 10 for p in pk))
+        add("P18 E2-2", "TTFT sync on vs off within 3% at every keep",
+            [round(p["ttft_sync_over_nosync_minus_1_pct"], 2) for p in pk],
+            all(abs(p["ttft_sync_over_nosync_minus_1_pct"]) <= 3 for p in pk))
+        add("P18 E2-3a", "prefill sync on vs corrected sync-off prefill within 20 ms at every keep",
+            [round(p["prefill_sync_minus_corrected_ms"], 1) for p in pk],
+            all(abs(p["prefill_sync_minus_corrected_ms"]) <= 20 for p in pk))
+        ws = e2b["warm_client"]["metal_sync"]
+        if ws:
+            add("P18 E2-4", "warm Metal, sync on: encoder window within 10 ms of later-encode-alone",
+                [round(r["encoder_sync_minus_alone_later_ms"], 1) for r in ws],
+                all(abs(r["encoder_sync_minus_alone_later_ms"]) <= 10 for r in ws))
+        for arm in ("metal_sync", "metal_nosync"):
+            rows = e2b["warm_client"][arm]
+            if rows and all(r["client_minus_server_prompt_ms_mean"] is not None for r in rows):
+                vals = [r["client_minus_server_prompt_ms_mean"] for r in rows]
+                add(f"P18 E2-5 {arm}", "client TTFT minus server prompt_ms varies by < 10 ms across keeps",
+                    [round(x, 1) for x in vals], max(vals) - min(vals) < 10)
+        if e2r:
+            s17 = e2r["fresh"]["sync"]["fit_vs_prompt_tokens"]["prefill"]["C_share_of_unpruned"] * 100
+            s18 = e2b["fresh"]["sync"]["fit_vs_prompt_tokens"]["prefill"]["C_share_of_unpruned"] * 100
+            add("P18 rep", "sync-on fixed share of P18 within 3 points of P17", [round(s17, 2), round(s18, 2)], abs(s18 - s17) <= 3)
+    e7r = res.get("e7")
+    if e7r:
+        fc = (e7r.get("master_cpu_first_call") or {}).get("first_call_ms_run_range")
+        if fc:
+            add("M1", "current master, M5 CPU: first decode call above 400 ms in the cell", [round(x) for x in fc], min(fc) > 400)
+        mb = (e7r.get("master_bench_m5metal") or {}).get("rows")
+        if mb and 128 in mb and 129 in mb:
+            add("M2", "current master, Metal llama-bench: step from 128 to 129 tokens above 50 ms",
+                round(mb[129] - mb[128], 1), mb[129] - mb[128] > 50)
     e1r = res.get("e1")
     if e1r and e1r.get("textvqa_ocr"):
         rows = {r["keep"]: r for r in e1r["textvqa_ocr"]}
@@ -397,7 +454,8 @@ def verdicts(res):
 def main():
     res = {"tag": "finalization_analysis", "timestamp": datetime.datetime.now().strftime("%Y%m%d-%H%M%S"),
            "design": "NOTES.md Amendments 15-19"}
-    for name, fn in (("gates", gates), ("e2", e2), ("e5", e5), ("builds", builds), ("e1", e1)):
+    for name, fn in (("gates", gates), ("e2", e2), ("e2_p18", lambda: e2("p18")), ("e5", e5), ("builds", builds),
+                     ("e1", e1), ("e7", e7)):
         try:
             res[name] = fn()
         except FileNotFoundError as e:
