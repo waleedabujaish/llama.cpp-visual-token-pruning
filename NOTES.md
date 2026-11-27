@@ -3742,3 +3742,14 @@ including its history, is left to the author.
 - P18 schedule: `validation_session.py --replication --prefix p18 --seed 20261129 --with-e6 --with-e7`,
   40 invocations (24 E2 replication, 12 BakLLaVA fresh cells, 4 current-master cells). E6 accuracy:
   `scripts/sessions/bakllava_accuracy_session.sh` (tags `p22_*`), after P18, only if the gate passed.
+
+### Result of the E6 feasibility gate (written 2026-11-27 08:52, before P18)
+
+Not feasible; E6 is not run. The BakLLaVA projector file from `mys/ggml_bakllava-1` (GGUF version 2,
+2023) does not load in the new build: `clip_init: failed to load model ... load_hparams: unknown
+projector type` (the file has no projector-type key, which the current mtmd loader requires), and
+the tool aborts (`results/raw/20261127-085200_p18gate_bakllava/`). By the rule written in Amendment 18 the first gate condition fails. A
+re-conversion from the original weights (about 14 GB) with the current conversion script was not
+attempted. P18 therefore runs without the 12 BakLLaVA cells: 28 invocations (24 E2 replication, 4
+current master), same seed 20261129 (so the order differs from the 40-cell dry run). Also observed
+before the gate: system swap in use 9.0 of 10.2 GB (other applications).
