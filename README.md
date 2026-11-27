@@ -390,11 +390,45 @@ the point values. No test of the difference was planned; a paired
 comparison on the same samples, made afterwards, gives −3.10 points
 [−5.65, −0.57].
 
-Limits: one model, one pruning rule, one image and prompt for latency, one
-old CUDA GPU, five runs per cell in one session, configurations that
-differ in many ways at once. Accuracy is measured on two benchmarks, with
-one selection rule; there is no localization task and no
-random-selection baseline.
+Random selection of the same number of patches (three seeds fixed in
+advance; NOTES.md, Amendment 17), against [CLS] selection on the same
+samples, 95% intervals from a bootstrap over images:
+
+| keep | TextVQA, OCR tokens: [CLS] − random | TextVQA, no OCR (one seed) | POPE accuracy |
+|---:|---:|---:|---:|
+| 0.25 | +5.13 [3.35, 6.92] | +13.0 [10.5, 15.5] | +1.2 [0.3, 2.1] |
+| 0.10 | +5.17 [3.07, 7.33] | +18.0 [15.3, 20.8] | +1.7 [0.4, 2.9] |
+| 0.05 | +5.26 [3.02, 7.54] | +16.2 [13.5, 18.9] | +0.4 [−0.9, 1.8] |
+
+Limits: one model, one pruning rule with a random baseline, one image and
+two prompt lengths for latency, one old CUDA GPU, five runs per cell in
+one session, configurations that differ in many ways at once. Accuracy
+is measured on two benchmarks; there is no localization task and no
+pooling baseline.
+
+### Validation runs (26–27 November)
+
+Designed and committed before they ran (NOTES.md, Amendments 15–19);
+`scripts/finalization_analysis.py` scores every prediction.
+
+- **Encoder-sync test** (session P17): see the note under the first table.
+  The logged encoder time is valid in fresh Metal processes; in the warm
+  server it holds about 60 ms of queued decode work.
+- **Second prompt length** (99 text tokens, P17): on Metal prefill rose
+  by 20–28 ms at every keep ratio, as the 128-token staircase predicted
+  (about 19 ms), not by the 145 ms a straight line predicted; with this
+  prompt the Metal fixed share is 4.4%. On the CPU prefill rose by
+  872–1,095 ms (predicted about 930 ms).
+- **Builds**: the new build reproduces the old one (same text, TTFT
+  within 0.3%); stock upstream vs patched at keep 1.0 differ in prefill
+  by −3.3% (CPU) and +0.8% (Metal), one cell each.
+- **Current llama.cpp** (master of 2026-11-26): the pruning patch does not
+  apply after upstream's multimodal refactor; a fixes-only build was
+  timed at keep 1.0 (session P18).
+- **Second model** (BakLLaVA-1): not feasible; its 2023 projector file
+  does not load in the current loader.
+- **Prepared, not run**: a Kaggle T4 notebook (CUDA graphs on and off)
+  and an x86 workflow in random order; both need the author's accounts.
 
 ## Two llama.cpp defects found on the way (unconfirmed upstream)
 
