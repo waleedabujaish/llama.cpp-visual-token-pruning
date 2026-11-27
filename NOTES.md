@@ -3772,3 +3772,25 @@ Session `results/20261127-085245_p18_session.json`: 28 of 28 invocations, exit 0
   and 204, 344 and 546 ms for 128, 129 and 257 tokens.
 - Predictions of Amendments 16–18 together: 19 of 36 met
   (`predictions` in the analysis file; Appendix table of the paper).
+
+### Correction: times in the headings of the entries of 26–27 November (written 2026-11-27 10:40)
+
+The "written" times in the headings of Amendments 15–19 and the entries after them were typed
+without checking the clock and are wrong; most are later than the truth. The commit times are the
+record (local time, UTC+3), and every design was committed before the first file of its run:
+
+| Entry | Heading said | Committed | First data of the run |
+|---|---|---|---|
+| Amendment 15 (gates) | 23:05 | 26 Nov 22:27 (2f7ffca) | 22:28:56 |
+| Amendment 16 (P17) | 23:40 | 26 Nov 22:30 (66b9635) | session file 22:36:36, first cell 22:46 |
+| Amendment 17 (E1) | 23:50 | 26 Nov 22:31 (e76fbcf) | 27 Nov 01:15 (first file 01:29) |
+| Result of Amendment 15 | 22:45 | 26 Nov 22:36 (f8395fb) | — |
+| Amendment 19 (E3, E4; not run) | 27 Nov 00:05 | 26 Nov 22:40 (8719f3b) | — |
+| Amendment 18 (P18) | 27 Nov 00:40 | 26 Nov 22:47 (a59e8d7) | 27 Nov 08:52:45 |
+| Result of Amendment 16 | 01:40 | 27 Nov 01:17 (b77f9de) | — |
+| Amendment 18, E7 deviation | 01:55 | 27 Nov 01:20 (b90368f) | 08:52:45 |
+| Provenance table | 01:25 | 27 Nov 01:23 (3fa4ecf) | — |
+| Licensing | 02:20 | 27 Nov 01:34 (84e8f5c) | — |
+| Amendment 18, details | 02:05 | 27 Nov 01:49 (392e472) | 08:52:45 |
+| E6 gate result | 08:52 | 27 Nov 08:52 (faa7d23) | P18 session file 08:52:45 |
+| Result of Amendment 18 | 10:25 | 27 Nov 10:22 (c795b24) | — |
