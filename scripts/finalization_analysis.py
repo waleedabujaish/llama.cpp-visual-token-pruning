@@ -311,8 +311,14 @@ def e7():
         if c is None:
             return None
         out[f"master_{name}_keep1"] = c
-    fc = FA.first_call_section("p18_master_m5cpu", [1.0])
-    out["master_cpu_first_call"] = fc
+    # first decode call of each timed run: last tokenizer line to "encoding mtmd batch" (the CPU decodes
+    # synchronously, so this is the call itself); first_call_run() does not parse the master log format
+    f = latest("*_p18_master_m5cpu_keep1.json")
+    logs = sorted(glob.glob(str(RES / "raw" / Path(f).stem / "run*.log")))
+    fc = [FA.first_call_from_tokenizer_ms(x) for x in logs]
+    out["master_cpu_first_call"] = {"first_call_ms_run_range": [min(fc), max(fc)] if fc and None not in fc else None,
+                                    "first_call_ms_runs": fc, "method": "last 'add_text:' line to 'encoding mtmd batch'",
+                                    "raw_logs": FA.rel(RES / "raw" / Path(f).stem)}
     for name in ("m5cpu", "m5metal"):
         f = latest(f"*_p18_master_bench_{name}.json")
         if f:

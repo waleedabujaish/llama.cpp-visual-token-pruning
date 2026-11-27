@@ -3753,3 +3753,22 @@ re-conversion from the original weights (about 14 GB) with the current conversio
 attempted. P18 therefore runs without the 12 BakLLaVA cells: 28 invocations (24 E2 replication, 4
 current master), same seed 20261129 (so the order differs from the 40-cell dry run). Also observed
 before the gate: system swap in use 9.0 of 10.2 GB (other applications).
+
+### Result of Amendment 18 (P18), written 2026-11-27 10:25
+
+Session `results/20261127-085245_p18_session.json`: 28 of 28 invocations, exit 0, AC power. Analysis
+`results/20261127-102155_finalization_analysis.json`.
+- E2 replication: as in P17. Fresh Metal with the sync: logged encoder 44–45 ms above the
+  first-encode-alone time (E2-1 not met again), TTFT within 0.25% of the arm without the sync (E2-2
+  met), prefill 43–46 ms below the corrected value (E2-3a not met). Fixed share with the sync 14.6%
+  against 14.4% in P17 (replication rule met). Warm server with the sync: encoder window 4–8 ms above
+  the encoder alone (E2-4 met); warm fixed share 19.0% with the sync, 18.8% corrected. Client TTFT
+  minus server prompt time: 36–51 ms and 29–42 ms, ranges 15 and 13 ms (E2-5 not met; no trend).
+- E7, current master with the two fixes (no pruning code), keep 1.0: M1 met (first decode call on the
+  CPU 782–987 ms in the five runs); M2 met (Metal llama-bench step from 128 to 129 tokens 140 ms).
+  Against the pinned build: CPU prefill 7,750 ms (pinned 7,369 ms in the fourth session, 7,830 ms in
+  P17), CPU encoder 1,739 ms (about 1,000–1,130 ms pinned), Metal prefill 1,213 ms (1,276–1,282 ms),
+  Metal encoder 116 ms (125 ms). Master's Metal llama-bench takes 72 ms for 9 tokens (160 ms pinned)
+  and 204, 344 and 546 ms for 128, 129 and 257 tokens.
+- Predictions of Amendments 16–18 together: 19 of 36 met
+  (`predictions` in the analysis file; Appendix table of the paper).
