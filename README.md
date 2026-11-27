@@ -49,7 +49,7 @@ GPUs it is not (see below).
 |---|---:|---:|---:|---:|---:|---:|
 | Apple M4 Pro CPU (July) | 4,665 ms | −25 ms | −0.5% | 12.6× | 5.25× | 13.7% → 64.1% |
 | x86 Xeon, 4-vCPU CI runner (July) | 11,061 ms | 480 ms | 4.3% | 8.9× | 4.00× | 16.5% → 62.5% |
-| Tesla P100, CUDA (July) \* | 998 ms | 388 ms | 38.8% (to 46.8%) | 2.3× (to 2.0×) | 1.98× | ≤ 12.4% → ≤ 25.0% |
+| Tesla P100, CUDA (July) \* | 998 ms | 388 ms | 38.8% (31.1–56.8% over all splits) | 2.3× (1.7–2.6×) | 1.98× | 12.4% → 25.0% (logged, not validated) |
 | Apple M5 CPU (November, fourth session) | 7,369 ms | 626 ms | 8.5% | 6.1× | 3.85× | 11.9% → 44.0% |
 | Apple M5 GPU, Metal (November, fourth session) | 1,276 ms | 182 ms | 14.3% | 4.2× | 3.20× | 8.9% → 31.1% |
 | same, with the encoder-sync switch (P17, 2026-11-26) | 1,283 ms | 185 ms | 14.4% | 4.2× | 3.31× | — |
@@ -69,10 +69,13 @@ server the switch shrank the window from 131–138 ms to 70–76 ms, close to
 the encoder alone (66–69 ms), so there the correction holds (warm fixed
 share 19.0% with the switch, 18.5% corrected, 14.5% with the logged
 window). The P100 could not be measured again (Kaggle retired the card);
-it is reported with the logged time and, as a bound, a fit to TTFT
-(46.8% [40.8, 52.7]); with the true prefill anywhere between the two the
-share lies between 31.1% and 56.8% (speedup 1.7× to 2.6×), above every
-CPU share either way.
+its encoder timer is not validated. In each cell the true prefill lies between TTFT
+minus the logged encoder time and TTFT. It is reported with the logged time (38.8%)
+and, beside it, a fit to TTFT (46.8% [40.8, 52.7]); neither fit bounds the fixed share:
+over every split of the logged encoder time within those per-cell limits the share lies
+between 31.1% and 56.8% (prefill speedup 1.7× to 2.6×), above every CPU share either way.
+TTFT is not affected. TTFT here is llama.cpp's internal prompt-processing time; a client
+observes 30–56 ms more in the warm server (P17).
 
 95% intervals of the fixed share from the six-point fits: M4 −3.3 to
 2.2%, x86 2.7 to 5.9%, P100 31.9 to 45.7%, M5 CPU 6.4 to 10.6%, M5
@@ -428,7 +431,9 @@ Designed and committed before they ran (NOTES.md, Amendments 15–19);
 - **Second model** (BakLLaVA-1): not feasible; its 2023 projector file
   does not load in the current loader.
 - **Prepared, not run**: a Kaggle T4 notebook (CUDA graphs on and off)
-  and an x86 workflow in random order; both need the author's accounts.
+  and an x86 workflow in random order. The author decided not to run them;
+  the CUDA encoder timer therefore remains unvalidated, and the P100's
+  prefill values are qualified accordingly.
 
 ## Two llama.cpp defects found on the way (unconfirmed upstream)
 
@@ -676,3 +681,6 @@ The MIT License covers the original code and documentation only. Third-party
 photographs, dataset annotations and the llama.cpp lines in `patches/` keep their own
 licenses (some non-commercial or ShareAlike): see
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). No model weights are distributed.
+Some photographs used in July are no longer distributed (non-commercial or
+non-creditable licenses); section 7 of the notice lists them with hashes and
+how to restore them.

@@ -3777,7 +3777,7 @@ Session `results/20261127-085245_p18_session.json`: 28 of 28 invocations, exit 0
 
 The "written" times in the headings of Amendments 15–19 and the entries after them were typed
 without checking the clock and are wrong; most are later than the truth. The commit times are the
-record (local time, UTC+3), and every design was committed before the first file of its run:
+record (local time), and every design was committed before the first file of its run:
 
 | Entry | Heading said | Committed | First data of the run |
 |---|---|---|---|
@@ -3794,3 +3794,24 @@ record (local time, UTC+3), and every design was committed before the first file
 | Amendment 18, details | 02:05 | 27 Nov 01:49 (392e472) | 08:52:45 |
 | E6 gate result | 08:52 | 27 Nov 08:52 (faa7d23) | P18 session file 08:52:45 |
 | Result of Amendment 18 | 10:25 | 27 Nov 10:22 (c795b24) | — |
+
+### Close of the research phase (written 2026-11-27)
+
+The author decided on 2026-11-27 to run no further experiments: the Kaggle T4 run (E3), the x86
+repeats (E4) and any second model are not pursued, and the dataset is final. The predictions of
+Amendment 19 remain untested; the notebook and the workflow stay in the repository, marked as
+prepared and not run. Editorial changes made afterwards, with no new measurement:
+- The P100 is qualified wherever its prefill, fixed share or prefill speedup appears: its encoder
+  timer is not validated. Terminology: per cell, the true prefill lies between TTFT minus the logged
+  encoder time and TTFT; the two fits (logged time 38.8%, TTFT 46.8%) are not bounds on the fixed
+  share; over every split of the logged encoder time within those per-cell limits the share lies
+  between 31.1% and 56.8% (prefill speedup 1.7–2.6×). TTFT values are not affected.
+- "TTFT" in the paper is the runtime's internal prompt-processing time; "client-observed TTFT" is the
+  time a streaming client measured in P17 (30–56 ms longer in the warm server, no trend in keep).
+- AI-use disclosure names both assistants (Claude, Anthropic; ChatGPT, OpenAI).
+- Licensing: eleven files were removed from the distribution (COCO 139, 285, 724, 872 and TextVQA
+  validation image 1 with their derived files); hashes and restore instructions are in
+  `THIRD_PARTY_NOTICES.md`, section 7. They remain in the repository history and in the backups.
+- Anonymity: the fourth patch was regenerated as a plain diff (no author or date header), which
+  reproduces the fork tree exactly when the four patches are applied to e8f19cc0a; the time-zone
+  remark in the previous entry was removed.
