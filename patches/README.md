@@ -18,6 +18,12 @@ Apply in this order, each on top of the previous:
 | 3 | `visual-token-pruning.patch` | `5b90586353cadd295e46c23118c1329cfdc86d3c` | `82f2ccb5cc4c12f610726c71a6f941c64e11daac` | the `--visual-keep` / `--visual-prune-method` feature itself |
 | 4 | `vtp-baselines-sync.patch` | `82f2ccb5cc4c12f610726c71a6f941c64e11daac` | tree of fork commit `f5ec5cad1` (branch `vtp-baselines-sync`) | the random-selection baseline (`--visual-prune-method random`, seed from `VTP_RANDOM_SEED`) and the `VTP_SYNC_BEFORE_ENCODE` timing switch (NOTES.md, Amendment 15); used only for the November 26–27 runs (tags `p17_*` and later) |
 
+Patch 4 reproduces the tree of a commit on a fork branch that is not published. Applying the
+four patches in order to `e8f19cc0` gives the Git tree
+`26c819eb3eed411577866f021636e9dbf2f28305` (after the first three:
+`137d2fe52d0686c6b977be51a7950c3f634c0c3b`, the tree of the public commit `82f2ccb5c`);
+checked with `git apply --index` and `git write-tree` on 2026-12-02.
+
 The patches are plain `git diff` output between those commits; applying
 all three to a clean checkout of `e8f19cc0` reproduces the feature tree
 byte-for-byte (`git diff` against `82f2ccb5c` is empty — verified before

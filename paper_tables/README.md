@@ -30,6 +30,6 @@ The figures of the article are drawn by `figures/fig_prefill_scaling.py`,
 `figures/fig_ttft_breakdown.py` and `figures/fig_metal_staircase.py`, each from the newest
 `results/*_followup_analysis.json`.
 
-Comments in `gen_numbers.py` that mention "referee rounds" refer to internal
-pre-submission reviews written by an AI assistant at the author's request, not to reviews
-from a journal.
+Comments in `gen_numbers.py` that mention "referee rounds" refer to pre-submission
+assessments written by an AI assistant at the author's request. They are not journal peer
+reviews.

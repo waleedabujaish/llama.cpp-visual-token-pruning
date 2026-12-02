@@ -51,7 +51,8 @@ uses. No measured value of v1.0.1 was changed; all earlier result files are kept
 - Metal fresh-process prefill uses the logged encoder time (validated); the warm server uses the
   encoder time measured alone (validated).
 - `NOTES.md` records every design and prediction; from 26 November on, each was committed before its
-  run.
+  run in the author's original history. The public history after v1.0.1 was reconstructed for
+  sanitization and its dates are copies of the original ones (`SANITIZATION.md`).
 
 ## Licensing
 

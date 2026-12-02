@@ -414,7 +414,10 @@ pooling baseline.
 ### Validation runs (26–27 November)
 
 Designed and committed before they ran (NOTES.md, Amendments 15–19);
-`scripts/finalization_analysis.py` scores every prediction.
+`scripts/finalization_analysis.py` scores every prediction. "Committed"
+refers to the author's original history: the public history after v1.0.1
+was reconstructed for sanitization, and its commit dates are copies, not
+independent evidence ([`SANITIZATION.md`](SANITIZATION.md)).
 
 - **Encoder-sync test** (session P17): see the note under the first table.
   The logged encoder time is valid in fresh Metal processes; in the warm

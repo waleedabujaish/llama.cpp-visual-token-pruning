@@ -53,6 +53,14 @@ linked to a private assistant session was removed (the `Co-Authored-By` lines th
 AI model are kept). The hashes of the recreated commits therefore differ from those of the
 originals, and the commit hashes cited in `NOTES.md` were updated to the public ones.
 
+**What the recreated commits do and do not show.** They were created on 2 December 2026.
+Their author and committer dates are copies of the dates of the original commits. They
+show the order and the times that the author's original history records, but they are not
+independent evidence of them. The evidence for the order of predictions and data is the
+original commits, which the author keeps privately together with dated backups. Those
+dates, too, were set by the author's own machine: no design or prediction of this project
+was registered with a third party.
+
 | Public commit | Original (private) | Author date | Subject |
 |---|---|---|---|
 | `7ff1f1e` | `e990b34` | Thu Nov 26 22:15:07 2026 +0300 | Checkpoint: November 2026 measurements, analysis and hardeni |

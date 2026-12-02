@@ -16,6 +16,22 @@ methodology section.
 > in `analysis/pruning-implementation.md`. Mentions below are marked
 > "[private, see top]".
 
+> **Internal assessments this log mentions** (note added 2026-12-02). The
+> "referee reports", "referee rounds" and "claims audits" mentioned below,
+> kept under `paper/reports/` in the author's working tree, are
+> pre-submission assessments written by an AI assistant at the author's
+> request. They are not journal peer reviews, and they are not in this
+> repository.
+
+> **Commit hashes and dates** (note added 2026-12-02). For this release the
+> commits made after v1.0.1 were reconstructed so that the raw records
+> contain no local account names (`SANITIZATION.md`). The commit hashes
+> this log cites for November 2026 are those of the reconstructed commits.
+> Their dates are copied from the original commits, which the author keeps
+> privately. The reconstructed dates are therefore not independent
+> evidence of when an entry was written, and nothing in this log was
+> registered with a third party.
+
 ## Model artifacts (pinned 2026-07-17)
 
 | File | Source | SHA256 |
@@ -3794,6 +3810,9 @@ record (local time), and every design was committed before the first file of its
 | Amendment 18, details | 02:05 | 27 Nov 01:49 (392e472) | 08:52:45 |
 | E6 gate result | 08:52 | 27 Nov 08:52 (faa7d23) | P18 session file 08:52:45 |
 | Result of Amendment 18 | 10:25 | 27 Nov 10:22 (c795b24) | — |
+
+(Note added 2026-12-02: the hashes in this table are those of the reconstructed public commits;
+see the note on commit hashes and dates at the top of this log.)
 
 ### Close of the research phase (written 2026-11-27)
 
