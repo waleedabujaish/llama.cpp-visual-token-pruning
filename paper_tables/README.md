@@ -21,6 +21,11 @@ that name the analysis file differ, because the analysis scripts write new times
 files and never overwrite an old one. To skip the first two steps and read the archived
 analysis files, run only the third command: the output is then identical.
 
+A recomputed `*_followup_analysis.json` differs from the archived one of 2026-11-16 in four
+bookkeeping fields only (`files`, `file` and `n_samples` of the two memory-counter sections):
+it also lists the memory-counter sample files recorded on 26-27 November. No derived value
+differs, and the numbers and tables come out the same.
+
 The figures of the article are drawn by `figures/fig_prefill_scaling.py`,
 `figures/fig_ttft_breakdown.py` and `figures/fig_metal_staircase.py`, each from the newest
 `results/*_followup_analysis.json`.
