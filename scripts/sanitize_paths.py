@@ -9,7 +9,7 @@ name in the two forms in which it occurs,
     -Users-<name>-     ->  -Users-<placeholder>-     (a path written with dashes)
 
 and changes nothing else. It works on bytes, so line endings and every other character of a
-file are preserved, and it never touches the .git directory.
+file are preserved. It skips .git, .venv, models/ and scratch/ (untracked working folders).
 
     python scripts/sanitize_paths.py --name <account>=<placeholder> [--name ...] [--check] [ROOT]
 
@@ -45,7 +45,7 @@ def main():
     leftovers = [re.compile(re.escape(n.encode())) for n, _ in pairs]
     n_files = n_repl = n_left = 0
     for d, dirs, files in os.walk(args.root):
-        dirs[:] = [x for x in dirs if x not in (".git", "__pycache__", ".venv")]
+        dirs[:] = [x for x in dirs if x not in (".git", "__pycache__", ".venv", "models", "scratch")]
         for f in files:
             p = os.path.join(d, f)
             if os.path.islink(p):
