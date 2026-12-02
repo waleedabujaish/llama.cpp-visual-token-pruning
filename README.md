@@ -1,9 +1,11 @@
 # Visual token pruning in llama.cpp — a cross-backend wall-clock study
 
-Artifact repository for the paper **"A Cross-Backend Wall-Clock Study of
-Visual Token Pruning in llama.cpp"** (preprint forthcoming). It holds the
-measurement harness, every raw result file, the analysis scripts and the
-methodology log.
+Artifact repository for the manuscript **"When Fewer Visual Tokens Do Not
+Mean Proportionally Faster Inference: A Cross-Backend Performance Study of
+llama.cpp"** (in preparation; earlier working titles appear in older
+releases). It holds the measurement harness, every raw result file, the
+analysis scripts, the scripts and provenance table behind every number of
+the manuscript, and the methodology log.
 
 Archived on Zenodo: [doi:10.5281/zenodo.21515511](https://doi.org/10.5281/zenodo.21515511)
 (all versions).
@@ -486,9 +488,15 @@ the test image stay below 0.99 for a reason not yet found.
   notes.
 - `patches/` — the two fixes and the pruning feature as patches against
   the pinned llama.cpp commit.
-- `figures/` — figure scripts. `fig_prefill_scaling.py` and
-  `fig_ttft_breakdown.py` use the corrected quantities; `fig1`–`fig7` are
-  the v1.0.1 figures with the old labels.
+- `figures/` — figure scripts. `fig_prefill_scaling.py`,
+  `fig_ttft_breakdown.py` and `fig_metal_staircase.py` draw the figures of
+  the manuscript from the corrected quantities; `fig1`–`fig7` are the
+  v1.0.1 figures with the old labels.
+- `paper_tables/` — `gen_numbers.py` turns the analysis files into every
+  number and table row of the manuscript; `generated/` is its output and
+  `generated/PROVENANCE.tsv` names the result file and field behind each.
+- `ENVIRONMENT.md` — machines, operating systems, builds, package versions
+  and the AI tools used.
 - `assets/` — test images and pinned evaluation manifests (TextVQA 200 and
   1000, POPE 300 and 3,043 unique questions on 500 images).
 - `NOTES.md` — methodology log, including every correction.
@@ -597,7 +605,12 @@ $PY scripts/warm_server_timing_analysis.py --log-prefix p3_textvqa_kaggle_gpu --
 # every field except timestamp and command is equal. Without --out it adds a new file to results/.
 $PY scripts/phase1/textvqa_paired_bootstrap.py --tag-prefix p3_textvqa_kaggle_gpu --out /tmp/p3_textvqa_kaggle_gpu_paired_bootstrap.json
 # these two read the newest results/*_followup_analysis.json (written by followup_analysis.py without --no-write)
-(cd figures && ../.venv/bin/python fig_prefill_scaling.py && ../.venv/bin/python fig_ttft_breakdown.py)
+(cd figures && ../.venv/bin/python fig_prefill_scaling.py && ../.venv/bin/python fig_ttft_breakdown.py \
+    && ../.venv/bin/python fig_metal_staircase.py)
+# every number and table row of the manuscript; writes to paper/generated/ (ignored by git).
+# Compare with paper_tables/generated/: see paper_tables/README.md
+$PY scripts/finalization_analysis.py
+$PY paper_tables/gen_numbers.py && diff -r paper/generated paper_tables/generated
 # the v1.0.1 figures; --outdir keeps the committed PDFs untouched
 (cd figures && for f in fig[1-7]_*.py; do ../.venv/bin/python $f --outdir /tmp/vtp_figures; done)
 ```
@@ -663,7 +676,8 @@ keep 1.0 (Gate 1); for it, point `--lib-dir` at `build-prune/bin` and add
 ## Paths recorded in result files
 
 Result files record the absolute paths of the machine they were made on:
-the author's home directory in the July files, `/kaggle/working/...` for
+the author's home directories on two machines (two account names) in the
+July and November files, `/kaggle/working/...` for
 the Kaggle run, a runner directory for the CI run. Some contain
 `vision_tokens`, the repository's earlier working name. These paths are
 provenance. Nothing reads them back; the scripts take every path from

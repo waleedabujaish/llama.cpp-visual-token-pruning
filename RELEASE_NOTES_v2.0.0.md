@@ -30,6 +30,10 @@ uses. No measured value of v1.0.1 was changed; all earlier result files are kept
 
 - `patches/vtp-baselines-sync.patch` (fork commit f5ec5cad1): `--visual-prune-method random` (seed from
   `VTP_RANDOM_SEED`, per image) and the `VTP_SYNC_BEFORE_ENCODE` timing switch; both off by default.
+- `paper_tables/`: `gen_numbers.py`, which turns the analysis files into every number and table row
+  of the manuscript, its output and `PROVENANCE.tsv` (result file and field behind each number).
+- `figures/fig_metal_staircase.py`: the staircase figure of the manuscript.
+- `ENVIRONMENT.md`: machines, operating systems, builds, package versions and the AI tools used.
 - `scripts/finalization_analysis.py` (scores every prediction written before the runs),
   `scripts/provenance_table.py` (row/session/encoder-time provenance of every latency cell),
   `scripts/fetch_third_party_images.py`.
@@ -64,4 +68,5 @@ lengths; the July configurations were measured once each. Details in `NOTES.md` 
 
 - Set `date-released` in `CITATION.cff` to the actual date.
 - After Zenodo mints the version DOI, add it to `CITATION.cff` under `identifiers`.
-- During double-blind review, keep the paper's title out of this repository.
+- Publish the GitHub release from the tag `v2.0.0`; the Zenodo integration archives it under the
+  concept DOI 10.5281/zenodo.21515511.
