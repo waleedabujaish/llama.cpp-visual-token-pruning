@@ -497,6 +497,8 @@ the test image stay below 0.99 for a reason not yet found.
   `generated/PROVENANCE.tsv` names the result file and field behind each.
 - `ENVIRONMENT.md` — machines, operating systems, builds, package versions
   and the AI tools used.
+- `SANITIZATION.md` — how account names in recorded paths were replaced
+  by placeholders, and what that changes (file hashes, commit hashes).
 - `assets/` — test images and pinned evaluation manifests (TextVQA 200 and
   1000, POPE 300 and 3,043 unique questions on 500 images).
 - `NOTES.md` — methodology log, including every correction.
@@ -676,8 +678,9 @@ keep 1.0 (Gate 1); for it, point `--lib-dir` at `build-prune/bin` and add
 ## Paths recorded in result files
 
 Result files record the absolute paths of the machine they were made on:
-the author's home directories on two machines (two account names) in the
-July and November files, `/kaggle/working/...` for
+the author's home directories on two machines in the July and November
+files, with the account names replaced by `user1` and `user2`
+([`SANITIZATION.md`](SANITIZATION.md)), `/kaggle/working/...` for
 the Kaggle run, a runner directory for the CI run. Some contain
 `vision_tokens`, the repository's earlier working name. These paths are
 provenance. Nothing reads them back; the scripts take every path from

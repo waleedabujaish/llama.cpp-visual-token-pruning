@@ -34,6 +34,8 @@ uses. No measured value of v1.0.1 was changed; all earlier result files are kept
   of the manuscript, its output and `PROVENANCE.tsv` (result file and field behind each number).
 - `figures/fig_metal_staircase.py`: the staircase figure of the manuscript.
 - `ENVIRONMENT.md`: machines, operating systems, builds, package versions and the AI tools used.
+- `SANITIZATION.md` and `scripts/sanitize_paths.py`: local account names in recorded file paths are
+  replaced by `user1` and `user2`; nothing else in any record was changed.
 - `scripts/finalization_analysis.py` (scores every prediction written before the runs),
   `scripts/provenance_table.py` (row/session/encoder-time provenance of every latency cell),
   `scripts/fetch_third_party_images.py`.
