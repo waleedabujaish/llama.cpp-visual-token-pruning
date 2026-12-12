@@ -8,7 +8,8 @@ analysis scripts, the scripts and provenance table behind every number of
 the manuscript, and the methodology log.
 
 Archived on Zenodo: [doi:10.5281/zenodo.21515511](https://doi.org/10.5281/zenodo.21515511)
-(all versions).
+(all versions). Release v2.0.0, the one the manuscript cites:
+[doi:10.5281/zenodo.25131213](https://doi.org/10.5281/zenodo.25131213).
 
 > **Correction, 2026-11-15. Applies to release v1.0.1 and to anything that
 > cites its numbers.**
