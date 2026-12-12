@@ -1,4 +1,4 @@
-# v2.0.0 — draft release notes (prepared 2026-11-27, not released)
+# v2.0.0 — release notes (2026-12-12)
 
 This release adds the November 2026 measurements, the validation experiments run on 26–27 November,
 the corrections they led to, and licensing notices. It archives everything the accompanying paper
@@ -66,10 +66,3 @@ uses. No measured value of v1.0.1 was changed; all earlier result files are kept
 
 One model (LLaVA-1.5-7B); one CUDA GPU (Tesla P100, 2016), no Ampere-class or newer GPU; two prompt
 lengths; the July configurations were measured once each. Details in `NOTES.md` and the paper.
-
-## Before publishing this release
-
-- Set `date-released` in `CITATION.cff` to the actual date.
-- After Zenodo mints the version DOI, add it to `CITATION.cff` under `identifiers`.
-- Publish the GitHub release from the tag `v2.0.0`; the Zenodo integration archives it under the
-  concept DOI 10.5281/zenodo.21515511.
